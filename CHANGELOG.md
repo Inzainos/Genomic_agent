@@ -4,6 +4,14 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (5) — Protocolo del estudio en 12 cánceres
+
+### Added
+- `analysis/pan_cancer/`: protocolo, cohortes fijadas (644 sanas y 1,200 tumores), datos
+  clínicos publicados por el GDC, descargador y análisis. **Sin resultados todavía.**
+
+---
+
 ## 2026-12-15 (4) — Motor: Z en log2, dirección exigida y firmas 5EW retiradas
 
 Cambio de metodología autorizado por el Capitán.

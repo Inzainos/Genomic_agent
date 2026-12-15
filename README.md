@@ -259,5 +259,6 @@ snt-genomic-analyzer/
     ├── results/                # Aggregated pipeline outputs (no raw PHI)
     ├── baseline_derivation/    # Empirical BASELINE_NETWORK from n=40 healthy TCGA samples
     ├── validity_audit/         # Falsos positivos, AUC, especificidad y comparación de motores
+    ├── pan_cancer/             # Protocolo y estudio en 12 cánceres, cada uno contra su tejido sano
     └── real_patient_validation/ # Round 1 (TCGA-BH-A18H) + round2/ (8 patients) + scale_976/ (976 patients)
 ```
