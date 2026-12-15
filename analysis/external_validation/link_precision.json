@@ -1,0 +1,120 @@
+{
+  "mean": {
+    "real": 0.9593,
+    "null_mean": 0.9518,
+    "null_p95": 0.958,
+    "p_value": 0.0248
+  },
+  "by_tissue": {
+    "LUNG_ADENO": {
+      "real": 0.9954,
+      "null_mean": 0.9949,
+      "null_p95": 0.9962,
+      "p_value": 0.2899
+    },
+    "LUNG_SQUAMOUS": {
+      "real": 0.9853,
+      "null_mean": 0.9834,
+      "null_p95": 0.9896,
+      "p_value": 0.2326
+    },
+    "KIDNEY": {
+      "real": 0.9914,
+      "null_mean": 0.9941,
+      "null_p95": 0.9974,
+      "p_value": 0.854
+    },
+    "ENDOMETRIUM": {
+      "real": 0.9602,
+      "null_mean": 0.961,
+      "null_p95": 0.9669,
+      "p_value": 0.5979
+    },
+    "HEAD_NECK": {
+      "real": 0.9663,
+      "null_mean": 0.9555,
+      "null_p95": 0.9643,
+      "p_value": 0.021
+    },
+    "STOMACH": {
+      "real": 0.9138,
+      "null_mean": 0.9016,
+      "null_p95": 0.9258,
+      "p_value": 0.2208
+    },
+    "THYROID": {
+      "real": 0.9755,
+      "null_mean": 0.9703,
+      "null_p95": 0.9787,
+      "p_value": 0.189
+    },
+    "PANCREAS": {
+      "real": 0.8589,
+      "null_mean": 0.8182,
+      "null_p95": 0.8587,
+      "p_value": 0.0494
+    },
+    "MELANOMA": {
+      "real": 0.9867,
+      "null_mean": 0.987,
+      "null_p95": 0.991,
+      "p_value": 0.5607
+    }
+  },
+  "mean_without_tissue": {
+    "LUNG_ADENO": {
+      "real": 0.9548,
+      "null_mean": 0.9464,
+      "null_p95": 0.9534,
+      "p_value": 0.0254
+    },
+    "LUNG_SQUAMOUS": {
+      "real": 0.956,
+      "null_mean": 0.9478,
+      "null_p95": 0.9548,
+      "p_value": 0.0262
+    },
+    "KIDNEY": {
+      "real": 0.9553,
+      "null_mean": 0.9465,
+      "null_p95": 0.9536,
+      "p_value": 0.0208
+    },
+    "ENDOMETRIUM": {
+      "real": 0.9592,
+      "null_mean": 0.9506,
+      "null_p95": 0.9575,
+      "p_value": 0.0218
+    },
+    "HEAD_NECK": {
+      "real": 0.9584,
+      "null_mean": 0.9513,
+      "null_p95": 0.958,
+      "p_value": 0.0406
+    },
+    "STOMACH": {
+      "real": 0.965,
+      "null_mean": 0.958,
+      "null_p95": 0.9637,
+      "p_value": 0.0228
+    },
+    "THYROID": {
+      "real": 0.9573,
+      "null_mean": 0.9495,
+      "null_p95": 0.9562,
+      "p_value": 0.0282
+    },
+    "PANCREAS": {
+      "real": 0.9718,
+      "null_mean": 0.9685,
+      "null_p95": 0.9727,
+      "p_value": 0.1012
+    },
+    "MELANOMA": {
+      "real": 0.9559,
+      "null_mean": 0.9474,
+      "null_p95": 0.9543,
+      "p_value": 0.0228
+    }
+  }
+}

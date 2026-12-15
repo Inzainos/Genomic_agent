@@ -3,6 +3,9 @@
 **Fecha:** 2026-12-15 · 1,200 tumores no usados antes, 12 tejidos · método en
 [`PROTOCOL.md`](PROTOCOL.md) · cifras en `pair_discovery_summary.json`
 
+> **Después, fuera de TCGA,** la misma pregunta dio una señal débil (p=0.042). Ver
+> [`external_validation/RESULTS.md`](../external_validation/RESULTS.md).
+
 ## Veredicto
 
 **La conexión hub-satélite no aporta a la detección en estos datos.** Los mismos genes con

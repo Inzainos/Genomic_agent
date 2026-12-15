@@ -4,6 +4,21 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (7) — Validación fuera de TCGA
+
+### Added
+- `analysis/external_validation/`: protocolo previo, análisis y resultados en 1,452
+  pacientes de CPTAC-3 y REBC-THYR.
+
+### Resultado (medido, no leído)
+- La detección se repite en 9 de 9 cánceres. AUC medio 0.923 con los 50 SNT y 0.959 con los
+  50 pares elegidos en TCGA (+0.037, p=0.0015).
+- La conexión hub-satélite da una señal débil (p=0.042) que no aparece en TCGA y depende de
+  páncreas. Ni demostrada ni descartada.
+- Con la referencia de TCGA sin recalibrar no es utilizable. Motor sin cambios.
+
+---
+
 ## 2026-12-15 (6) — ¿Importa la conexión hub-satélite?
 
 ### Added
