@@ -6,7 +6,8 @@ version: "3.9"
 # Boot order:
 #   1. db_builder      → seeds SQLite database into shared /data volume
 #   2. mock_services   → starts the FastAPI mock integration layer
-#   3. agent_core      → starts Streamlit UI (depends on both above)
+#   3. opencode        → AI gateway: text in, text out (MiniMax M3.1 Flash via NVIDIA)
+#   4. agent_core      → starts Streamlit UI (depends on the above)
 #
 # Usage:
 #   docker compose --env-file .env up --build
@@ -69,7 +70,27 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # ── 3. Agent Core + Streamlit UI ──────────────────────────────────────────
+  # ── 3. OpenCode — AI gateway ───────────────────────────────────────────────
+  # Sin puerto publicado ni volúmenes: solo agent_core le habla, con contraseña.
+  opencode:
+    build:
+      context: ./opencode
+      dockerfile: Dockerfile
+      network: host   # DNS embebido de Docker roto en WSL2 (2026-10-25); red del host SÍ resuelve — medido
+    container_name: snt_opencode
+    environment:
+      NVIDIA_API_KEY:           ${NVIDIA_API_KEY:-}
+      OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD:?define OPENCODE_SERVER_PASSWORD en .env}
+    networks:
+      - snt_network
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── 4. Agent Core + Streamlit UI ──────────────────────────────────────────
   agent_core:
     build:
       context: ./agent_core
@@ -85,8 +106,11 @@ services:
       SNT_DB_PATH:        /data/snt_genomic.db
       SNT_Z_THRESHOLD:    ${SNT_Z_THRESHOLD:-2.5}
       SNT_LOG_LEVEL:      ${SNT_LOG_LEVEL:-INFO}
-      # ── LLM
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      # ── LLM: OpenCode; con OPENCODE_URL vacía se usa OpenRouter
+      OPENCODE_URL:             ${OPENCODE_URL-http://opencode:4096}
+      OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD}
+      OPENCODE_MODEL:           ${OPENCODE_MODEL:-nvidia/minimaxai/minimax-m3.1-flash}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       LLM_MODEL:          ${LLM_MODEL:-anthropic/claude-3.5-sonnet}
       # ── Mock services (internal Docker DNS)
       MOCK_SERVICE_URL:   http://mock_services:8081
@@ -98,6 +122,8 @@ services:
         condition: service_completed_successfully
       mock_services:
         condition: service_healthy
+      opencode:
+        condition: service_started   # sin IA el análisis sigue: no se espera a que esté sana
     networks:
       - snt_network
     healthcheck:

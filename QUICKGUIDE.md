@@ -5,7 +5,7 @@ Levanta el sistema completo en 5 minutos. Sin Python, sin pip, sin dependencias 
 ## Prerequisitos
 
 - Docker Desktop (o Docker Engine + Compose plugin)
-- Clave de API de OpenRouter (tier gratuito funciona): https://openrouter.ai/keys
+- Clave de API de NVIDIA, para el reporte de IA: https://build.nvidia.com
 - Git
 
 ---
@@ -32,14 +32,23 @@ cp .env.example .env
 Abre `.env` y asigna como mínimo:
 
 ```
-OPENROUTER_API_KEY=your_key_here
+NVIDIA_API_KEY=your_key_here
+OPENCODE_SERVER_PASSWORD=   # genera una con: openssl rand -hex 24
 ```
+
+Sin la contraseña, `docker compose` no arranca y dice cuál falta. Sin la clave de NVIDIA el análisis
+SNT funciona igual, pero sin reporte de IA.
+
+> **Privacidad:** el ID del paciente, las notas clínicas y los resultados se envían a NVIDIA para
+> redactar el reporte. No captures datos que identifiquen a una persona.
 
 Variables opcionales:
 
 | Variable | Default | Descripción |
 |---|---|---|
-| `LLM_MODEL` | `anthropic/claude-3.5-sonnet` | Modelo LLM via OpenRouter |
+| `OPENCODE_MODEL` | `nvidia/minimaxai/minimax-m3.1-flash` | Modelo de OpenCode (`proveedor/modelo`) |
+| `OPENCODE_URL` | `http://opencode:4096` | Si la dejas vacía (`OPENCODE_URL=`), se usa OpenRouter |
+| `OPENROUTER_API_KEY`, `LLM_MODEL` | *(vacío)*, `anthropic/claude-3.5-sonnet` | Solo para la alternativa OpenRouter |
 | `SNT_Z_THRESHOLD` | `2.5` | Umbral Z-score para detección de anomalías |
 | `TELEGRAM_BOT_TOKEN` | *(vacío)* | Bot de Telegram para push notifications |
 | `TELEGRAM_CHAT_ID` | *(vacío)* | Chat ID receptor de notificaciones |
@@ -117,7 +126,7 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 | BRCA | BRCA2↑\|BUB1↑\|FANCD2↑\|PLK1↑\|RAD51↑ | 4 |
 | GBM | BRCA1↑\|BUB1↑\|CHEK2↑\|E2F1↑\|TOP2A↑ | 2 |
 
-**AI Report**: Reporte estructurado vía el modelo de `LLM_MODEL`; no es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Recommended Clinical Actions.
+**AI Report**: Reporte escrito por MiniMax M3.1 Flash vía OpenCode; tarda de 2 a 3 minutos. No es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Functional Interpretation, Next Steps, ACO-A y Disclaimer. Es texto de una IA: compáralo con las tablas.
 
 **Notification Log**: Jira ticket ID, Slack message ID, Email message ID.
 
@@ -217,7 +226,8 @@ docker compose down -v
 |---|---|
 | `References: ❌ Missing` en sidebar | La BD es de una versión anterior: reconstruye con `docker compose up --build` |
 | `Database: ❌ Missing` en sidebar | Espera 10s a que `db_builder` complete, luego refresh |
-| `LLM diagnosis unavailable` | Verifica `OPENROUTER_API_KEY` en `.env`, reinicia con `docker compose down && docker compose up` |
+| `LLM diagnosis unavailable` u `OpenCode error` en el reporte | El mensaje dice qué revisar en `.env` (`NVIDIA_API_KEY`, `OPENCODE_SERVER_PASSWORD` u `OPENCODE_MODEL`); reinicia con `docker compose down && docker compose up` |
+| `LLM request timed out` | El modelo tardó más de 5 minutos; el análisis SNT sigue siendo válido. Reintenta |
 | Puerto 8501 en uso | Cambia el host port en `docker-compose.yml`: `"8502:8501"` |
 | `Connection refused` en mock services | Espera que pase el healthcheck de `snt_mock_services` (~10s) |
 | Contenedor corre como root (warning) | Imágenes ya usan usuario `sntuser` (uid 1000) desde v30 |
@@ -235,11 +245,13 @@ docker compose up --build
         ├─▶ mock_services    FastAPI :8081 — Jira / Slack / Email + /tcga/wall_summary
         │        │ (healthy)
         │        ↓
+        ├─▶ opencode         OpenCode :4096 (solo red interna) — MiniMax M3.1 Flash vía NVIDIA
+        │        ↓
         └─▶ agent_core       Streamlit :8501 — Análisis SNT Two-Level + 5-Event Wall TCGA
 ```
 
-Todos comparten el volumen `/data` para base de datos y logs.
-Dependencia de red externa: OpenRouter (LLM) + opcionalmente Telegram.
+Todos, menos `opencode`, comparten el volumen `/data` para base de datos y logs.
+Dependencia de red externa: NVIDIA (reporte de IA, vía OpenCode) + opcionalmente Telegram.
 
 ---
 

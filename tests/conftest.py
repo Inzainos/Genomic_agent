@@ -14,7 +14,7 @@ _TMP = Path(tempfile.mkdtemp(prefix="snt_tests_"))
 os.environ["SNT_DB_PATH"] = str(_TMP / "snt_genomic.db")
 os.environ["SNT_DATA_DIR"] = str(_TMP)
 os.environ["SNT_Z_THRESHOLD"] = "2.5"
-for _var in ("OPENROUTER_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
+for _var in ("OPENCODE_URL", "OPENCODE_SERVER_PASSWORD", "OPENCODE_MODEL", "OPENROUTER_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
     os.environ[_var] = ""
 sys.path[:0] = [str(ROOT / "agent_core"), str(ROOT / "genomic_database"),
                 str(ROOT / "mock_services")]

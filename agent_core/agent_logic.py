@@ -156,7 +156,13 @@ COLLAPSE_MODES = {
 # Listas de pares que se puntúan por separado; el nombre es el que ve el usuario.
 PANELS = {"SNT": "SNT pairs", "SELECTED": "Data-selected pairs"}
 DEMO_PATIENT, DEMO_REFERENCE = "DEMO-PX-001", "TCGA-BRCA"
-LLM_MODEL        = os.getenv("LLM_MODEL",            "anthropic/claude-3.5-sonnet")
+# OpenCode si hay OPENCODE_URL; si no, OpenRouter. Nunca se salta de uno a otro solo:
+# las notas clínicas van únicamente al proveedor configurado.
+OPENCODE_URL      = os.getenv("OPENCODE_URL", "").rstrip("/")
+OPENCODE_PASSWORD = os.getenv("OPENCODE_SERVER_PASSWORD", "")
+OPENCODE_ATTEMPTS, OPENCODE_TIMEOUT = 4, 300  # segundos; medido: un reporte tarda minutos
+LLM_MODEL = (os.getenv("OPENCODE_MODEL") or "nvidia/minimaxai/minimax-m3.1-flash") if OPENCODE_URL else (
+    os.getenv("LLM_MODEL") or "anthropic/claude-3.5-sonnet")
 
 logger.info("[CONFIG] DB path: %s", DB_PATH)
 logger.info("[CONFIG] Mock URL: %s", MOCK_SERVICE_URL)
@@ -824,6 +830,10 @@ def _build_llm_prompt(
     confirmed = [m for m in triage_matches if m.confirmed]
     tentative = [m for m in triage_matches if not m.confirmed]
 
+    def strongest(items: list, z: str, n: int) -> list:
+        """Las n de mayor |Z|, por tamaño del texto; el total va siempre en el título."""
+        return sorted(items, key=lambda i: -abs(getattr(i, z)))[:n]
+
     confirmed_text = "\n".join(
         f"  - {m.disease_name} (Hub: {m.hub_gene} → Sat: {m.satellite_gene}, "
         f"Z={m.detected_z_score:+.3f}, evidence: {m.evidence_tier})"
@@ -832,13 +842,13 @@ def _build_llm_prompt(
 
     tentative_text = "\n".join(
         f"  - {m.disease_name} (Z={m.detected_z_score:+.3f})"
-        for m in tentative[:5]  # limit for prompt size
+        for m in strongest(tentative, "detected_z_score", 5)
     ) or "  None."
 
     orphan_text = "\n".join(
         f"  - {a.chromosome} | {a.hub_gene}→{a.satellite_gene} | "
         f"Z={a.z_score:+.3f} | Type={a.anomaly_type}"
-        for a in orphan_anomalies[:10]  # limit for prompt size
+        for a in strongest(orphan_anomalies, "z_score", 10)
     ) or "  None."
 
     # Build ACO-A section
@@ -915,10 +925,12 @@ not say which disease. Below the cut-off does NOT rule out disease: see the dete
 LEVEL 1 — CONFIRMED DISEASE SIGNATURES (|Z| > {_threshold(z_threshold):g}):
 {confirmed_text}
 
-LEVEL 1 — TENTATIVE MATCHES (sub-threshold, or deviating against the signature's direction):
+LEVEL 1 — TENTATIVE MATCHES (sub-threshold, or deviating against the signature's direction;
+{len(tentative)} in total, the {min(5, len(tentative))} with the largest |Z| listed):
 {tentative_text}
 
-LEVEL 2 — ORPHAN ANOMALIES (deviating pairs not explained by a confirmed signature):
+LEVEL 2 — ORPHAN ANOMALIES (deviating pairs not explained by a confirmed signature;
+{len(orphan_anomalies)} in total, the {min(10, len(orphan_anomalies))} with the largest |Z| listed):
 {orphan_text}
 
 ACO-A — ORBITAL COLLAPSE ANALYSIS (b⊥Δ framework):
@@ -931,18 +943,89 @@ Generate a professional medical report with the following sections:
 2. CONFIRMED FINDINGS (explain each dysregulated pair in clinical terms;
    state its evidence tier and that the signature is not a diagnosis)
 3. ORPHAN ANOMALIES (describe them as deviating pairs; they are not validated biomarkers)
-4. FUNCTIONAL INTERPRETATION (explain what HUB_COLLAPSE / LEAPFROG / SATELLITE_CAPTURE 
-   means biologically for this patient's case)
-5. RECOMMENDED CLINICAL ACTIONS (next steps: additional testing, specialist referral, etc.)
-6. ACO-A ORBITAL COLLAPSE INTERPRETATION (if ACO-A data present):
-   - Explain the collapse mode detected (Regulated Decay vs Catastrophic Cliff)
-   - Describe the absorber gene and its clinical significance
-   - Interpret the Δ exponent if available (fast vs slow absorption)
-   - Connect to friction: which biological mechanisms are providing friction (or not)
+4. FUNCTIONAL INTERPRETATION (name the altered pathways. The types only give the direction
+   of the ratio, never a mechanism or an order in time: LEAPFROG = the satellite is high
+   relative to its hub, Z > 0; SATELLITE_CAPTURE = the satellite is low relative to its hub,
+   Z < 0; HUB_COLLAPSE = label of the curated signature, either sign. A high ratio may come
+   from a high satellite or from a low hub: do not say which, nor that a pathway is
+   activated or inhibited)
+5. NEXT STEPS (verify the sample and its reference; clinical decisions follow standard care.
+   Do not recommend genetic tests, treatments or referrals because of these pairs)
+6. ACO-A ORBITAL COLLAPSE (only if data present; 2-3 sentences): exploratory and uncalibrated.
+   List each hub once with its mode and Δ. One sample has no trajectory: do not present it as
+   a finding, do not infer speed, friction or protective mechanisms, and if the absorber is
+   "unknown" say only that none was identified
 7. DISCLAIMER
 
 Be precise, evidence-based, and avoid speculative language beyond the data provided.
+Keep the whole report under 600 words: short sentences, no repeated caveats, no extra sections.
+Write it in the language of the CLINICAL NOTES, or in English if there are none.
 """
+
+
+def llm_status() -> tuple[bool, str]:
+    """(configured, provider · model) of the AI report, for the interface."""
+    if OPENCODE_URL:
+        return bool(OPENCODE_PASSWORD), f"OpenCode · {LLM_MODEL}"
+    return bool(OPENROUTER_KEY), f"OpenRouter · {LLM_MODEL}"
+
+
+def _ask_opencode(prompt: str) -> str:
+    """
+    One stateless text generation in OpenCode: no session, no tools, nothing stored.
+    Never use its session routes here: those run an agent that can execute commands,
+    and the prompt carries free text written by the user.
+    """
+    provider, _, model = LLM_MODEL.partition("/")
+    for attempt in range(OPENCODE_ATTEMPTS):
+        resp = requests.post(
+            f"{OPENCODE_URL}/api/experimental/generate/text",
+            auth=("opencode", OPENCODE_PASSWORD),
+            json={"model": {"providerID": provider, "id": model}, "prompt": prompt},
+            timeout=OPENCODE_TIMEOUT,
+        )
+        # Recién arrancado responde 404 mientras carga su catálogo de modelos.
+        if resp.status_code != 404 or attempt == OPENCODE_ATTEMPTS - 1:
+            break
+        logger.info("[LLM] Model not in the OpenCode catalogue yet. Retrying.")
+        time.sleep(3)
+    resp.raise_for_status()
+    return resp.json()["data"]["text"]
+
+
+def _opencode_reason(resp: requests.Response) -> str:
+    """What to check, from the error OpenCode reports."""
+    try:
+        body = resp.json()
+    except ValueError:
+        body = {}
+    reason = body.get("reason") or body.get("_tag") or "unknown"
+    return {
+        "UnauthorizedError": "OPENCODE_SERVER_PASSWORD does not match the server's.",
+        "ModelNotFoundError": f"model {LLM_MODEL} not available; check OPENCODE_MODEL and NVIDIA_API_KEY.",
+        "authentication": "the provider rejected its key; check NVIDIA_API_KEY.",
+        "rate_limit": "the provider's usage limit was reached; retry later.",
+    }.get(reason, f"{reason}.")
+
+
+def _ask_openrouter(prompt: str) -> str:
+    resp = requests.post(
+        "https://openrouter.ai/api/v1/chat/completions",
+        headers={
+            "Authorization":  f"Bearer {OPENROUTER_KEY}",
+            "Content-Type":   "application/json",
+            "HTTP-Referer":   "https://snt-genomic-agent.local",
+            "X-Title":        "SNT Genomic Topologic Analyzer v2.5.0",
+        },
+        json={
+            "model": LLM_MODEL,
+            "max_tokens": 2048,
+            "messages": [{"role": "user", "content": prompt}],
+        },
+        timeout=60,
+    )
+    resp.raise_for_status()
+    return resp.json()["choices"][0]["message"]["content"]
 
 
 def call_llm_for_diagnosis(
@@ -957,15 +1040,17 @@ def call_llm_for_diagnosis(
     panel_scores: list[PanelScore],
 ) -> str:
     """
-    Send the genomic analysis context to Claude via OpenRouter.
+    Send the genomic analysis context to the configured AI provider.
     Returns the model's medical diagnosis text.
     """
     logger.info("[LLM] Building diagnosis prompt for patient %s.", _log_pid(patient_id))
 
-    if not OPENROUTER_KEY:
-        logger.warning("[LLM] OPENROUTER_API_KEY not set. Returning stub diagnosis.")
+    configured, label = llm_status()
+    if not configured:
+        missing = "OPENCODE_SERVER_PASSWORD" if OPENCODE_URL else "OPENCODE_URL or OPENROUTER_API_KEY"
+        logger.warning("[LLM] %s not set. Returning stub diagnosis.", missing)
         return (
-            "⚠️  LLM diagnosis unavailable: OPENROUTER_API_KEY not configured.\n"
+            f"⚠️  LLM diagnosis unavailable: {missing} not configured.\n"
             "Set the environment variable and restart the stack to enable AI-powered reports."
         )
 
@@ -975,37 +1060,21 @@ def call_llm_for_diagnosis(
     )
     logger.debug("[LLM] Prompt length: %d characters.", len(prompt))
 
-    payload = {
-        "model": LLM_MODEL,
-        "max_tokens": 2048,
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    headers = {
-        "Authorization":  f"Bearer {OPENROUTER_KEY}",
-        "Content-Type":   "application/json",
-        "HTTP-Referer":   "https://snt-genomic-agent.local",
-        "X-Title":        "SNT Genomic Topologic Analyzer v2.5.0",
-    }
-
-    logger.info("[LLM] Sending request to OpenRouter model '%s'.", LLM_MODEL)
+    logger.info("[LLM] Sending request to %s.", label)
     try:
-        resp = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers=headers,
-            json=payload,
-            timeout=60,
-        )
-        resp.raise_for_status()
-        result = resp.json()
-        diagnosis = result["choices"][0]["message"]["content"]
+        diagnosis = _ask_opencode(prompt) if OPENCODE_URL else _ask_openrouter(prompt)
         logger.info("[LLM] Diagnosis received (%d chars).", len(diagnosis))
+        if not diagnosis.strip():
+            return "⚠️  The LLM returned an empty report. Please retry."
         return diagnosis
 
     except requests.exceptions.Timeout:
-        logger.error("[LLM] Request timed out after 60s.")
+        logger.error("[LLM] Request timed out.")
         return "⚠️  LLM request timed out. Please retry."
     except requests.exceptions.HTTPError as exc:
         logger.error("[LLM] HTTP error: %s", exc)
+        if OPENCODE_URL:
+            return f"⚠️  OpenCode error (HTTP {exc.response.status_code}): {_opencode_reason(exc.response)}"
         return f"⚠️  LLM API error: {exc}"
     except requests.exceptions.RequestException as exc:
         # Sin red, DNS, TLS, respuesta no-JSON…: el análisis SNT ya está hecho y

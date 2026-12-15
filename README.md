@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](docker-compose.yml)
 [![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python)](https://python.org)
-[![LLM](https://img.shields.io/badge/LLM-Claude%203.5%20Sonnet-6B48FF)](https://openrouter.ai)
+[![LLM](https://img.shields.io/badge/LLM-MiniMax%20M3.1%20Flash%20via%20OpenCode-6B48FF)](https://opencode.ai)
 
 ---
 
@@ -41,12 +41,16 @@ The hypothesis: when a master regulator (hub) loses control of its downstream ge
 │  │  FastAPI     │    Jira / Slack / Email mocks                 │
 │  │  :8081       │                                               │
 │  └──────────────┘                                               │
+│  ┌──────────────┐    AI report: agent_core ──▶ opencode         │
+│  │   opencode   │    (internal only, password protected)        │
+│  │  :4096       │───▶ NVIDIA API (MiniMax M3.1 Flash)           │
+│  └──────────────┘                                               │
 └─────────────────────────────────────────────────────────────────┘
                               │
                     Real Telegram API ──▶ 📱 Oncologist
 ```
 
-### Three Modules
+### Four Modules
 
 **`/genomic_database`** — The SNT Storage Layer
 - SQLite: healthy references, patient RNA-seq expression, clinical disease oracle
@@ -63,6 +67,12 @@ The hypothesis: when a master regulator (hub) loses control of its downstream ge
 **`/agent_core`** — Intelligence + UI (Streamlit :8501)
 - `agent_logic.py` — Two-Level SNT Math Engine + LLM Orchestration
 - `app.py` — Multimodal Streamlit interface (text + CSV upload)
+
+**`/opencode`** — AI Gateway (OpenCode :4096, internal network only)
+- Writes the AI report with MiniMax M3.1 Flash through NVIDIA. `agent_core` only uses the stateless text route: no session, and every tool is denied
+- The route is marked experimental by OpenCode, so the version is pinned (2.5.1, checked by sha256)
+- **Privacy:** the patient ID, the clinical notes and the results are sent to NVIDIA. Do not enter data that identifies a person. The SNT analysis itself is local and does not need the AI
+- OpenRouter remains as an alternative (empty `OPENCODE_URL`); there is no automatic switch between providers
 
 ---
 
@@ -226,7 +236,7 @@ cd genomic_agent
 
 # 2. Configure
 cp .env.example .env
-# Edit .env with your OPENROUTER_API_KEY
+# Edit .env: NVIDIA_API_KEY and OPENCODE_SERVER_PASSWORD (openssl rand -hex 24)
 
 # 3. Launch — everything runs in containers, zero host dependencies
 docker compose --env-file .env up --build
@@ -290,6 +300,9 @@ snt-genomic-analyzer/
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   └── mock_main.py            # FastAPI mock integrations
+├── opencode/
+│   ├── Dockerfile              # OpenCode 2.5.1, pinned by sha256
+│   └── opencode.json           # Model and denied tools
 ├── agent_core/
 │   ├── Dockerfile
 │   ├── requirements.txt

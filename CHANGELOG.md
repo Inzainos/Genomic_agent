@@ -4,6 +4,36 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (16) — Reporte de IA con OpenCode y MiniMax M3.1 Flash
+
+### Added
+- Servicio `opencode` (versión 2.5.1 fija, verificada por sha256): sin puerto publicado, sin
+  volúmenes, con contraseña y con todas las herramientas negadas. El programa usa solo su ruta de
+  texto, que OpenCode marca como experimental.
+- Variables `NVIDIA_API_KEY`, `OPENCODE_SERVER_PASSWORD` y `OPENCODE_MODEL`. La barra lateral dice qué
+  IA está configurada, y cada fallo dice qué revisar.
+
+### Changed
+- OpenRouter queda como alternativa (`OPENCODE_URL` vacía). No hay cambio automático de proveedor:
+  las notas clínicas van solo al configurado.
+- Instrucciones del reporte: máximo 600 palabras, en el idioma de las notas. Definen LEAPFROG y
+  SATELLITE_CAPTURE como dirección del cociente, tratan ACO-A como exploratorio y no recomiendan
+  pruebas genéticas, tratamientos ni derivaciones a partir de los pares.
+
+### Fixed
+- Los huérfanos y tentativos enviados a la IA eran los primeros de la lista, sin decirlo. Ahora son
+  los de mayor |Z|, con el total.
+
+### Resultado (medido, no leído)
+- Modelo real, paciente demo (sintético): el primer reporte tuvo 25,010 caracteres en 280 s; con las
+  instrucciones nuevas, 4,145 en 187 s, y 4,701 en 127 s desde el dashboard.
+- Sin razonamiento el modelo tarda de 22 a 33 s, pero metió caracteres asiáticos sueltos en 3 de 4
+  reportes; con razonamiento, en ninguno de los que se revisaron. Se deja con razonamiento.
+- **Pendiente:** construir y probar las imágenes. Esta máquina no tiene el motor de Docker; la pila se
+  probó con los mismos archivos, fuera de contenedores.
+
+---
+
 ## 2026-12-15 (15) — Motor con referencia por tejido y laboratorio
 
 ### Added

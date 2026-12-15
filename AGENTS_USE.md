@@ -13,7 +13,7 @@ Input (text + optional CSV + healthy reference: tissue and laboratory)
   → Panel Score                     (deviating pairs vs the healthy cut-off: main result)
   → Level 1 Clinical Triage         (fast O(K) oracle cross-reference)
   → Level 2 Deep Block Scanner      (chromosome-by-chromosome Z-sweep)
-  → LLM Diagnosis Generation        (Claude 3.5 Sonnet via OpenRouter)
+  → LLM Diagnosis Generation        (MiniMax M3.1 Flash via OpenCode; no tools, no session)
   → Notification Dispatch           (Jira + Slack + Email + Telegram)
   → Structured Report Output
 ```
@@ -135,7 +135,7 @@ Every key pipeline transition has a tagged log event:
 [PANEL]       Deviating pairs per list against the cut-off of the chosen reference
 [LEVEL-1]     Triage cross-reference per signature
 [LEVEL-2]     Block scanner per chromosome
-[LLM]         OpenRouter request/response lifecycle
+[LLM]         OpenCode (or OpenRouter) request/response lifecycle; never the text sent
 [NOTIFY]      Mock service call results
 [TELEGRAM]    Real notification delivery
 [HTTP]        All HTTP requests through mock services

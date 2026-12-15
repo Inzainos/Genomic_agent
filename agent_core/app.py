@@ -31,6 +31,7 @@ from agent_logic import (
     PANELS,
     Z_THRESHOLD,
     list_references,
+    llm_status,
     load_performance,
     run_full_analysis,
     verify_guardrails,
@@ -124,7 +125,8 @@ with st.sidebar:
     st.markdown("### 📊 System Status")
     db_ok   = DB_PATH.exists()
     st.markdown(f"Database:  {'✅ Ready'  if db_ok                            else '❌ Missing'}")
-    st.markdown(f"LLM Key:   {'✅ Set'    if os.getenv('OPENROUTER_API_KEY')  else '⚠️  Not set'}")
+    llm_ready, llm_label = llm_status()
+    st.markdown(f"AI: {'✅' if llm_ready else '⚠️ Not set —'} {llm_label}")
     st.markdown(f"Telegram:  {'✅ Set'    if os.getenv('TELEGRAM_BOT_TOKEN')  else '⚠️  Not set'}")
 
     try:
@@ -220,7 +222,7 @@ def run_analysis() -> None:
     with st.spinner("Running SNT Two-Level Analysis..."):
         progress = st.progress(0, text="Initialising pipeline...")
         time.sleep(0.2)
-        progress.progress(15, text="⚡ Level 1 — Clinical Triage...")
+        progress.progress(15, text="⚡ Analysing and writing the AI report (it can take a few minutes)...")
 
         report: AnalysisReport = run_full_analysis(
             patient_id=active_patient,
@@ -259,6 +261,8 @@ with tab_analysis:
             ),
             height=160,
         )
+        st.caption("🔒 The patient ID, these notes and the results are sent to the AI provider "
+                   "to write the report. Do not enter data that identifies a person.")
 
         st.markdown("#### 📁 RNA-seq Upload *(optional)*")
         uploaded_file = st.file_uploader(
