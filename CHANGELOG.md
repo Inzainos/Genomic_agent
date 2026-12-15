@@ -29,8 +29,11 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
   instrucciones nuevas, 4,145 en 187 s, y 4,701 en 127 s desde el dashboard.
 - Sin razonamiento el modelo tarda de 22 a 33 s, pero metió caracteres asiáticos sueltos en 3 de 4
   reportes; con razonamiento, en ninguno de los que se revisaron. Se deja con razonamiento.
-- **Pendiente:** construir y probar las imágenes. Esta máquina no tiene el motor de Docker; la pila se
-  probó con los mismos archivos, fuera de contenedores.
+- Docker: las cuatro imágenes se construyen y arrancan sanas, sin root. El demo da en contenedores los
+  mismos 19/50 pares, 8 firmas y 12 huérfanos. OpenCode rechaza peticiones sin contraseña (401).
+- **Pendiente:** el reporte de IA dentro de Docker, porque falta `NVIDIA_API_KEY` en `.env`. Sin ella el
+  análisis termina y el reporte dice qué variable revisar. Con la llave de OpenCode instalado en la
+  máquina sí se probó, fuera de contenedores.
 
 ---
 
