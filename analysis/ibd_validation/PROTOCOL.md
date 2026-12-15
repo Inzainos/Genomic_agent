@@ -86,4 +86,32 @@ qué células hay en la biopsia, así que detectarla no prueba que cambie la reg
 
 ## Desviaciones
 
-Ninguna.
+Anotadas el 2026-12-15 después de revisar las matrices y **antes** de calcular un puntaje.
+
+1. **GSE111889, una biopsia por persona.** Los metadatos públicos de HMP2 sí dicen de quién es
+   cada biopsia. Se usa la primera visita con lecturas. Quedan 25 y 22 en recto, 41 y 20 en
+   íleon. En GSE193677 el nombre de la biopsia identifica a la persona y ninguna se repite
+   dentro de un grupo. El límite sobre personas repetidas queda resuelto en ambos.
+2. **Dos muestras vacías** de GSE111889 (MSM719ME y CSMDRVXI, cero lecturas) quedan fuera.
+3. **Ceros disfrazados.** GSE109142, GSE117993 y GSE101794 publican 0.01 donde el valor es 0;
+   se leen como 0.
+4. **Genes repetidos** en una matriz con valores distintos se tratan como ausentes. Ninguno está
+   en las dos listas.
+5. **Pares medibles.** 50 de 50 SNT en ocho grupos y 49 en GSE101794, que publica 13,206
+   genes. De los nuevos: 50, salvo 49 en GSE193677 y GSE137344 (falta UHRF1) y 41 en GSE101794.
+6. **Secundario agregado:** AUC sin muestras degradadas, con la regla de próstata (menos del
+   90 % de los genes que detecta la mediana). Un control de GSE165512 lo está claramente. El
+   análisis principal las conserva.
+
+Precisiones de la Parte B, que el texto no detallaba:
+
+- El corte también pesa igual a cada laboratorio. En B1 los sanos del banco se puntúan con el
+  banco completo. En B2 cada laboratorio del banco se corrige con 10 sanos suyos, igual que el
+  evaluado, y la varianza es la misma de B1.
+- "Se detecta con la referencia propia" usa validación cruzada de 5 y el mismo corte de 5 %.
+- Se informan las dos listas. La principal es la SNT, que es la de producción.
+- **Dos secundarios, solo con el banco completo:** B1 con el corte calibrado evaluando cada
+  laboratorio del banco contra los demás, y B2 sin la varianza entre laboratorios. No cambian
+  la lectura fijada.
+- Las personas de GSE193677 y GSE111889 pueden estar en recto y en íleon. El bootstrap los
+  trata como grupos independientes, así que el IC de la media puede salir algo estrecho.
