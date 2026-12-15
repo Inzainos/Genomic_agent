@@ -153,7 +153,7 @@ Lo que todavía **no** cumple el diseño:
 | Enfermedades de piel, pulmón, corazón y articulación | [señal parcial](analysis/disease_validation/RESULTS.md): AUC 0.772; piel 0.99, las demás 0.661 |
 | Cáncer de páncreas | punto débil confirmado: AUC 0.604 en microarreglos |
 | Banco de tejido sano de varios laboratorios | no basta, ni con datos reprocesados por igual: bajan las falsas alarmas y también la detección |
-| Usarlo en otro laboratorio sin recalibrar | no sirve: marca de 2.7 % a 85 % de los sanos |
+| Usarlo en otro laboratorio sin recalibrar | no sirve: los 50 SNT, los del motor, marcan de 6.2 % a 100 % de los sanos; los 50 elegidos con datos, de 2.7 % a 85 % |
 | "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
 
 Con cada cáncer contra su propio tejido sano, los pares desviados separan tumor de sano en

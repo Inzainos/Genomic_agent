@@ -116,7 +116,7 @@ Representan biomarcadores potenciales o subtipos de enfermedad no documentados e
 | BRCA | BRCA2↑\|BUB1↑\|FANCD2↑\|PLK1↑\|RAD51↑ | 4 |
 | GBM | BRCA1↑\|BUB1↑\|CHEK2↑\|E2F1↑\|TOP2A↑ | 2 |
 
-**AI Medical Diagnosis**: Reporte estructurado completo vía Claude 3.5 Sonnet: Executive Summary, Confirmed Findings, Novel Anomalies, Recommended Clinical Actions.
+**AI Report**: Reporte estructurado vía el modelo de `LLM_MODEL`; no es un diagnóstico: Executive Summary, Confirmed Findings, Novel Anomalies, Recommended Clinical Actions.
 
 **Notification Log**: Jira ticket ID, Slack message ID, Email message ID.
 
@@ -151,10 +151,11 @@ BRCA1,28.0
 Con más de 2 columnas el encabezado `gene_id`/`tpm_value` es obligatorio. Decimales
 con punto, o con coma entre comillas (`MYC,"450,3"`).
 
-1. Desactiva "Use demo patient"
-2. Ingresa un Patient ID nuevo (ej. `MY-PATIENT-001`)
-3. Sube tu CSV con el file uploader
-4. Clic en Run
+1. Ingresa un Patient ID nuevo (ej. `MY-PATIENT-001`); `DEMO-PX-001` está reservado
+2. Sube tu CSV con el file uploader; la casilla del demo se ignora
+3. Escribe las notas clínicas y clic en Run
+
+La referencia sana es solo de mama: en otro tejido, una muestra sana también sale desviada.
 
 ---
 

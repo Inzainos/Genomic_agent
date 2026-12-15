@@ -16,6 +16,8 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 ### Changed
 - Aviso fijo: la referencia es solo de mama. "Tentative" pasa a "Not confirmed", porque incluye
   toda firma sin confirmar. El panel de IA muestra el modelo configurado.
+- Guía rápida al día con lo anterior. El README ahora da también la cifra de los 50 SNT fuera
+  de TCGA (6.2 % a 100 % de sanos marcados); solo traía la de los elegidos con datos.
 
 ### Pendiente (decisión del capitán)
 - Un riñón sano real sigue dando 3 firmas confirmadas: el motor no conoce el tejido.
