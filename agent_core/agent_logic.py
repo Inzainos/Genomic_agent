@@ -349,7 +349,8 @@ def ingest_csv_expression(patient_id: str, csv_data: str) -> int:
             ).rowcount
             conn.executemany(
                 "INSERT INTO patient_expression (patient_id, gene_id, tpm_value) VALUES (?, ?, ?)",
-                [(patient_id, gene, tpm) for gene, tpm in profile.items()],
+                # En el orden del índice: leer el perfil cuesta casi la mitad.
+                [(patient_id, gene, tpm) for gene, tpm in sorted(profile.items())],
             )
         logger.info(
             "[DB] CSV ingestion complete. %d genes loaded, %d previous replaced.",

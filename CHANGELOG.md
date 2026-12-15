@@ -16,6 +16,13 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 - `ix_genes_chromosome` sustituye a `ix_baseline_chromosome` (entrada 10).
 - Para retirar una enfermedad: `UPDATE diseases SET active = 0 ...`, ya no en las firmas.
 
+- El perfil del paciente se guarda ordenado por gen: con genes en orden aleatorio, leerlo baja de
+  9.4 a 5.5 ms sin índice extra.
+
+### Índices revisados con las consultas reales del motor
+- Todos los filtros usan índice; no falta ni sobra ninguno. Tras 150 reemplazos de paciente,
+  `REINDEX` y `VACUUM` no aceleran la lectura: no hace falta reconstruirlos.
+
 ### Compatibilidad
 - No se borró ninguna tabla ni columna. Las BD existentes se migran al correr `db_builder.py`,
   que debe correr antes que el motor. Salida idéntica con BD anterior, migrada y nueva.
