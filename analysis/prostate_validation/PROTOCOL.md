@@ -67,4 +67,7 @@ con próstata incluida.
 
 ## Desviaciones
 
-Ninguna.
+1. **Antes de calcular puntajes**, al revisar la calidad sin separar tumor de tejido sin
+   tumor: GSE183019 tiene muestras degradadas (hasta 8,192 genes detectados contra una mediana
+   de 19,678). El análisis principal las conserva. Se agrega un secundario: S1 por estudio sin
+   las muestras que detecten menos de 90 % de la mediana de genes codificantes de su estudio.
