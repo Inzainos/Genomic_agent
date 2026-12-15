@@ -82,4 +82,15 @@ vecino al tumor y a menudo está inflamado.
 
 ## Desviaciones
 
-Ninguna.
+Anotadas el 2026-12-15, después de revisar las matrices y **antes** de calcular un puntaje.
+
+1. **Muestras que trae cada matriz** (enfermos/controles): psoriasis 90/81 y 27/37, dermatitis
+   20/37, fibrosis 103/103, neumonitis 82/103, miocardiopatía dilatada 161/161, hipertrófica
+   28/161, artritis reumatoide 150/23, artrosis 18/23. En la Parte U, GSE137344 se queda en
+   74/22 y GSE165512 en 40/31.
+2. **Genes ausentes.** La matriz de los autores de GSE150910 no trae SSTR1, NRAS, BRAF, DUSP1,
+   E2F1 ni TGFB1: se miden 44 de 50 pares en cada lista. La de GSE183795 tampoco trae varios,
+   entre ellos VHL y EGFR: 37 de 50 SNT y 42 de los nuevos. No se sustituyen.
+3. **Sondas** que apuntan a más de un gen no se usan.
+4. **Parte U:** las cifras de los autores se recalculan con las muestras comunes, así que no
+   tienen que coincidir con las de `ibd_validation/`.
