@@ -263,6 +263,7 @@ snt-genomic-analyzer/
 │   ├── data_sanitizer.py       # ETL heuristic sanitizer for raw RNA-seq (gene IDs, duplicates, TPM ranges)
 │   └── run_ingesta.py          # Batch ingestion & load-test automation
 ├── tests/                      # Regresión: motor log2, CSV, LLM, ACO-A, UI, secretos en logs
+├── paper/                      # Borrador del paper: texto, figuras y script que lo arma
 ├── requirements-dev.txt
 └── analysis/
     ├── TCGA_SNT_ANALYSIS.md    # 5-Event-Wall corpus report (2,746 samples, ≈2,364 patients; BRCA/LUAD/GBM/COAD)

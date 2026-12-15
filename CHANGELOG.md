@@ -4,6 +4,19 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (13) — Borrador del paper
+
+### Added
+- `paper/manuscrito.md`: borrador en español. `paper/build_paper.py` genera las tablas y figuras
+  desde los resultados guardados y arma el PDF y el Word en `paper/salida/`.
+
+### Resultado (medido, no leído)
+- Con un corte de 5 % de controles por encima, los SNT detectan de media 71 % en TCGA, 66 % en
+  CPTAC, 39 % en otras enfermedades, 19 % en intestino, 13 % en próstata y 9 % en páncreas.
+- Falta que el autor declare afiliación, financiamiento y conflictos de interés.
+
+---
+
 ## 2026-12-15 (12) — Enfermedades nuevas, páncreas y banco con datos uniformes
 
 ### Added
