@@ -43,6 +43,14 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (3) — Auditoría de validez para publicación
+
+### Added
+- `analysis/validity_audit/`: script, IDs de 393 muestras TCGA, resultados y reporte.
+  No cambia el motor ni las firmas.
+
+---
+
 ## 2026-12-15 (2) — Auditoría: resto de errores técnicos
 
 ### Fixed

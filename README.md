@@ -137,7 +137,12 @@ midió ejecutando y que todavía **no** cumple ese diseño:
 |---|---|
 | Firmas `EMPIRICAL_5EVENT` sin par en el baseline | 19 de 44 nunca se evalúan |
 | "Confirmada" solo mira \|Z\|, no la dirección esperada | 12 de 28 firmas direccionales con signo contrario (9 pacientes TCGA) |
-| Especificidad del oráculo | 89 % de 976 tumores de mama dan positivo a GBM |
+| Especificidad del oráculo | 89 % de 976 tumores de mama dan positivo a GBM; 38 % de 73 muestras sanas no vistas dan positivo a alguna enfermedad |
+| Z sobre razón cruda | no puede detectar caídas en 35 de 51 pares |
+| "2,746 pacientes" del corpus TCGA | son archivos de muestra: 2,364 pacientes únicos, 218 muestras sanas incluidas |
+
+Detalle, método y lo que **sí** se sostiene (AUC 0.986 tumor de mama vs mama sana) en
+[`VALIDITY_AUDIT.md`](analysis/validity_audit/VALIDITY_AUDIT.md).
 
 Desde la regla 8 (2026-10-26) los huérfanos de las rondas 1 y 2 son 13 y 12.75
 (antes 14 y 13.75). La cohorte de 976 no se ha vuelto a correr.

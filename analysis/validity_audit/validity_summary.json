@@ -1,0 +1,148 @@
+{
+  "n": {
+    "NORMAL_BASELINE": 40,
+    "NORMAL_HELDOUT": 73,
+    "BRCA": 100,
+    "LUAD": 30,
+    "COAD": 30,
+    "GBM": 30,
+    "KIRC": 30,
+    "SKCM": 30,
+    "PAAD": 30
+  },
+  "baseline": {
+    "pairs_reproduced": 50,
+    "max_abs_diff": 5e-05
+  },
+  "z_floor": {
+    "pairs_where_z_below_-2.5_is_impossible": 35,
+    "pairs_total": 51,
+    "capture_signatures_evaluable": 7,
+    "capture_signatures_unreachable": 5
+  },
+  "pct_samples_with_any_disease": {
+    "NORMAL_BASELINE": 22.5,
+    "NORMAL_HELDOUT": 38.4,
+    "BRCA": 99.0,
+    "LUAD": 100,
+    "COAD": 100,
+    "GBM": 100,
+    "KIRC": 100,
+    "SKCM": 100,
+    "PAAD": 100
+  },
+  "mean_confirmed": {
+    "NORMAL_BASELINE": 0.53,
+    "NORMAL_HELDOUT": 0.9,
+    "BRCA": 7.08,
+    "LUAD": 9.1,
+    "COAD": 8.4,
+    "GBM": 7.87,
+    "KIRC": 6.73,
+    "SKCM": 10.23,
+    "PAAD": 8
+  },
+  "auc_breast_tumor_vs_heldout_normal": {
+    "SNT_level1_count": [
+      0.966,
+      0.941,
+      0.987
+    ],
+    "SNT_level1+2_count": [
+      0.986,
+      0.967,
+      0.998
+    ],
+    "single_gene_TOP2A": [
+      0.956,
+      0.927,
+      0.981
+    ],
+    "single_gene_PLK1": [
+      0.969,
+      0.946,
+      0.987
+    ],
+    "single_gene_MYC": [
+      0.219,
+      0.154,
+      0.295
+    ]
+  },
+  "specificity_current": {
+    "Lung_Adenocarcinoma": {
+      "own": "LUAD",
+      "sensitivity_pct": 53,
+      "positive_in_other_cancers_pct": 58,
+      "youden_J": -0.05
+    },
+    "Colorectal_Cancer": {
+      "own": "COAD",
+      "sensitivity_pct": 90,
+      "positive_in_other_cancers_pct": 63,
+      "youden_J": 0.27
+    },
+    "Glioblastoma_GBM": {
+      "own": "GBM",
+      "sensitivity_pct": 83,
+      "positive_in_other_cancers_pct": 64,
+      "youden_J": 0.2
+    },
+    "Renal_Cell_Carcinoma": {
+      "own": "KIRC",
+      "sensitivity_pct": 100,
+      "positive_in_other_cancers_pct": 75,
+      "youden_J": 0.25
+    },
+    "Melanoma_BRAF_V600E": {
+      "own": "SKCM",
+      "sensitivity_pct": 93,
+      "positive_in_other_cancers_pct": 56,
+      "youden_J": 0.37
+    },
+    "Pancreatic_PDAC": {
+      "own": "PAAD",
+      "sensitivity_pct": 20,
+      "positive_in_other_cancers_pct": 29,
+      "youden_J": -0.09
+    }
+  },
+  "specificity_requiring_sign": {
+    "Lung_Adenocarcinoma": {
+      "own": "LUAD",
+      "sensitivity_pct": 53,
+      "positive_in_other_cancers_pct": 58,
+      "youden_J": -0.05
+    },
+    "Colorectal_Cancer": {
+      "own": "COAD",
+      "sensitivity_pct": 90,
+      "positive_in_other_cancers_pct": 63,
+      "youden_J": 0.27
+    },
+    "Glioblastoma_GBM": {
+      "own": "GBM",
+      "sensitivity_pct": 80,
+      "positive_in_other_cancers_pct": 34,
+      "youden_J": 0.46
+    },
+    "Renal_Cell_Carcinoma": {
+      "own": "KIRC",
+      "sensitivity_pct": 100,
+      "positive_in_other_cancers_pct": 75,
+      "youden_J": 0.25
+    },
+    "Melanoma_BRAF_V600E": {
+      "own": "SKCM",
+      "sensitivity_pct": 77,
+      "positive_in_other_cancers_pct": 48,
+      "youden_J": 0.28
+    },
+    "Pancreatic_PDAC": {
+      "own": "PAAD",
+      "sensitivity_pct": 13,
+      "positive_in_other_cancers_pct": 24,
+      "youden_J": -0.11
+    }
+  }
+}
