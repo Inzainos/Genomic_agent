@@ -103,6 +103,10 @@ logging.basicConfig(
 logger = logging.getLogger("SNT.AgentLogic")
 logger.info("[CONFIG] Data dir resolved to: %s", _DATA_DIR)
 
+# SECURITY: urllib3 registra en DEBUG la ruta completa de cada petición, y la de
+# Telegram lleva el token del bot (/bot<TOKEN>/sendMessage).
+logging.getLogger("urllib3").setLevel(logging.WARNING)
+
 def _log_pid(patient_id: str) -> str:
     """Return a short pseudonymous alias for a patient_id safe to write in logs.
     Uses first 8 hex chars of SHA-256. Irreversible — never reconstruct from logs.
@@ -358,7 +362,8 @@ def load_disease_signatures() -> list[sqlite3.Row]:
         rows = conn.execute(
             """
             SELECT disease_name, hub_gene_id, satellite_gene_id,
-                   expected_anomaly, chromosome, confidence_score
+                   expected_anomaly, chromosome, confidence_score,
+                   evidence_tier
             FROM disease_snt_signatures
             """
         ).fetchall()
@@ -434,8 +439,7 @@ def run_level1_triage(
         expected = sig["expected_anomaly"]
         chrom    = sig["chromosome"]
         conf     = sig["confidence_score"]
-        tier     = sig["evidence_tier"] if "evidence_tier" in sig.keys() \
-            else "CURATED_LITERATURE"
+        tier     = sig["evidence_tier"]
 
         hub_tpm = expression.get(hub, 0.0)
         sat_tpm = expression.get(sat)
@@ -625,7 +629,14 @@ def _build_llm_prompt(
     if aco_results:
         lines = []
         for a in aco_results:
-            delta_str = f"{a.delta:.3f} (R²={a.delta_r2:.2f})" if a.delta == a.delta else "N/A"
+            n_post = sum(1 for t, v in zip(a.tau_points, a.tpm_values) if t > 0 and v > 0)
+            if a.delta != a.delta:
+                delta_str = "N/A"
+            elif n_post < 3:
+                # 2 parámetros sobre 2 puntos: R²=1 por construcción, no es evidencia.
+                delta_str = f"{a.delta:.3f} (R² no informativo: {n_post} puntos, 2 parámetros)"
+            else:
+                delta_str = f"{a.delta:.3f} (R²={a.delta_r2:.2f}, n={n_post})"
             line = (
                 f"  - Hub={a.hub_gene} | Mode={a.collapse_mode} | "
                 f"Δ={delta_str} | F={a.friction_index:.2f} "
@@ -696,6 +707,7 @@ def call_llm_for_diagnosis(
     clinical_notes: str,
     triage_matches: list[TriageMatch],
     orphan_anomalies: list[SNTAnomaly],
+    aco_results: list[ACOAResult] | None = None,
 ) -> str:
     """
     Send the genomic analysis context to Claude via OpenRouter.
@@ -710,7 +722,9 @@ def call_llm_for_diagnosis(
             "Set the environment variable and restart the stack to enable AI-powered reports."
         )
 
-    prompt = _build_llm_prompt(patient_id, clinical_notes, triage_matches, orphan_anomalies)
+    prompt = _build_llm_prompt(
+        patient_id, clinical_notes, triage_matches, orphan_anomalies, aco_results
+    )
     logger.debug("[LLM] Prompt length: %d characters.", len(prompt))
 
     payload = {
@@ -745,7 +759,12 @@ def call_llm_for_diagnosis(
     except requests.exceptions.HTTPError as exc:
         logger.error("[LLM] HTTP error: %s", exc)
         return f"⚠️  LLM API error: {exc}"
-    except (KeyError, IndexError) as exc:
+    except requests.exceptions.RequestException as exc:
+        # Sin red, DNS, TLS, respuesta no-JSON…: el análisis SNT ya está hecho y
+        # no debe perderse porque falle el proveedor del LLM.
+        logger.error("[LLM] Request failed (%s): %s", type(exc).__name__, exc)
+        return f"⚠️  LLM unreachable ({type(exc).__name__}). SNT analysis is still valid; please retry."
+    except (KeyError, IndexError, TypeError) as exc:
         logger.error("[LLM] Unexpected response structure: %s", exc)
         return f"⚠️  LLM response parsing error: {exc}"
 
@@ -818,7 +837,12 @@ def notify_telegram(message: str) -> bool:
         logger.info("[TELEGRAM] Message sent successfully.")
         return True
     except requests.exceptions.RequestException as exc:
-        logger.error("[TELEGRAM] Telegram notification failed: %s", exc)
+        # SECURITY: no registrar `exc` — su texto incluye la URL con el token del bot.
+        status = exc.response.status_code if exc.response is not None else "n/a"
+        logger.error(
+            "[TELEGRAM] Telegram notification failed: %s (HTTP %s)",
+            type(exc).__name__, status,
+        )
         return False
 
 
@@ -1160,7 +1184,9 @@ def run_full_analysis(
 
     # Step 4: LLM Diagnosis
     logger.info("[PIPELINE] ── LLM DIAGNOSIS ──────────────────────────")
-    diagnosis = call_llm_for_diagnosis(patient_id, clinical_notes, triage_matches, orphans)
+    diagnosis = call_llm_for_diagnosis(
+        patient_id, clinical_notes, triage_matches, orphans, aco_results
+    )
     report.llm_diagnosis = diagnosis
 
     # Step 5: Notifications

@@ -128,6 +128,40 @@ TCGA batch analysis (`analysis/TCGA_SNT_ANALYSIS.md`).
 
 ---
 
+## Estado medido (2026-12-15)
+
+El resto de este README describe el diseño objetivo. Esto es lo que la auditoría
+midió ejecutando y que todavía **no** cumple ese diseño:
+
+| Pendiente | Medido |
+|---|---|
+| Firmas `EMPIRICAL_5EVENT` sin par en el baseline | 19 de 44 nunca se evalúan |
+| "Confirmada" solo mira \|Z\|, no la dirección esperada | 12 de 28 firmas direccionales con signo contrario (9 pacientes TCGA) |
+| Especificidad del oráculo | 89 % de 976 tumores de mama dan positivo a GBM |
+| Símbolos HGNC oficiales (`MAP2K1`, `BBC3`…) y `TGFb1/2` por CSV | no cruzan con el panel; 41 de 51 pares alcanzables con HGNC |
+| Recargar un paciente con otro CSV | conserva genes de la carga anterior |
+| Slider de umbral, `--z-threshold` y `--mode gene` | sin efecto; usar `SNT_Z_THRESHOLD` antes de arrancar |
+| `/tcga/wall_summary` y pestaña 5-Event Wall con el JSON real | fallan por formato; en Docker usan datos fijos |
+| ID de paciente en logs | aparece en claro en mocks, sanitizador e ingesta |
+
+Desde la regla 8 (2026-10-26) los huérfanos de las rondas 1 y 2 son 13 y 12.75
+(antes 14 y 13.75). La cohorte de 976 no se ha vuelto a correr.
+
+**No usar como diagnóstico clínico.**
+
+---
+
+## Tests
+
+```bash
+pip install -r agent_core/requirements.txt -r requirements-dev.txt   # Python 3.10
+python -m pytest tests -q -rs
+```
+
+Usan una BD temporal, sin red ni credenciales.
+
+---
+
 ## Quick Start
 
 ```bash
@@ -209,6 +243,8 @@ snt-genomic-analyzer/
 │   ├── app.py                  # Streamlit multimodal UI
 │   ├── data_sanitizer.py       # ETL heuristic sanitizer for raw RNA-seq (gene IDs, duplicates, TPM ranges)
 │   └── run_ingesta.py          # Batch ingestion & load-test automation
+├── tests/                      # Regresión: CSV, LLM, ACO-A, tier, secretos en logs
+├── requirements-dev.txt
 └── analysis/
     ├── TCGA_SNT_ANALYSIS.md    # 5-Event-Wall corpus report (2,746 patients; BRCA/LUAD/GBM/COAD)
     ├── snt_pipeline.py         # TCGA batch Z-score pipeline

@@ -210,11 +210,20 @@ def run_single(
         if raw:
             csv_content = _sanitize_csv(raw, patient_id)
 
-    report = run_full_analysis(
-        patient_id=patient_id,
-        clinical_notes=clinical_notes,
-        csv_content=csv_content,
-    )
+    if csv_path and not csv_content:
+        # Sin esto se analizarían en silencio los datos previos de ese paciente
+        # (o el demo) como si fueran los del archivo pedido.
+        report = AnalysisReport(
+            patient_id=patient_id,
+            error=f"CSV '{csv_path}' missing, empty or rejected. Analysis not run.",
+        )
+        logger.error("[INGESTA] %s", report.error)
+    else:
+        report = run_full_analysis(
+            patient_id=patient_id,
+            clinical_notes=clinical_notes,
+            csv_content=csv_content,
+        )
 
     elapsed = time.time() - t0
     logger.info("[INGESTA] ═══ DONE: %s | %.2fs ═══", patient_id, elapsed)
@@ -298,7 +307,7 @@ def run_bulk(
 def run_watch(watch_dir: Path, clinical_notes: str) -> None:
     """
     Watch a directory for new CSV files and auto-ingest them.
-    Rename processed files to .done to avoid double-processing.
+    Rename processed files to .done (.error on failure) to avoid double-processing.
     Press Ctrl+C to stop.
     """
     watch_dir.mkdir(parents=True, exist_ok=True)
@@ -324,8 +333,8 @@ def run_watch(watch_dir: Path, clinical_notes: str) -> None:
                     csv_path=csv_file,
                 )
 
-                # Mark as processed — rename to .done
-                done_path = csv_file.with_suffix(".done")
+                # Mark as processed — .done, or .error if it was not analysed
+                done_path = csv_file.with_suffix(".error" if report.error else ".done")
                 csv_file.rename(done_path)
                 processed.add(csv_file.name)
                 logger.info("[INGESTA] Watch: processed → %s", done_path.name)
@@ -404,12 +413,14 @@ def main() -> None:
         )
 
     else:
-        run_single(
+        report = run_single(
             patient_id=args.patient,
             clinical_notes=args.notes,
             csv_path=args.csv,
             json_out=args.json_out,
         )
+        if report.error:
+            sys.exit(1)
 
 
 if __name__ == "__main__":

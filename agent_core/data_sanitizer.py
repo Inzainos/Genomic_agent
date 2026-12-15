@@ -205,6 +205,19 @@ class DataSanitizer:
         if changed:
             logger.debug("[SANITIZER] Stage 3 — Uppercased %d gene IDs.", changed)
 
+        # ── Stage 3b: Text → number; drop what is not a valid measurement ─────
+        # Un TPM no numérico, infinito o negativo NO es un cero medido (regla 8):
+        # la fila se descarta y el gen queda como faltante.
+        df["tpm_value"] = pd.to_numeric(df["tpm_value"], errors="coerce").astype(float)
+        invalid = ~(df["tpm_value"].between(TPM_MIN, float("inf"), inclusive="left"))
+        if invalid.any():
+            n_invalid = int(invalid.sum())
+            msg = f"{n_invalid} row(s) dropped: TPM not numeric, negative or infinite."
+            logger.warning("[SANITIZER] Stage 3b — %s", msg)
+            report.warnings.append(msg)
+            report.rows_dropped += n_invalid
+            df = df[~invalid].copy()
+
         # ── Stage 4: TPM range validation ─────────────────────────────────────
         df, clipped = self._clip_tpm(df)
         report.out_of_range_clipped = clipped
@@ -213,8 +226,6 @@ class DataSanitizer:
         # ── Stage 5: Drop invalid rows ────────────────────────────────────────
         before_drop = len(df)
         df = df[df["gene_id"].str.len() > 0]
-        df = df[df["tpm_value"].notna()]
-        df = df[df["tpm_value"] >= TPM_MIN]
         dropped = before_drop - len(df)
         report.rows_dropped += dropped
         if dropped:
@@ -241,34 +252,46 @@ class DataSanitizer:
     def _parse_csv(
         self, raw: str, report: SanitizationReport
     ) -> Optional[pd.DataFrame]:
-        """Parse raw CSV, auto-detecting delimiter and header."""
+        """
+        Parse raw comma-separated CSV. Both columns stay as TEXT: the DB-driven
+        rules are regexes and must run before the numeric conversion (Stage 3b).
+
+        Accepted layouts:
+          - exactly 2 columns (gene, tpm), header optional
+          - 3+ columns only with a header naming `gene_id` and `tpm_value`
+        Anything else is rejected: guessing columns would silently corrupt data.
+        """
         try:
-            # Try comma first
-            df = pd.read_csv(StringIO(raw), header=None, names=["gene_id", "tpm_value"])
-
-            # Drop header row if first row contains non-numeric tpm
-            if not pd.api.types.is_numeric_dtype(df["tpm_value"]):
-                try:
-                    df["tpm_value"] = pd.to_numeric(df["tpm_value"], errors="coerce")
-                except Exception:
-                    pass
-                # Drop rows where tpm is still NaN (likely the header)
-                pre = len(df)
-                df = df[df["tpm_value"].notna()]
-                dropped = pre - len(df)
-                if dropped:
-                    logger.info("[SANITIZER] Parse — Dropped %d header/non-numeric rows.", dropped)
-                    report.rows_dropped += dropped
-
-            df["tpm_value"] = pd.to_numeric(df["tpm_value"], errors="coerce")
-            df["gene_id"]   = df["gene_id"].astype(str)
-            logger.debug("[SANITIZER] CSV parsed successfully. Shape: %s", df.shape)
-            return df
-
+            df = pd.read_csv(
+                StringIO(raw.lstrip("\ufeff")),
+                header=None, dtype=str, keep_default_na=False, skipinitialspace=True,
+            )
         except Exception as exc:
-            logger.error("[SANITIZER] CSV parse error: %s", exc, exc_info=True)
+            logger.error("[SANITIZER] CSV parse error: %s", exc)
             report.warnings.append(f"CSV parse error: {exc}")
             return None
+
+        first = [str(c).strip().lower() for c in df.iloc[0]]
+        has_header = first[0].startswith("gene") or "tpm_value" in first
+
+        if {"gene_id", "tpm_value"} <= set(first):
+            cols = [first.index("gene_id"), first.index("tpm_value")]
+        elif df.shape[1] == 2:
+            cols = [0, 1]
+        else:
+            msg = (
+                f"CSV rejected: {df.shape[1]} column(s) found. Expected 2 comma-separated "
+                "columns (gene_id, tpm_value), or a header naming both."
+            )
+            logger.error("[SANITIZER] %s", msg)
+            report.warnings.append(msg)
+            return None
+
+        df = df.iloc[1 if has_header else 0:, cols].reset_index(drop=True)
+        df.columns = ["gene_id", "tpm_value"]
+        df = df.fillna("")
+        logger.debug("[SANITIZER] CSV parsed successfully. Shape: %s", df.shape)
+        return df
 
     def _apply_rules(
         self,

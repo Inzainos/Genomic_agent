@@ -90,6 +90,10 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 
 ### Qué verás
 
+> **Medido (2026-12-15):** el demo da hoy **10** confirmadas y **11** huérfanos;
+> `MYC→CDK4` (Z=+1.07) y `TP53→CDKN1A` (Z=-0.71) no se confirman. Los valores de
+> abajo son el comportamiento objetivo.
+
 **Fila de métricas** (~3 segundos):
 - Confirmed Diseases: **8**
 - Orphan Anomalies: **2-4** (señales nuevas)
@@ -142,6 +146,9 @@ TP53,15.0
 CDK4,310.0
 BRCA1,28.0
 ```
+
+Con más de 2 columnas el encabezado `gene_id`/`tpm_value` es obligatorio. Decimales
+con punto, o con coma entre comillas (`MYC,"450,3"`).
 
 1. Desactiva "Use demo patient"
 2. Ingresa un Patient ID nuevo (ej. `MY-PATIENT-001`)

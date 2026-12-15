@@ -4,6 +4,48 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 — Auditoría punta a punta: subida de CSV, LLM, ACO-A y token
+
+### Fixed
+- **Ningún CSV se podía analizar** (UI ni CLI, incluido el ejemplo del
+  QUICKGUIDE): la regla `replace_comma_decimal` convertía `tpm_value` a texto y
+  `_clip_tpm` reventaba con `TypeError: '>=' … 'str' and 'float'`. Los scripts de
+  validación no lo detectaron porque insertan directo en SQLite. Ahora las reglas
+  corren sobre texto y la conversión a número va después; `"450,3"` ya se lee 450.3.
+- **Columnas corridas**: un CSV de 3 columnas tomaba el TPM como nombre de gen.
+  Con 3+ columnas se exige encabezado `gene_id`/`tpm_value`; lo ambiguo (TSV, coma
+  decimal sin comillas) se rechaza con aviso.
+- **Regla 8 en el ETL**: TPM negativo se volvía 0 "medido" e infinito 1,000,000.
+  Ahora la fila se descarta con aviso y el gen queda como faltante.
+- **CSV inexistente o rechazado en el CLI** analizaba los datos previos del
+  paciente (o el demo). Ahora no corre nada y sale con código 1; también sale con 1
+  cualquier análisis individual con error. `--watch` renombra a `.error`.
+- **Token de Telegram en los logs**: el texto de la excepción incluye la URL con el
+  token. Se registra solo tipo de error y código HTTP, y `urllib3` queda en WARNING.
+- **ACO-A no llegaba al LLM**: se calculaba pero el prompt decía siempre "None".
+  Con menos de 3 puntos post-extinción el prompt declara el R² no informativo
+  (2 parámetros sobre 2 puntos dan R²=1 por construcción).
+- **`evidence_tier` no se leía de la BD**: el SELECT lo omitía y el fallback
+  etiquetaba todo `CURATED_LITERATURE`. Fallback eliminado: una BD sin migrar falla
+  explícitamente (correr `db_builder.py`).
+- **Sin red hacia OpenRouter el pipeline reventaba** y se perdía el análisis. Ahora
+  devuelve aviso y conserva triage, huérfanos y notificaciones.
+
+### Added
+- `tests/` (28 tests) y `requirements-dev.txt`. Sin red ni credenciales.
+
+### Verificación (medida, no leída)
+- 28/28 verdes con las versiones fijadas (Python 3.10). Validado por mutación:
+  revertir `agent_logic.py`, `data_sanitizer.py` o `run_ingesta.py` tumba 9, 14 y
+  2 tests respectivamente.
+- UI Streamlit con `/data` montado: demo, Test Pad y subida de CSV sin excepciones.
+- NO verificado: build de Docker (servicio apagado), OpenRouter y Telegram reales.
+
+### Pendiente
+- Ver "Estado medido" en el README.
+
+---
+
 ## 2026-10-26 — Regla 8: satélite ausente del panel no se cuenta como TPM cero
 
 ### Fixed

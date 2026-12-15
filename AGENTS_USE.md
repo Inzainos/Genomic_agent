@@ -19,6 +19,11 @@ Input (text + optional CSV)
 
 ---
 
+> **Estado medido (2026-12-15):** los casos de uso y trazas de abajo describen el
+> comportamiento objetivo; sus valores son ilustrativos. Hoy el demo `DEMO-PX-001`
+> da 10/25 firmas confirmadas y 11 huérfanos, con `MYC→CDK4 Z=+1.07` y
+> `TP53→CDKN1A Z=-0.71` sin confirmar. Pendientes en el [README](README.md).
+
 ## Agent Use Cases
 
 ### Use Case 1 — Hospital Oncology Triage
@@ -186,8 +191,11 @@ The Streamlit UI accepts two input modalities simultaneously:
 - Max 4,000 characters
 
 ### Modality 2 — CSV File (RNA-seq Expression)
-- Format: two columns, `gene_id` and `tpm_value`
-- Header row is optional (auto-detected)
+- Format: two comma-separated columns, `gene_id` and `tpm_value`
+- Header row is optional (auto-detected) with exactly two columns; files with more
+  columns need a header naming both `gene_id` and `tpm_value`
+- Decimal commas must be quoted (`MYC,"450,3"`); TSV and ambiguous layouts are rejected
+- Non-numeric, negative or infinite TPM rows are dropped (missing, never zero)
 - Gene IDs are normalised to uppercase on ingest
 - Malformed rows are skipped with a WARNING log and reported to the user
 - If no file is uploaded, the system falls back to the patient's pre-loaded data in `patient_expression`

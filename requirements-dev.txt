@@ -1,0 +1,2 @@
+# Tests: pip install -r agent_core/requirements.txt -r requirements-dev.txt
+pytest==9.2.0
