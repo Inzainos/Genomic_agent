@@ -380,6 +380,22 @@ def load_baseline_for_chromosome(chromosome: str) -> list[sqlite3.Row]:
         conn.close()
 
 
+def load_baseline_pairs() -> dict[tuple[str, str], sqlite3.Row]:
+    """Return {(hub, satellite): healthy log2 reference} for every baseline pair."""
+    conn = _get_connection()
+    try:
+        rows = conn.execute(
+            """
+            SELECT hub_gene, satellite_gene,
+                   mean_log2_ratio, std_log2_ratio, log2_pseudocount
+            FROM baseline_network_reference
+            """
+        ).fetchall()
+        return {(r["hub_gene"], r["satellite_gene"]): r for r in rows}
+    finally:
+        conn.close()
+
+
 def load_disease_signatures() -> list[sqlite3.Row]:
     """Fetch the active signatures of the oracle (retired ones have active = 0)."""
     logger.info("[DB] Loading all disease SNT signatures.")
@@ -504,6 +520,7 @@ def run_level1_triage(
     """
     logger.info("[LEVEL-1] Starting Clinical Triage...")
     signatures = load_disease_signatures()
+    baseline = load_baseline_pairs()
     matches: list[TriageMatch] = []
 
     for sig in signatures:
@@ -515,18 +532,7 @@ def run_level1_triage(
         conf     = sig["confidence_score"]
         tier     = sig["evidence_tier"]
 
-        # Fetch healthy reference for this pair
-        conn = _get_connection()
-        ref = conn.execute(
-            """
-            SELECT mean_log2_ratio, std_log2_ratio, log2_pseudocount
-            FROM baseline_network_reference
-            WHERE hub_gene = ? AND satellite_gene = ?
-            """,
-            (hub, sat),
-        ).fetchone()
-        conn.close()
-
+        ref = baseline.get((hub, sat))
         if ref is None:
             logger.warning(
                 "[LEVEL-1] Firma activa %s (%s→%s) sin par en el baseline: no se evalúa.",

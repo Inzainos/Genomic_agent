@@ -4,6 +4,35 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (10) — Índices y revisión de la base de datos
+
+### Added
+- `ix_timeseries_patient_timepoint` e `ix_baseline_chromosome`. Las BD existentes los reciben al
+  correr `db_builder.py`. Con 40 pacientes de 20,000 genes simulados, leer el último punto de
+  una serie baja de 4.0 a 2.0 ms. El de cromosoma evita el recorrido completo; con 51 pares la
+  diferencia es de microsegundos.
+- `tests/test_base_de_datos.py`: los índices existen, se usan y llegan a una BD anterior.
+
+### Changed
+- El triage carga el baseline en una consulta en vez de abrir una conexión por firma: de 1.87
+  a 0.30 ms, con salida idéntica en el paciente demo.
+
+### Descartado tras medirlo
+- `ANALYZE` al sembrar: lee un paciente en 30 ms en vez de 5, porque lo calcula con uno solo.
+- Índice que incluya `tpm_value`: no acelera y ocupa 22 MB más de 90.
+- Índices en firmas y reglas: 44 y 15 filas, sin mejora apreciable.
+
+### Normalización: parcial, sin datos contradictorios hoy
+- `disease_snt_signatures`: `evidence_tier`, `active` y `retired_reason` dependen solo de
+  `disease_name`, no de la clave completa (incumple 2FN).
+- `chromosome` depende solo del hub y se repite en el baseline y en las firmas.
+- No hay tabla de pacientes ni de genes, ni llaves foráneas. 19 firmas no tienen par en el
+  baseline; todas están retiradas.
+- `log2_pseudocount` es una constante repetida en cada fila.
+- No se reestructuró ninguna tabla: queda a decisión del Capitán.
+
+---
+
 ## 2026-12-15 (9) — Enfermedad inflamatoria intestinal y banco de tejido sano
 
 ### Added

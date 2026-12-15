@@ -475,6 +475,13 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
 
+    # Solo las consultas que el UNIQUE de su tabla no cubre. No correr ANALYZE aquí: con un
+    # único paciente demo, SQLite cree que patient_id no filtra y recorre la tabla completa.
+    cursor.execute("CREATE INDEX IF NOT EXISTS ix_timeseries_patient_timepoint "
+                   "ON patient_expression_timeseries(patient_id, timepoint)")
+    cursor.execute("CREATE INDEX IF NOT EXISTS ix_baseline_chromosome "
+                   "ON baseline_network_reference(chromosome)")
+
     conn.commit()
     logger.info("Schema created successfully (5 tables: +patient_expression_timeseries for ACO-A Δ).")
 
