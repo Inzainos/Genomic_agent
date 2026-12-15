@@ -149,6 +149,8 @@ Lo que todavía **no** cumple el diseño:
 | El baseline solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma |
 | ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042), [no en próstata](analysis/prostate_validation/RESULTS.md) (p=0.50) |
 | Cáncer de próstata | punto débil confirmado: AUC 0.655 en 270 pacientes de GEO; un solo gen (AMACR) da de 0.816 a 0.916 |
+| Enfermedad inflamatoria intestinal | [señal parcial](analysis/ibd_validation/RESULTS.md): AUC 0.700 en 9 grupos; un solo gen (S100A8) da 0.830 |
+| Banco de tejido sano de varios laboratorios | no basta: bajan las falsas alarmas y también la detección |
 | Usarlo en otro laboratorio sin recalibrar | no sirve: marca de 2.7 % a 85 % de los sanos |
 | "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
 
@@ -268,6 +270,7 @@ snt-genomic-analyzer/
     ├── baseline_derivation/    # Empirical BASELINE_NETWORK from n=40 healthy TCGA samples
     ├── validity_audit/         # Falsos positivos, AUC, especificidad y comparación de motores
     ├── external_validation/    # CPTAC-3 y REBC-THYR: 1,452 pacientes fuera de TCGA
+    ├── ibd_validation/         # Enfermedad intestinal y banco de tejido sano de varios laboratorios
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
     ├── prostate_validation/    # Próstata en tres estudios de GEO: punto débil confirmado
     ├── pan_cancer/             # Protocolo y estudio en 12 cánceres, cada uno contra su tejido sano

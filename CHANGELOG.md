@@ -4,6 +4,18 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (9) — Enfermedad inflamatoria intestinal y banco de tejido sano
+
+### Added
+- `analysis/ibd_validation/`: protocolo previo, análisis y resultados en 1,612 biopsias.
+
+### Resultado (medido, no leído)
+- Señal parcial fuera del cáncer: AUC medio 0.700 (SNT) y 0.733 (nuevos); 7 de 9 grupos.
+- El banco de varios laboratorios baja las falsas alarmas, pero baja igual la detección: no basta.
+- La conexión SNT aparece aquí (p=0.009), casi toda por VHL→HIF1A. Motor sin cambios.
+
+---
+
 ## 2026-12-15 (8) — Próstata en tres estudios de GEO
 
 ### Added

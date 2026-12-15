@@ -1,0 +1,139 @@
+{
+  "I4_again": {
+    "real": 0.6997,
+    "null_mean": 0.6686,
+    "null_p95": 0.6904,
+    "p_value": 0.003
+  },
+  "by_study": {
+    "GSE193677_rectum": {
+      "real": 0.8505,
+      "null_mean": 0.8202,
+      "null_p95": 0.8523,
+      "p_value": 0.0699
+    },
+    "GSE109142_rectum": {
+      "real": 0.9791,
+      "null_mean": 0.9343,
+      "null_p95": 0.9665,
+      "p_value": 0.003
+    },
+    "GSE117993_rectum": {
+      "real": 0.7717,
+      "null_mean": 0.6872,
+      "null_p95": 0.7653,
+      "p_value": 0.033
+    },
+    "GSE111889_rectum": {
+      "real": 0.7576,
+      "null_mean": 0.7382,
+      "null_p95": 0.787,
+      "p_value": 0.2797
+    },
+    "GSE165512_colon": {
+      "real": 0.4596,
+      "null_mean": 0.4194,
+      "null_p95": 0.4729,
+      "p_value": 0.1079
+    },
+    "GSE193677_ileum": {
+      "real": 0.7325,
+      "null_mean": 0.7033,
+      "null_p95": 0.7436,
+      "p_value": 0.1269
+    },
+    "GSE101794_ileum": {
+      "real": 0.6487,
+      "null_mean": 0.6277,
+      "null_p95": 0.6751,
+      "p_value": 0.2947
+    },
+    "GSE137344_ileum": {
+      "real": 0.4707,
+      "null_mean": 0.4926,
+      "null_p95": 0.5307,
+      "p_value": 0.8262
+    },
+    "GSE111889_ileum": {
+      "real": 0.6268,
+      "null_mean": 0.5944,
+      "null_p95": 0.6439,
+      "p_value": 0.1499
+    }
+  },
+  "leaving_one_study_out": {
+    "GSE193677_rectum": {
+      "real": 0.6808,
+      "null_mean": 0.6496,
+      "null_p95": 0.6726,
+      "p_value": 0.004
+    },
+    "GSE109142_rectum": {
+      "real": 0.6648,
+      "null_mean": 0.6354,
+      "null_p95": 0.6587,
+      "p_value": 0.011
+    },
+    "GSE117993_rectum": {
+      "real": 0.6907,
+      "null_mean": 0.6662,
+      "null_p95": 0.6866,
+      "p_value": 0.013
+    },
+    "GSE111889_rectum": {
+      "real": 0.6925,
+      "null_mean": 0.6599,
+      "null_p95": 0.6819,
+      "p_value": 0.002
+    },
+    "GSE165512_colon": {
+      "real": 0.7297,
+      "null_mean": 0.6997,
+      "null_p95": 0.7247,
+      "p_value": 0.012
+    },
+    "GSE193677_ileum": {
+      "real": 0.6956,
+      "null_mean": 0.6642,
+      "null_p95": 0.6875,
+      "p_value": 0.008
+    },
+    "GSE101794_ileum": {
+      "real": 0.7061,
+      "null_mean": 0.6737,
+      "null_p95": 0.6953,
+      "p_value": 0.001
+    },
+    "GSE137344_ileum": {
+      "real": 0.7283,
+      "null_mean": 0.6906,
+      "null_p95": 0.7146,
+      "p_value": 0.001
+    },
+    "GSE111889_ileum": {
+      "real": 0.7088,
+      "null_mean": 0.6779,
+      "null_p95": 0.7015,
+      "p_value": 0.007
+    }
+  },
+  "auc_lost_without_pair": {
+    "VHL→HIF1A": 0.0338,
+    "EGFR→STAT3": 0.0078,
+    "EGFR→SOS1": 0.0019,
+    "TP53→SESN1": 0.0016,
+    "EGFR→PIK3CA": 0.0015,
+    "RB1→CCND1": 0.0015,
+    "SMAD4→TGFB1": 0.0012,
+    "APC→TCF4": 0.0011,
+    "APC→CTNNB1": 0.001,
+    "KRAS→MAPK3": 0.0008
+  },
+  "other_49_pairs": {
+    "left_out": "VHL→HIF1A",
+    "real": 0.6659,
+    "null_mean": 0.6437,
+    "null_p95": 0.6629,
+    "p_value": 0.024
+  }
+}
