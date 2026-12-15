@@ -147,10 +147,12 @@ Lo que todavía **no** cumple el diseño:
 |---|---|
 | Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
 | El baseline solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma |
-| ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042), [no en próstata](analysis/prostate_validation/RESULTS.md) (p=0.50) |
+| ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042), [no en próstata](analysis/prostate_validation/RESULTS.md) (p=0.50); los 50 SNT, [sí en intestino](analysis/ibd_validation/RESULTS.md) (p=0.009), [sin repetirse](analysis/disease_validation/RESULTS.md) en 9 grupos (p=0.58) |
 | Cáncer de próstata | punto débil confirmado: AUC 0.655 en 270 pacientes de GEO; un solo gen (AMACR) da de 0.816 a 0.916 |
 | Enfermedad inflamatoria intestinal | [señal parcial](analysis/ibd_validation/RESULTS.md): AUC 0.700 en 9 grupos; un solo gen (S100A8) da 0.830 |
-| Banco de tejido sano de varios laboratorios | no basta: bajan las falsas alarmas y también la detección |
+| Enfermedades de piel, pulmón, corazón y articulación | [señal parcial](analysis/disease_validation/RESULTS.md): AUC 0.772; piel 0.99, las demás 0.661 |
+| Cáncer de páncreas | punto débil confirmado: AUC 0.604 en microarreglos |
+| Banco de tejido sano de varios laboratorios | no basta, ni con datos reprocesados por igual: bajan las falsas alarmas y también la detección |
 | Usarlo en otro laboratorio sin recalibrar | no sirve: marca de 2.7 % a 85 % de los sanos |
 | "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
 
@@ -269,6 +271,7 @@ snt-genomic-analyzer/
     ├── results/                # Aggregated pipeline outputs (no raw PHI)
     ├── baseline_derivation/    # Empirical BASELINE_NETWORK from n=40 healthy TCGA samples
     ├── validity_audit/         # Falsos positivos, AUC, especificidad y comparación de motores
+    ├── disease_validation/     # Piel, pulmón, corazón, articulación, páncreas y banco uniforme
     ├── external_validation/    # CPTAC-3 y REBC-THYR: 1,452 pacientes fuera de TCGA
     ├── ibd_validation/         # Enfermedad intestinal y banco de tejido sano de varios laboratorios
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta

@@ -4,6 +4,21 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (12) — Enfermedades nuevas, páncreas y banco con datos uniformes
+
+### Added
+- `analysis/disease_validation/`: protocolo previo, análisis y resultados en 9 grupos de
+  enfermedades de piel, pulmón, corazón y articulación, y 3 estudios de páncreas.
+
+### Resultado (medido, no leído)
+- **La conexión SNT de intestino no se repite** (0.772 contra 0.773 revuelta, p=0.58).
+- Señal parcial: AUC medio 0.772 con los SNT y 0.823 con los nuevos; 9 de 9 grupos sobre el
+  azar. La piel da 0.99; los otros seis grupos, 0.661.
+- Páncreas, punto débil confirmado: 0.604 y 0.699.
+- El banco tampoco funciona con datos reprocesados por NCBI. Motor sin cambios.
+
+---
+
 ## 2026-12-15 (11) — Base de datos normalizada
 
 ### Added
