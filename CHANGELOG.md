@@ -4,6 +4,31 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (11) — Base de datos normalizada
+
+### Added
+- Tablas `diseases` (evidencia, activa, motivo de retiro), `genes` (cromosoma) y `patients`.
+  Cada dato se edita en un solo lugar y el motor lee de ahí.
+- Triggers: un cambio llega a las copias, editarlas por separado da error y todo paciente con
+  datos queda registrado.
+
+### Changed
+- `ix_genes_chromosome` sustituye a `ix_baseline_chromosome` (entrada 10).
+- Para retirar una enfermedad: `UPDATE diseases SET active = 0 ...`, ya no en las firmas.
+
+### Compatibilidad
+- No se borró ninguna tabla ni columna. Las BD existentes se migran al correr `db_builder.py`,
+  que debe correr antes que el motor. Salida idéntica con BD anterior, migrada y nueva.
+- Registrar pacientes cuesta: cargar 40 simulados pasa de 1.5 a 2.2 s.
+
+### Sin cambiar, a propósito
+- El cromosoma solo está documentado para los hubs; en los demás genes es NULL.
+- `patient_expression.gene_id` no se limita a `genes`: llegan unos 20,000 genes por paciente.
+- `log2_pseudocount` sigue por fila: indica con qué constante se calculó esa referencia.
+- La BD alterna de proteínas (`hpa_db_builder.py`) no se tocó; el motor no la usa.
+
+---
+
 ## 2026-12-15 (10) — Índices y revisión de la base de datos
 
 ### Added

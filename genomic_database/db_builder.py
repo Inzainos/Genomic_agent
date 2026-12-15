@@ -349,8 +349,98 @@ AUTO_HEALING_PATTERNS: list[tuple] = [
 ]
 
 
+# Cada dato vive en una sola tabla: lo de la enfermedad en `diseases`, el cromosoma en `genes`.
+# Las columnas repetidas de antes se conservan (migración forward-only) como copia: los
+# triggers las mantienen iguales y rechazan editarlas por separado.
+NORMALIZED_SCHEMA = """
+CREATE TABLE IF NOT EXISTS diseases (
+    disease_name   TEXT PRIMARY KEY,
+    evidence_tier  TEXT NOT NULL DEFAULT 'CURATED_LITERATURE',
+    active         INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0, 1)),
+    retired_reason TEXT
+);
+CREATE TABLE IF NOT EXISTS genes (
+    gene       TEXT PRIMARY KEY,
+    chromosome TEXT              -- NULL: no se conoce; solo está documentado el de los hubs
+);
+CREATE TABLE IF NOT EXISTS patients (
+    patient_id TEXT PRIMARY KEY,
+    created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS ix_genes_chromosome ON genes(chromosome);
+
+-- Datos que ya estaban
+INSERT OR IGNORE INTO diseases
+    SELECT disease_name, evidence_tier, active, retired_reason
+    FROM disease_snt_signatures ORDER BY id;
+INSERT INTO genes SELECT hub_gene, chromosome FROM baseline_network_reference
+    WHERE true ORDER BY chromosome = 'unknown', id ON CONFLICT DO NOTHING;
+INSERT INTO genes SELECT hub_gene_id, chromosome FROM disease_snt_signatures
+    WHERE true ORDER BY chromosome = 'unknown', id ON CONFLICT DO NOTHING;
+INSERT OR IGNORE INTO genes(gene) SELECT satellite_gene FROM baseline_network_reference;
+INSERT OR IGNORE INTO genes(gene) SELECT satellite_gene_id FROM disease_snt_signatures;
+INSERT OR IGNORE INTO patients(patient_id) SELECT DISTINCT patient_id FROM patient_expression;
+INSERT OR IGNORE INTO patients(patient_id) SELECT DISTINCT patient_id FROM patient_expression_timeseries;
+
+-- Altas
+CREATE TRIGGER IF NOT EXISTS tr_signature_insert AFTER INSERT ON disease_snt_signatures BEGIN
+    INSERT INTO diseases VALUES (NEW.disease_name, NEW.evidence_tier, NEW.active, NEW.retired_reason)
+        ON CONFLICT DO NOTHING;
+    INSERT INTO genes VALUES (NEW.hub_gene_id, NEW.chromosome) ON CONFLICT(gene) DO UPDATE
+        SET chromosome = excluded.chromosome WHERE COALESCE(chromosome, 'unknown') = 'unknown';
+    INSERT INTO genes(gene) VALUES (NEW.satellite_gene_id) ON CONFLICT DO NOTHING;
+    UPDATE disease_snt_signatures SET
+        (evidence_tier, active, retired_reason) =
+            (SELECT evidence_tier, active, retired_reason FROM diseases WHERE disease_name = NEW.disease_name),
+        chromosome = (SELECT chromosome FROM genes WHERE gene = NEW.hub_gene_id)
+        WHERE id = NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_baseline_insert AFTER INSERT ON baseline_network_reference BEGIN
+    INSERT INTO genes VALUES (NEW.hub_gene, NEW.chromosome) ON CONFLICT(gene) DO UPDATE
+        SET chromosome = excluded.chromosome WHERE COALESCE(chromosome, 'unknown') = 'unknown';
+    INSERT INTO genes(gene) VALUES (NEW.satellite_gene) ON CONFLICT DO NOTHING;
+    UPDATE baseline_network_reference SET chromosome = (SELECT chromosome FROM genes WHERE gene = NEW.hub_gene)
+        WHERE id = NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_expression_insert AFTER INSERT ON patient_expression
+WHEN NOT EXISTS (SELECT 1 FROM patients WHERE patient_id = NEW.patient_id) BEGIN
+    INSERT INTO patients(patient_id) VALUES (NEW.patient_id);
+END;
+CREATE TRIGGER IF NOT EXISTS tr_timeseries_insert AFTER INSERT ON patient_expression_timeseries
+WHEN NOT EXISTS (SELECT 1 FROM patients WHERE patient_id = NEW.patient_id) BEGIN
+    INSERT INTO patients(patient_id) VALUES (NEW.patient_id);
+END;
+
+-- Cambios: se hacen en la tabla dueña del dato y llegan a la copia
+CREATE TRIGGER IF NOT EXISTS tr_disease_update AFTER UPDATE ON diseases BEGIN
+    UPDATE disease_snt_signatures SET evidence_tier = NEW.evidence_tier, active = NEW.active,
+        retired_reason = NEW.retired_reason WHERE disease_name = NEW.disease_name;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_gene_update AFTER UPDATE OF chromosome ON genes BEGIN
+    UPDATE baseline_network_reference SET chromosome = COALESCE(NEW.chromosome, 'unknown')
+        WHERE hub_gene = NEW.gene;
+    UPDATE disease_snt_signatures SET chromosome = COALESCE(NEW.chromosome, 'unknown')
+        WHERE hub_gene_id = NEW.gene;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_signature_copy BEFORE UPDATE OF evidence_tier, active, retired_reason, chromosome
+ON disease_snt_signatures
+WHEN NOT EXISTS (SELECT 1 FROM diseases WHERE disease_name = NEW.disease_name AND active = NEW.active
+                 AND evidence_tier = NEW.evidence_tier AND retired_reason IS NEW.retired_reason)
+  OR NEW.chromosome <> (SELECT COALESCE(chromosome, 'unknown') FROM genes WHERE gene = NEW.hub_gene_id)
+BEGIN SELECT RAISE(ABORT, 'columna copiada: edita diseases o genes'); END;
+CREATE TRIGGER IF NOT EXISTS tr_baseline_copy BEFORE UPDATE OF chromosome ON baseline_network_reference
+WHEN NEW.chromosome <> (SELECT COALESCE(chromosome, 'unknown') FROM genes WHERE gene = NEW.hub_gene)
+BEGIN SELECT RAISE(ABORT, 'columna copiada: edita genes'); END;
+
+-- Iguala las copias de una BD anterior y fija el nivel de evidencia
+UPDATE diseases SET evidence_tier = CASE WHEN disease_name LIKE '%_5EW_%'
+    THEN 'EMPIRICAL_5EVENT' ELSE 'CURATED_LITERATURE' END;
+UPDATE genes SET chromosome = chromosome WHERE chromosome IS NOT NULL;
+"""
+
+
 def create_schema(conn: sqlite3.Connection) -> None:
-    """Create all four SNT tables if they do not exist."""
+    """Create the SNT tables, indexes and triggers if they do not exist."""
     logger.info("Creating SNT database schema...")
     cursor = conn.cursor()
 
@@ -413,21 +503,6 @@ def create_schema(conn: sqlite3.Connection) -> None:
     if "active" not in cols:
         cursor.execute("ALTER TABLE disease_snt_signatures ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
         cursor.execute("ALTER TABLE disease_snt_signatures ADD COLUMN retired_reason TEXT")
-    # Tier de evidencia por fila — idempotente: firma del muro de 5 eventos
-    # (2,746 muestras TCGA) = EMPIRICAL_5EVENT; el resto = CURATED_LITERATURE.
-    cursor.execute(
-        """
-        UPDATE disease_snt_signatures
-        SET evidence_tier = CASE WHEN disease_name LIKE '%_5EW_%'
-                                 THEN 'EMPIRICAL_5EVENT'
-                                 ELSE 'CURATED_LITERATURE' END
-        """
-    )
-    logger.info(
-        "Evidence tiers: %d EMPIRICAL_5EVENT, rest CURATED_LITERATURE",
-        cursor.execute("SELECT COUNT(*) FROM disease_snt_signatures "
-                       "WHERE evidence_tier='EMPIRICAL_5EVENT'").fetchone()[0],
-    )
     # BUG FIX (2026-10-25, medido: 176/44 filas duplicadas tras 4 builds):
     # el INSERT OR IGNORE sin restricción UNIQUE nunca ignoraba — cada
     # arranque re-sembraba las 44 firmas. Dedup (conserva el id mínimo)
@@ -479,11 +554,9 @@ def create_schema(conn: sqlite3.Connection) -> None:
     # único paciente demo, SQLite cree que patient_id no filtra y recorre la tabla completa.
     cursor.execute("CREATE INDEX IF NOT EXISTS ix_timeseries_patient_timepoint "
                    "ON patient_expression_timeseries(patient_id, timepoint)")
-    cursor.execute("CREATE INDEX IF NOT EXISTS ix_baseline_chromosome "
-                   "ON baseline_network_reference(chromosome)")
-
     conn.commit()
-    logger.info("Schema created successfully (5 tables: +patient_expression_timeseries for ACO-A Δ).")
+    conn.executescript("BEGIN;" + NORMALIZED_SCHEMA + "COMMIT;")
+    logger.info("Schema created successfully (8 tables).")
 
 
 
@@ -617,10 +690,10 @@ def seed_disease_signatures(conn: sqlite3.Connection) -> int:
             logger.error(f"  [DISEASE] Insert failed for {row[:3]}: {exc}")
 
     cursor.execute(
-        "UPDATE disease_snt_signatures SET active = 0, retired_reason = ? WHERE disease_name LIKE ?",
+        "UPDATE diseases SET active = 0, retired_reason = ? WHERE disease_name LIKE ?",
         (RETIRED_REASON, RETIRED_PATTERN),
     )
-    logger.info(f"Retired signatures (active=0): {cursor.rowcount}")
+    logger.info(f"Retired diseases (active=0): {cursor.rowcount}")
 
     conn.commit()
     logger.info(f"Disease signature seeding complete. Inserted {inserted} records.")
@@ -661,7 +734,7 @@ def verify_database(conn: sqlite3.Connection) -> None:
     logger.info("Running database verification...")
     cursor = conn.cursor()
 
-    tables = ["baseline_network_reference", "patient_expression", "disease_snt_signatures", "auto_healing_patterns", "patient_expression_timeseries"]
+    tables = ["baseline_network_reference", "patient_expression", "disease_snt_signatures", "auto_healing_patterns", "patient_expression_timeseries", "diseases", "genes", "patients"]
     for table in tables:
         cursor.execute(f"SELECT COUNT(*) FROM {table}")
         count = cursor.fetchone()[0]

@@ -367,10 +367,12 @@ def load_baseline_for_chromosome(chromosome: str) -> list[sqlite3.Row]:
     try:
         rows = conn.execute(
             """
-            SELECT hub_gene, satellite_gene, chromosome,
-                   mean_log2_ratio, std_log2_ratio, log2_pseudocount
-            FROM baseline_network_reference
-            WHERE chromosome = ?
+            SELECT b.hub_gene, b.satellite_gene, g.chromosome,
+                   b.mean_log2_ratio, b.std_log2_ratio, b.log2_pseudocount
+            FROM genes g
+            JOIN baseline_network_reference b ON b.hub_gene = g.gene
+            WHERE g.chromosome = ?
+            ORDER BY b.id
             """,
             (chromosome,),
         ).fetchall()
@@ -403,11 +405,14 @@ def load_disease_signatures() -> list[sqlite3.Row]:
     try:
         rows = conn.execute(
             """
-            SELECT disease_name, hub_gene_id, satellite_gene_id,
-                   expected_anomaly, chromosome, confidence_score,
-                   evidence_tier
-            FROM disease_snt_signatures
-            WHERE active = 1
+            SELECT s.disease_name, s.hub_gene_id, s.satellite_gene_id,
+                   s.expected_anomaly, g.chromosome, s.confidence_score,
+                   d.evidence_tier
+            FROM disease_snt_signatures s
+            JOIN diseases d ON d.disease_name = s.disease_name
+            JOIN genes g ON g.gene = s.hub_gene_id
+            WHERE d.active = 1
+            ORDER BY s.id
             """
         ).fetchall()
         logger.info("[DB] %d signatures loaded.", len(rows))
@@ -421,7 +426,8 @@ def load_distinct_chromosomes() -> list[str]:
     conn = _get_connection()
     try:
         rows = conn.execute(
-            "SELECT DISTINCT chromosome FROM baseline_network_reference ORDER BY chromosome"
+            "SELECT DISTINCT g.chromosome FROM genes g JOIN baseline_network_reference b "
+            "ON b.hub_gene = g.gene ORDER BY g.chromosome"
         ).fetchall()
         return [r["chromosome"] for r in rows]
     finally:

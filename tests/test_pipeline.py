@@ -52,7 +52,7 @@ def test_respuesta_llm_malformada(http, llm_key, body):
 
 
 def test_triage_usa_el_tier_de_la_bd(db):
-    db.execute("UPDATE disease_snt_signatures SET evidence_tier='EMPIRICAL_5EVENT' "
+    db.execute("UPDATE diseases SET evidence_tier='EMPIRICAL_5EVENT' "
                "WHERE disease_name='Breast_Cancer_Basal_TNBC'")
     db.commit()
     tiers = {m.disease_name: m.evidence_tier
