@@ -57,7 +57,6 @@
         "Pancreatic_PDAC"
       ],
       "collapse_modes": [
-        "Catastrophic_Cliff",
         "Cracquelure_Decay",
         "Floor_Arrested"
       ]

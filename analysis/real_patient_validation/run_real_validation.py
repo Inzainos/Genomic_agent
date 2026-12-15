@@ -47,6 +47,7 @@ import db_builder  # noqa: E402
 conn = sqlite3.connect(str(DB_PATH))
 db_builder.create_schema(conn)
 db_builder.seed_baseline(conn)
+db_builder.seed_tissue_references(conn)    # media de cada hub para ACO-A
 db_builder.seed_disease_signatures(conn)
 db_builder.seed_healing_patterns(conn)
 # Intentionally NOT calling seed_demo_patient / seed_timeseries —
@@ -81,7 +82,8 @@ already = {(m.hub_gene, m.satellite_gene) for m in confirmed}
 orphans = agent_logic.run_level2_block_scanner(expression, already)
 
 collapsed_hubs = [m for m in triage_matches if m.confirmed and m.expected_anomaly == "HUB_COLLAPSE"]
-aco_results = agent_logic.run_aco_analysis(PATIENT_ID, collapsed_hubs, expression)
+aco_results = agent_logic.run_aco_analysis(
+    PATIENT_ID, collapsed_hubs, expression, agent_logic.load_reference("TCGA-BRCA").pairs["SNT"])
 
 summary = {
     "patient_id": PATIENT_ID,

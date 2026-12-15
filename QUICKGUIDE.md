@@ -91,21 +91,22 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 ### Qué verás
 
 > **Medido (2026-12-15, motor log2).** El demo es un paciente sintético: sirve para ver
-> la interfaz, no como evidencia. "Confirmada" significa que el par hub-satélite se
+> la interfaz, no como evidencia. Se compara con mama sana de TCGA (113 controles). "Matched" significa que el par hub-satélite se
 > desvió en la dirección de la firma, **no** que el paciente tenga esa enfermedad.
 
 **Fila de métricas** (~3 segundos):
-- Confirmed Signatures: **8** de 25
-- Orphan Anomalies: **11**
+- SNT pairs: **19 of 50**, arriba del corte sano de mama (8 pares)
+- Data-selected pairs: **Not evaluated** (el demo no trae esos genes)
+- Signature Pairs Matched: **8** de 25
+- Orphan Anomalies: **12**
 - Notifications Sent: **3** (Jira + Slack + Email)
 
 **Tabla Level 1** — ordenada por |Z-Score|:
-- `Glioblastoma_GBM` — Hub: `PTEN`, Sat: `MTOR`, Z = +7.54 → **✅ CONFIRMED** (HUB_COLLAPSE)
-- `Breast_Cancer_Basal_TNBC` — Hub: `MYC`, Sat: `CDK4`, Z = +1.20 → no confirmada
-- `Breast_Cancer_Basal_TNBC` — Hub: `TP53`, Sat: `CDKN1A`, Z = -1.29 → no confirmada
+- `Glioblastoma_GBM` — Hub: `PTEN`, Sat: `MTOR`, Z = +7.67 → **⚠️ Matched** (HUB_COLLAPSE)
+- `Breast_Cancer_Basal_TNBC` — Hub: `MYC`, Sat: `CDK4`, Z = +0.97 → no coincide
+- `Breast_Cancer_Basal_TNBC` — Hub: `TP53`, Sat: `CDKN1A`, Z = -1.33 → no coincide
 
-**Tabla Level 2** — Orphan anomalies detectadas en cromosomas sin patrón de enfermedad conocido.
-Representan biomarcadores potenciales o subtipos de enfermedad no documentados en la literatura.
+**Tabla Level 2** — Los demás pares SNT desviados. No son biomarcadores validados.
 
 **Tab 🧬 5-Event Wall** — Combinaciones más frecuentes en 2,746 muestras TCGA (≈2,364 pacientes). Exploratorio: sin modelo nulo ni corrección por comparaciones múltiples; no se usan para puntuar pacientes:
 
@@ -116,7 +117,7 @@ Representan biomarcadores potenciales o subtipos de enfermedad no documentados e
 | BRCA | BRCA2↑\|BUB1↑\|FANCD2↑\|PLK1↑\|RAD51↑ | 4 |
 | GBM | BRCA1↑\|BUB1↑\|CHEK2↑\|E2F1↑\|TOP2A↑ | 2 |
 
-**AI Report**: Reporte estructurado vía el modelo de `LLM_MODEL`; no es un diagnóstico: Executive Summary, Confirmed Findings, Novel Anomalies, Recommended Clinical Actions.
+**AI Report**: Reporte estructurado vía el modelo de `LLM_MODEL`; no es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Recommended Clinical Actions.
 
 **Notification Log**: Jira ticket ID, Slack message ID, Email message ID.
 
@@ -153,9 +154,29 @@ con punto, o con coma entre comillas (`MYC,"450,3"`).
 
 1. Ingresa un Patient ID nuevo (ej. `MY-PATIENT-001`); `DEMO-PX-001` está reservado
 2. Sube tu CSV con el file uploader; la casilla del demo se ignora
-3. Escribe las notas clínicas y clic en Run
+3. Elige el **tejido** de la muestra y el **laboratorio** que la midió; sin eso no se analiza
+4. Escribe las notas clínicas y clic en Run
 
-La referencia sana es solo de mama: en otro tejido, una muestra sana también sale desviada.
+Sube el perfil completo, no solo unos genes: si faltan pares, el resultado puede salir
+"inconclusive". Los valores deben ser TPM calculados igual que en la referencia elegida.
+
+**Si tu laboratorio no está en la lista, ninguna referencia sirve para esa muestra.** Una muestra
+sana de otro laboratorio sale marcada; harían falta controles sanos medidos por el tuyo.
+
+Por terminal:
+
+```bash
+python run_ingesta.py --list-references
+python run_ingesta.py --patient PX-001 --csv paciente.csv --reference TCGA-KIRC --notes "..."
+```
+
+### Cómo leer el resultado
+
+| Resultado | Qué significa |
+|---|---|
+| Above the healthy cut-off | Más alterada que 95 % de los sanos de esa referencia. No dice qué enfermedad es |
+| Below the healthy cut-off | No se distingue de un sano. **No descarta enfermedad**: la pantalla muestra cuántos casos se escapan |
+| Inconclusive | Faltan genes que podrían cambiar la respuesta |
 
 ---
 
@@ -194,6 +215,7 @@ docker compose down -v
 
 | Síntoma | Fix |
 |---|---|
+| `References: ❌ Missing` en sidebar | La BD es de una versión anterior: reconstruye con `docker compose up --build` |
 | `Database: ❌ Missing` en sidebar | Espera 10s a que `db_builder` complete, luego refresh |
 | `LLM diagnosis unavailable` | Verifica `OPENROUTER_API_KEY` en `.env`, reinicia con `docker compose down && docker compose up` |
 | Puerto 8501 en uso | Cambia el host port en `docker-compose.yml`: `"8502:8501"` |
@@ -207,7 +229,7 @@ docker compose down -v
 ```
 docker compose up --build
         │
-        ├─▶ db_builder       Siembra SQLite: 25 firmas activas + 51 hub-sat pairs + demo patient
+        ├─▶ db_builder       Siembra SQLite: 38 referencias sanas + 25 firmas activas + 51 hub-sat pairs + demo patient
         │        │ (exits)
         │        ↓
         ├─▶ mock_services    FastAPI :8081 — Jira / Slack / Email + /tcga/wall_summary

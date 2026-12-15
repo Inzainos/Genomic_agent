@@ -98,7 +98,10 @@ def test_umbral_por_corrida_llega_a_todo(http, llm_key):
     z += [a.z_score for a in estricto.orphan_anomalies]
     assert z and min(map(abs, z)) > 5
     assert len(estricto.orphan_anomalies) < len(base.orphan_anomalies)
-    assert "|Z| > 5" in http.prompt and "|Z| > 2.5" not in http.prompt
+    assert "λ (umbral): |Z| > 5 " in http.prompt
+    # El resultado principal no se mueve: su corte solo vale con el umbral con que se midió.
+    assert "DEVIATING PAIRS (|Z| > 2.5)" in http.prompt
+    assert estricto.panel_scores == base.panel_scores
 
 
 def _cli(monkeypatch, *args):
@@ -124,7 +127,7 @@ def test_id_de_paciente_no_llega_a_los_logs(http, monkeypatch, caplog, tmp_path)
         for extra in (["--csv", str(tmp_path / "px-secreto.csv")], ["--csv", "/no/PX-SECRETO.csv"], []):
             pid = "PX-SECRETO" if extra else "PX-SECRETO-SIN-DATOS"
             try:
-                _cli(monkeypatch, "--patient", pid, *extra)
+                _cli(monkeypatch, "--patient", pid, "--reference", "TCGA-BRCA", *extra)
             except SystemExit:
                 pass
     assert caplog.text

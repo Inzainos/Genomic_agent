@@ -51,7 +51,7 @@ def test_hub_collapse_acepta_ambos_signos():
 def test_par_desviado_contra_su_firma_aparece_en_nivel_2(http):
     expr = perfil("EGFR", "PIK3CA", 4)
     A.ingest_csv_expression("PX", "\n".join(f"{g},{v!r}" for g, v in expr.items()))
-    report = A.run_full_analysis("PX", "nota")
+    report = A.run_full_analysis("PX", "nota", reference_id="TCGA-BRCA")
     assert not any(m.confirmed for m in report.triage_matches)
     assert [(a.hub_gene, a.satellite_gene, a.anomaly_type) for a in report.orphan_anomalies] == [
         ("EGFR", "PIK3CA", "LEAPFROG")]

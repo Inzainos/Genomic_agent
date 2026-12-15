@@ -7,9 +7,10 @@ The SNT Genomic Topologic Analyzer Agent is an **autonomous multi-step reasoning
 The agent does not rely on a chat-loop. It executes a deterministic pipeline:
 
 ```
-Input (text + optional CSV)
+Input (text + optional CSV + healthy reference: tissue and laboratory)
   → Guardrails Verification
   → Expression Data Loading / Ingestion
+  → Panel Score                     (deviating pairs vs the healthy cut-off: main result)
   → Level 1 Clinical Triage         (fast O(K) oracle cross-reference)
   → Level 2 Deep Block Scanner      (chromosome-by-chromosome Z-sweep)
   → LLM Diagnosis Generation        (Claude 3.5 Sonnet via OpenRouter)
@@ -21,8 +22,9 @@ Input (text + optional CSV)
 
 > **Estado medido (2026-12-15):** los casos de uso y trazas de abajo describen el
 > comportamiento objetivo; sus valores son ilustrativos. Hoy el demo `DEMO-PX-001`
-> da 8/25 firmas confirmadas y 11 huérfanos, con `MYC→CDK4 Z=+1.20` y
-> `TP53→CDKN1A Z=-1.29` sin confirmar. Una firma confirmada es un par hub-satélite
+> da 19/50 pares SNT desviados (corte sano de mama: 8), 8/25 firmas y 12 huérfanos, con
+> `MYC→CDK4 Z=+0.97` y `TP53→CDKN1A Z=-1.33` sin confirmar. Sin la referencia del tejido y
+> laboratorio de la muestra no se analiza nada. Una firma confirmada es un par hub-satélite
 > desregulado, **no un diagnóstico**. Pendientes en el [README](README.md).
 
 ## Agent Use Cases
@@ -130,6 +132,7 @@ Every key pipeline transition has a tagged log event:
 ```
 [GUARDRAILS]  Input inspection result
 [DB]          Database read/write operations
+[PANEL]       Deviating pairs per list against the cut-off of the chosen reference
 [LEVEL-1]     Triage cross-reference per signature
 [LEVEL-2]     Block scanner per chromosome
 [LLM]         OpenRouter request/response lifecycle
@@ -246,7 +249,7 @@ retiradas del oráculo (`active = 0`).
 ### Uso CLI
 ```bash
 # Modo clínico individual (ratio-based)
-python run_ingesta.py --patient PX-001 --csv paciente.csv --mode ratio
+python run_ingesta.py --patient PX-001 --csv paciente.csv --reference TCGA-KIRC --mode ratio
 
 # Modo poblacional (gene-based, TCGA): `--mode gene` no está implementado en este
 # CLI y sale con error; usa el pipeline por cohortes

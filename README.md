@@ -13,7 +13,7 @@
 
 Traditional genomic diagnostics detect **structural mutations** — a wrong nucleotide, a deleted exon. The SNT Analyzer instead asks: *who stopped controlling whom?*
 
-When a master regulator (hub) loses control of its downstream genes (satellites), that loss of control **is** the disease signal — often before a mutation is even detectable. This is **Functional Topological Diagnosis**.
+The hypothesis: when a master regulator (hub) loses control of its downstream genes (satellites), that loss of control leaves a signal in their expression ratio. Counting deviating pairs does separate diseased from healthy tissue in many tissues, but it has **not** been shown that the hub-satellite link is what detects, nor that it detects before a mutation: see [Estado medido](#estado-medido-2026-12-15).
 
 | Dimension | Traditional Genomics | SNT Topology |
 |---|---|---|
@@ -49,8 +49,9 @@ When a master regulator (hub) loses control of its downstream genes (satellites)
 ### Three Modules
 
 **`/genomic_database`** — The SNT Storage Layer
-- SQLite with 3 tables: healthy tissue reference network, patient RNA-seq expression, clinical disease oracle
-- Healthy reference network (`BASELINE_NETWORK`): **51 hub-satellite pairs, 14 hubs across 11 chromosomes** (MYC, TP53, BRCA1, EGFR, PIK3CA, KRAS, BRAF, NRAS, PTEN, RB1, APC, SMAD4, CDKN2A, VHL); **50/51 derived from n=40 real TCGA-BRCA normal-adjacent samples**, only `NRAS→PI3K` remains synthetic
+- SQLite: healthy references, patient RNA-seq expression, clinical disease oracle
+- **38 healthy references** (`tissue_references.json`, 2,606 controls, 16 tissues): one per tissue **and** laboratory, each with the mean and spread of the 50 SNT pairs and of the 50 data-selected pairs, its healthy cut-off and its published detection rates. Built by `analysis/tissue_references/`; aggregates only, no patient data
+- Original breast network (`BASELINE_NETWORK`), now the list of SNT pairs and chromosomes: **51 hub-satellite pairs, 14 hubs across 11 chromosomes** (MYC, TP53, BRCA1, EGFR, PIK3CA, KRAS, BRAF, NRAS, PTEN, RB1, APC, SMAD4, CDKN2A, VHL); **50/51 derived from n=40 real TCGA-BRCA normal-adjacent samples**, only `NRAS→PI3K` remains synthetic
 - Disease oracle (`DISEASE_SNT_SIGNATURES`): **25 active signatures spanning 9 disease entries** — 7 solid tumors (TNBC, Lung Adenocarcinoma, Colorectal Cancer, Melanoma BRAF V600E, GBM, Renal Cell Carcinoma, PDAC) and 2 hereditary syndromes (Li-Fraumeni, HBOC). The 19 "5-Event Wall" signatures are kept in the table but **retired** (`active = 0`, with `retired_reason`): they have no baseline pair and do not derive from what the wall observed
 - Alternate oracle `hpa_db_builder.py` (HPA/UniProt) additionally models HUB_OVERACTIVATION
 
@@ -62,6 +63,26 @@ When a master regulator (hub) loses control of its downstream genes (satellites)
 **`/agent_core`** — Intelligence + UI (Streamlit :8501)
 - `agent_logic.py` — Two-Level SNT Math Engine + LLM Orchestration
 - `app.py` — Multimodal Streamlit interface (text + CSV upload)
+
+---
+
+## Healthy Reference and Main Result
+
+Every analysis needs the **tissue** of the sample and the **laboratory** that measured it. There is
+no default: healthy kidney compared with breast comes out altered, and so does healthy tissue
+measured by another laboratory. If a laboratory is not listed, no reference here is valid for it and
+it needs its own healthy controls.
+
+The main result is the number of pairs with |Z| > 2.5, compared with the cut-off that leaves at most
+5 % of that laboratory's healthy controls above. Both lists are shown side by side:
+
+| Result | Means | Does not mean |
+|---|---|---|
+| Above the cut-off | More altered than 95 % of those healthy controls | Which disease it is |
+| Below the cut-off | Not distinguishable from healthy with this method | Healthy: prostate and pancreas are mostly missed |
+| Inconclusive | The sample lacks genes that could change the answer | — |
+
+The threshold slider and `--z-threshold` only affect Levels 1 and 2; the cut-offs hold at 2.5.
 
 ---
 
@@ -82,22 +103,21 @@ A signature is confirmed when |Z| > 2.5 **and** Z has the sign its anomaly type 
 
 A confirmed signature is a dysregulated hub-satellite pair, **not a diagnosis**: see [Estado medido](#estado-medido-2026-12-15).
 
-> **Empirical healthy baseline.** `μ_healthy` / `σ_healthy` are **not** synthetic:
-> the reference network (`db_builder.BASELINE_NETWORK`) is derived from **n=40
-> real TCGA-BRCA normal-adjacent RNA-seq samples** (50/51 hub-satellite pairs;
-> only the unresolvable `NRAS→PI3K` pair remains synthetic). Derivation script
-> and provenance in `analysis/baseline_derivation/`.
+> **Empirical healthy reference.** `μ_healthy` / `σ_healthy` are **not** synthetic: they come
+> from the real healthy controls of the chosen reference. The original breast baseline (n=40,
+> `analysis/baseline_derivation/`) remains in the database but no longer scores samples;
+> `NRAS→PI3K`, its only synthetic pair, is never scored.
 
 ### Level 2 — Deep Block Scanner (background)
 
 Iterates chromosome by chromosome. For each block:
-1. Load hub-satellite pairs for that chromosome from the baseline
+1. Load hub-satellite pairs for that chromosome
 2. Compute Z-Scores for all pairs present in patient expression
 3. Flag pairs with |Z| > 2.5 as **Orphan Anomalies** (not explained by a confirmed signature)
 4. Release block from RAM
 5. Move to next chromosome
 
-Output: novel topological anomalies — potential new biomarkers or undescribed disease subtypes.
+Output: other deviating pairs. They are not validated biomarkers.
 
 ---
 
@@ -115,7 +135,8 @@ Output: novel topological anomalies — potential new biomarkers or undescribed 
 
 The pipeline has been validated end-to-end against **genuine, open-access TCGA
 patient data** (NIH GDC API, de-identified), evaluated against the empirical
-healthy baseline — no synthetic patient data in the scoring path:
+healthy baseline — no synthetic patient data in the scoring path. These rounds used the original
+breast baseline (n=40), before the per-tissue references:
 
 | Round | Cohort | Result |
 |---|---|---|
@@ -132,8 +153,8 @@ it does not score patients.
 
 ## Estado medido (2026-12-15)
 
-El resto de este README describe el diseño objetivo. Esto es lo medido con el motor log2 en
-976 tumores de mama y 73 muestras sanas no usadas en el baseline:
+Esto es lo medido con el motor log2 y el baseline original (n=40) en 976 tumores de mama y 73
+muestras sanas no usadas en él:
 
 | Medido | Resultado |
 |---|---|
@@ -146,7 +167,7 @@ Lo que todavía **no** cumple el diseño:
 | Pendiente | Medido |
 |---|---|
 | Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
-| El baseline solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma |
+| El baseline original solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma. **Resuelto:** el motor usa una referencia por tejido y laboratorio |
 | ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042), [no en próstata](analysis/prostate_validation/RESULTS.md) (p=0.50); los 50 SNT, [sí en intestino](analysis/ibd_validation/RESULTS.md) (p=0.009), [sin repetirse](analysis/disease_validation/RESULTS.md) en 9 grupos (p=0.58) |
 | Cáncer de próstata | punto débil confirmado: AUC 0.655 en 270 pacientes de GEO; un solo gen (AMACR) da de 0.816 a 0.916 |
 | Enfermedad inflamatoria intestinal | [señal parcial](analysis/ibd_validation/RESULTS.md): AUC 0.700 en 9 grupos; un solo gen (S100A8) da 0.830 |
@@ -155,6 +176,19 @@ Lo que todavía **no** cumple el diseño:
 | Banco de tejido sano de varios laboratorios | no basta, ni con datos reprocesados por igual: bajan las falsas alarmas y también la detección |
 | Usarlo en otro laboratorio sin recalibrar | no sirve: los 50 SNT, los del motor, marcan de 6.2 % a 100 % de los sanos; los 50 elegidos con datos, de 2.7 % a 85 % |
 | "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
+
+Detección con el corte que deja a lo más 5 % de sanos por encima, por grupo de estudios (media,
+mínimo y máximo entre referencias; los elegidos no se miden en TCGA porque se escogieron ahí):
+
+| Grupo | Referencias y enfermedades | 50 SNT detectan | 50 elegidos detectan |
+|---|---|---|---|
+| Otros cánceres, TCGA | 11 | 76 % (4–99) | — |
+| Próstata (TCGA y 3 estudios) | 4 | 15 % (10–19) | 22 % (7–41) |
+| Otros cánceres, CPTAC y REBC | 8 | 74 % (23–99) | 91 % (48–100) |
+| Páncreas (CPTAC) | 1 | 3 % (3–3) | 32 % (32–32) |
+| Intestino inflamado | 9 | 19 % (0–88) | 29 % (0–84) |
+| Piel (psoriasis y dermatitis) | 3 | 95 % (90–100) | 96 % (90–100) |
+| Pulmón, corazón y articulación (no cáncer) | 6 | 11 % (2–26) | 13 % (7–29) |
 
 Con cada cáncer contra su propio tejido sano, los pares desviados separan tumor de sano en
 los 12 tejidos (AUC 0.747 a 0.999): [`RESULTS.md`](analysis/pan_cancer/RESULTS.md).
@@ -249,7 +283,8 @@ snt-genomic-analyzer/
 ├── genomic_database/
 │   ├── Dockerfile
 │   ├── requirements.txt
-│   ├── db_builder.py           # Schema + empirical baseline (n=40 TCGA) + disease oracle (active)
+│   ├── db_builder.py           # Schema + healthy references + SNT pairs + disease oracle (active)
+│   ├── tissue_references.json  # 38 healthy references by tissue and laboratory (aggregates)
 │   └── hpa_db_builder.py       # Alternate HPA/UniProt oracle (adds HUB_OVERACTIVATION)
 ├── mock_services/
 │   ├── Dockerfile
@@ -277,6 +312,7 @@ snt-genomic-analyzer/
     ├── ibd_validation/         # Enfermedad intestinal y banco de tejido sano de varios laboratorios
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
     ├── prostate_validation/    # Próstata en tres estudios de GEO: punto débil confirmado
+    ├── tissue_references/      # Arma tissue_references.json con los controles sanos de los estudios
     ├── pan_cancer/             # Protocolo y estudio en 12 cánceres, cada uno contra su tejido sano
     └── real_patient_validation/ # Round 1 (TCGA-BH-A18H) + round2/ (8 patients) + scale_976/ (976 patients)
 ```

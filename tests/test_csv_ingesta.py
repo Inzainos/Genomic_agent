@@ -63,7 +63,7 @@ def test_cero_medido_se_conserva():
 
 
 def test_cli_con_paciente_tcga_real(http):
-    report = run_ingesta.run_single("TCGA", "nota", csv_path=TCGA_CSV)
+    report = run_ingesta.run_single("TCGA", "nota", csv_path=TCGA_CSV, reference_id="TCGA-BRCA")
     assert report.error is None
     with open(TCGA_CSV) as f:
         esperado = {r["gene_id"]: float(r["tpm_value"]) for r in csv.DictReader(f)}
@@ -76,7 +76,9 @@ def test_cli_no_analiza_otros_datos_si_el_csv_falla(tmp_path, monkeypatch, http,
     path = tmp_path / "x.csv"
     if contenido is not None:
         path.write_text(contenido)
-    monkeypatch.setattr(sys, "argv", ["run_ingesta.py", "--patient", "DEMO-PX-001", "--csv", str(path)])
+    agent_logic.ingest_csv_expression("PX", "MYC,50\nCDK4,17\n")
+    monkeypatch.setattr(sys, "argv", ["run_ingesta.py", "--patient", "PX", "--csv", str(path),
+                                      "--reference", "TCGA-BRCA"])
     with pytest.raises(SystemExit) as exc:
         run_ingesta.main()
     assert exc.value.code == 1

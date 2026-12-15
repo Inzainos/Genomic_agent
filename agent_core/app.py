@@ -6,7 +6,8 @@ Multimodal UI accepting:
   - File : RNA-seq CSV (gene_id, tpm_value) — runs through DataSanitizer ETL
 
 Full pipeline:
-  Input → Guardrails → DataSanitizer ETL → Level 1 Triage →
+  Input + healthy reference (tissue and laboratory) → Guardrails → DataSanitizer ETL →
+  Deviating pairs vs the healthy cut-off → Level 1 Triage →
   Level 2 Deep Scan → LLM Diagnosis → Notifications → Report
 
 Author  : SNT Genomic Analyzer Team
@@ -25,8 +26,12 @@ import streamlit as st
 from agent_logic import (
     _DATA_DIR,
     DB_PATH,
+    DEMO_REFERENCE,
     LLM_MODEL,
+    PANELS,
     Z_THRESHOLD,
+    list_references,
+    load_performance,
     run_full_analysis,
     verify_guardrails,
     AnalysisReport,
@@ -111,6 +116,8 @@ with st.sidebar:
         "Z-Score Anomaly Threshold",
         min_value=1.5, max_value=4.0, step=0.1,
         value=min(4.0, max(1.5, Z_THRESHOLD)),
+        help="Applies to Levels 1 and 2. The main result always uses 2.5, the value its cut-offs "
+             "were measured with.",
     )
 
     st.markdown("---")
@@ -119,6 +126,14 @@ with st.sidebar:
     st.markdown(f"Database:  {'✅ Ready'  if db_ok                            else '❌ Missing'}")
     st.markdown(f"LLM Key:   {'✅ Set'    if os.getenv('OPENROUTER_API_KEY')  else '⚠️  Not set'}")
     st.markdown(f"Telegram:  {'✅ Set'    if os.getenv('TELEGRAM_BOT_TOKEN')  else '⚠️  Not set'}")
+
+    try:
+        references = list_references()
+        st.markdown(f"References: ✅ {len(references)}")
+    except Exception as exc:
+        logger.error("[UI] Healthy references unavailable: %s", exc)
+        references = []
+        st.markdown("References: ❌ Missing — run db_builder")
 
     try:
         san   = get_sanitizer()
@@ -136,7 +151,7 @@ st.markdown("""
 <div class="snt-header">
     <h1 style="margin:0; font-size:2rem;">🧬 SNT Genomic Topologic Analyzer</h1>
     <p style="margin:0.4rem 0 0; opacity:0.8; font-size:1rem;">
-        Satellite-Node Topology · Two-Level Scanning · ETL Auto-Healing · SNT v2.5.0
+        Shadow Node Theory · Two-Level Scanning · ETL Auto-Healing · SNT v2.5.0
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -170,6 +185,9 @@ def run_analysis() -> None:
     csv_content    = None
     if not active_patient or (uploaded_file and active_patient == "DEMO-PX-001"):
         st.error("Write this patient's ID in the sidebar: DEMO-PX-001 is reserved for the demo.")
+        return
+    if reference_id is None:
+        st.error("Choose the tissue of the sample and the laboratory that measured it.")
         return
 
     # ── ETL Sanitization ──────────────────────────────────────────────
@@ -209,6 +227,7 @@ def run_analysis() -> None:
             clinical_notes=clinical_notes,
             csv_content=csv_content,
             z_threshold=z_threshold,
+            reference_id=reference_id,
         )
 
         progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
@@ -263,6 +282,32 @@ with tab_analysis:
             disabled=uploaded_file is not None,
             help="Loads pre-seeded TNBC synthetic data. Ignored when a CSV is uploaded.",
         ) and uploaded_file is None
+
+        # ── Healthy reference ─────────────────────────────────────────────────
+        # Sin valor por defecto: suponer un tejido marca muestras sanas de otro.
+        st.markdown("#### 🧪 Healthy Reference")
+        if use_demo:
+            reference_id = DEMO_REFERENCE
+            st.caption(f"The demo is a breast sample: it uses {DEMO_REFERENCE}.")
+        else:
+            tissue = st.selectbox(
+                "Tissue of the sample", sorted({r["tissue"] for r in references}),
+                index=None, placeholder="Choose the tissue",
+            )
+            options = {r["reference_id"]: r for r in references if r["tissue"] == tissue}
+            reference_id = st.selectbox(
+                "Laboratory that measured it", list(options), index=None,
+                placeholder="Choose the laboratory", disabled=not options,
+                format_func=lambda i: f"{i} · {options[i]['n_healthy']} healthy",
+            )
+            if reference_id:
+                chosen = options[reference_id]
+                st.caption(f"{chosen['control']} · {chosen['processing']}")
+            st.info(
+                "Both must match your sample. If your laboratory is not listed, no reference here is "
+                "valid for it: healthy samples from another laboratory come out flagged. "
+                "You would need healthy controls measured by your own laboratory."
+            )
         st.markdown("---")
         run_button = st.button(
             "🚀 Run SNT Analysis", type="primary", use_container_width=True
@@ -279,36 +324,78 @@ with tab_analysis:
             st.caption(
                 f"Patient **{report.patient_id}** · |Z| > {st.session_state.last_threshold:g}"
             )
-            st.warning(
-                "The healthy reference is **breast tissue only**. In any other tissue, healthy "
-                "samples also show deviations (91–100% of them in TCGA). Research use, not a diagnosis."
+            ref = report.reference
+            st.info(
+                f"Compared with **{ref.reference_id}**: {ref.n_healthy} {ref.tissue} controls from "
+                f"{ref.source} ({ref.control.lower()}). Only valid for samples of that tissue measured "
+                "by that laboratory. Research use, not a diagnosis."
+            )
+
+            # ── Main result ───────────────────────────────────────────────────
+            st.markdown("#### Deviating pairs vs the healthy cut-off")
+            for col, s in zip(st.columns(2), report.panel_scores):
+                with col:
+                    if s.missing == s.evaluable:
+                        st.metric(PANELS[s.panel], "Not evaluated")
+                        st.caption("The sample does not include the genes of this list.")
+                        continue
+                    st.metric(PANELS[s.panel], f"{s.deviated} of {s.evaluable}")
+                    # Sin verde: quedar debajo del corte no significa estar sano.
+                    show = {True: st.error, False: st.info, None: st.warning}[s.above_cut]
+                    show(s.verdict[0].upper() + s.verdict[1:] + f" ({s.cut_pairs} pairs)")
+                    if s.missing:
+                        st.caption(f"{s.missing} pairs are missing from the sample.")
+                    for p in s.performance:
+                        st.caption(f"Here this list detects {p['detected_pct']:g}% of {p['disease']} "
+                                   f"cases and misses {100 - p['detected_pct']:.3g}%.")
+            st.dataframe(pd.DataFrame([
+                {"List": PANELS[s.panel], "Group": group, "Above cut-off": f"{pct:g}%", "n": n,
+                 "Pairs: mean (min–max)": f"{mean:g} ({low:g}–{high:g})"}
+                for s in report.panel_scores
+                for group, n, mean, low, high, pct in [
+                    ("Healthy", ref.n_healthy, s.healthy_mean, s.healthy_min, s.healthy_max,
+                     s.healthy_above_cut_pct),
+                    *((p["disease"], p["n_cases"], p["cases_mean"], p["cases_min"], p["cases_max"],
+                       p["detected_pct"]) for p in s.performance)]
+            ]), use_container_width=True, hide_index=True)
+            st.caption(
+                "Pairs deviating in people of this same reference. Above the cut-off: more altered than "
+                "95% of its healthy controls, without saying which disease. Below it does not rule out "
+                "disease: the third column shows how many cases are detected."
+                + ("" if report.panel_scores[1].performance else
+                   " The data-selected list was chosen using these same tumours, so it has no unbiased "
+                   "detection rate here.")
             )
 
             # ── Metrics ───────────────────────────────────────────────────────
             confirmed = [m for m in report.triage_matches if m.confirmed]
             tentative = [m for m in report.triage_matches if not m.confirmed]
             (m1, m2), (m3, m4) = st.columns(2), st.columns(2)
-            m1.metric("✅ Confirmed Signatures", len(confirmed))
-            m2.metric("⚪ Not Confirmed", len(tentative))
+            m1.metric("⚠️ Signature Pairs Matched", len(confirmed))
+            m2.metric("⚪ Not Matched", len(tentative))
             m3.metric("🧬 Orphan Anomalies",   len(report.orphan_anomalies))
             sent = [i for i in report.notification_ids.values() if not i.startswith("MOCK_ERROR")]
             m4.metric("📨 Notifications Sent", f"{len(sent)}/{len(report.notification_ids)}")
             st.markdown("---")
 
             # ── Level 1 ───────────────────────────────────────────────────────
-            with st.expander("⚡ Level 1 — Clinical Triage Results", expanded=True):
+            with st.expander("⚡ Level 1 — Literature Signatures", expanded=True):
+                st.caption(
+                    "Matched = that pair deviates in the direction the literature describes. It does "
+                    "**not** identify the disease: other tumours and some healthy samples match too."
+                )
                 if not report.triage_matches:
                     st.info("No triage matches found.")
                 else:
                     rows = [
                         {
-                            "Disease":    m.disease_name.replace("_", " "),
+                            "Signature":  m.disease_name.replace("_", " "),
                             "Hub":        m.hub_gene,
                             "Satellite":  m.satellite_gene,
                             "Chr":        m.chromosome,
                             "Z-Score":    f"{m.detected_z_score:+.3f}",
                             "Type":       m.expected_anomaly,
-                            "Status":     "✅ CONFIRMED" if m.confirmed else "⚪ Not confirmed",
+                            "Status":     "⚠️ Matched" if m.confirmed else "⚪ Not matched",
                             "Evidence":   m.evidence_tier,
                         }
                         for m in sorted(
@@ -320,11 +407,10 @@ with tab_analysis:
                     st.dataframe(pd.DataFrame(rows), use_container_width=True, height=280)
 
             # ── Level 2 ───────────────────────────────────────────────────────
-            with st.expander("🔬 Level 2 — Orphan Anomalies (Novel Discoveries)", expanded=True):
+            with st.expander("🔬 Level 2 — Other Deviating Pairs (orphan anomalies)", expanded=True):
                 if not report.orphan_anomalies:
                     st.success(
-                        "No orphan anomalies detected. "
-                        "Patient profile aligns with known disease patterns only."
+                        "No other SNT pair deviates."
                     )
                 else:
                     rows = [
@@ -346,7 +432,7 @@ with tab_analysis:
                     st.dataframe(pd.DataFrame(rows), use_container_width=True, height=280)
                     st.info(
                         f"💡 **{len(report.orphan_anomalies)}** orphan anomalies detected — "
-                        "deviating pairs not explained by a confirmed signature."
+                        "deviating pairs outside the matched signatures. They are not validated biomarkers."
                     )
 
             # ── ACO-A Frame ───────────────────────────────────────────────────
@@ -359,6 +445,7 @@ with tab_analysis:
                         "espacio de satelización × absorción de la ACO-A. "
                         "La fricción biológica determina el modo de colapso."
                     )
+                    st.caption("Marco teórico: sus umbrales son de diseño y no están calibrados con pacientes.")
                     MODE_ICONS = {
                         "Regulated_Orbital_Decay": "🟢",
                         "Cracquelure_Decay":        "🟡",
@@ -499,8 +586,12 @@ with tab_wall:
     st.subheader("🧬 5-Event Wall — TCGA Corpus (2,746 muestras)")
     st.markdown(
         "Combinaciones de **≥5 anomalías hub simultáneas** (|Z|>2.5 vs baseline de cohorte) "
-        "encontradas empíricamente en el corpus TCGA. El muro emerge de los datos — "
-        "no está definido a priori."
+        "encontradas en el corpus TCGA."
+    )
+    st.warning(
+        "**Exploratorio.** Cada combinación aparece en 2 a 9 muestras y no se ha validado en otros "
+        "pacientes. Aquí solo se describe qué genes suben juntos: no es una prueba de detección ni "
+        "de mecanismo, y no entra en el resultado de la pestaña Analysis."
     )
 
     import json as _json
@@ -530,26 +621,15 @@ with tab_wall:
 
     st.divider()
 
+    # Solo lo que muestran los datos: en las cuatro cohortes los genes están AL ALZA (*_UP).
     _COHORT_INTERP = {
-        "BRCA": (
-            "**Checkpoint mitótico co-activado** (BUB1, PLK1, AURKB). "
-            "Reparación DNA compensatoria (BRCA2, FANCD2, RAD51). "
-            "Patrón: estrés de replicación + override mitótico."
-        ),
-        "LUAD": (
-            "**ATM como hub universal saturado.** Co-activación oncogénica (BRAF, PIK3CA) "
-            "+ pérdida de supresores (PTEN, SMAD4). "
-            "Perfil de colapso multi-dominio — señal pre-invasiva candidata."
-        ),
-        "GBM": (
-            "**Colapso de checkpoints DNA** (BRCA1, CHEK2) + replicación descontrolada "
-            "(E2F1, TOP2A, BUB1). Posible perfil de catástrofe replicativa."
-        ),
-        "COAD": (
-            "**APC como guardián WNT central.** Convergencia RAS-MAPK (KRAS) + "
-            "PI3K (PIK3CA, PTEN) + sensor DNA (ATM). "
-            "Oncogénesis colorrectal clásica + capa de inestabilidad DNA."
-        ),
+        "BRCA": "Suben juntos genes de mitosis (BUB1, PLK1, AURKB) y de reparación del ADN "
+                "(BRCA2, FANCD2, RAD51).",
+        "LUAD": "Suben juntos ATM, BRAF, BRCA2 y PIK3CA con los supresores PTEN y SMAD4. "
+                "Los supresores están al alza, no perdidos.",
+        "GBM": "Suben juntos genes de control del ADN (BRCA1, CHEK2) y de replicación y división "
+               "(E2F1, TOP2A, BUB1). Los de control están al alza, no colapsados.",
+        "COAD": "Suben juntos APC, ATM, PTEN, KRAS, BRAF y PIK3CA.",
     }
 
     if _wall_data:
@@ -557,7 +637,7 @@ with tab_wall:
         _candidates = _wall_rows(_wall_data.get(_cohort, []))
 
         if _candidates:
-            st.markdown(f"**Interpretación SNT — {_cohort}:** {_COHORT_INTERP.get(_cohort, '')}")
+            st.markdown(f"**Qué se observa — {_cohort}:** {_COHORT_INTERP.get(_cohort, '')}")
             st.markdown(f"**{len(_candidates)} combinaciones de 5 eventos encontradas:**")
 
             import pandas as _pd
@@ -617,49 +697,73 @@ with tab_about:
     st.markdown("""
 ## 🧬 SNT — Shadow Node Theory (Genomic Module)
 
-This application is the genomic implementation of the **Shadow Node Theory (SNT) v2.5.0**,
-a universal framework for detecting structural collapse in complex systems through
-hub-satellite topological analysis.
+This application tests the **Shadow Node Theory (SNT)** on gene expression: it measures pairs
+formed by a regulator (hub) and one of its target genes (satellite), and counts how many deviate
+from healthy tissue.
 
-### Published Research
+### Hypothesis
 
-- **Preprint (SSRN):** [Shadow Node Theory — SSRN 6418778](https://ssrn.com/abstract=6418778)
-- **Repository:** [github.com/Inzainos/The-shadow-Node-Theory](https://github.com/Inzainos/The-shadow-Node-Theory)
-- **Zenodo:** [10.5281/zenodo.19446521](https://doi.org/10.5281/zenodo.19446521)
-- **Corpus:** v5 · n=721 real cases · 89.3% statistically significant (p=2.5×10⁻⁹⁷)
+> When a master regulator (hub) loses control of its downstream genes (satellites), that loss of
+> control leaves a signal in their expression ratio.
 
-### SNT Core Hypothesis
+### What the data show so far
 
-> When a master regulator (hub) loses control of its downstream genes (satellites),
-> that loss of control **is** the collapse signal — detectable before structural mutations.
+| Question | Answer |
+|---|---|
+| Does counting deviating pairs separate diseased from healthy tissue? | In many tissues, yes. It is weak in prostate, pancreas, heart, joints, lung fibrosis and most intestine studies |
+| Does it say **which** disease? | No. The literature signatures also match other tumours and healthy samples |
+| Is the hub → satellite **link** what detects? | **Not shown.** Random pairs built from the same genes detect about as well |
+| Does one healthy reference work for every laboratory? | No. Each one needs its own healthy controls |
+| Does it detect before mutations, or before symptoms? | Not studied |
 
-| Approach | Traditional Genomics | SNT Topology |
-|---|---|---|
-| Unit of analysis | Individual mutations | Hub-satellite relationships |
-| What it detects | "Wrong letter in code" | "Who stopped controlling whom" |
-| Corpus validated | N/A | n=721, ρ=−0.68, p=2.5×10⁻⁹⁷ |
-| Novel discovery | Limited to known variants | Orphan anomaly detection |
+The detection rate of every tissue and laboratory is in the table at the end. Research use only,
+not a diagnosis.
 
 ### Anomaly Types
 
-**🟡 LEAPFROG** — Satellite decouples upward from hub. Z >> +2.5. Oncogene candidate.
+Names describe the direction of the deviation; the biological reading is part of the hypothesis.
 
-**🔵 SATELLITE CAPTURE** — Free gene drawn into hub dependency. Z << -2.5. Tumour suppressor reprogramming.
+**🟡 LEAPFROG** — The satellite is high relative to its hub (Z > +2.5).
 
-**🔴 HUB COLLAPSE** — Master regulator loses global control of its regulon. TP53 / BRCA1 / RB1 inactivation.
+**🔵 SATELLITE CAPTURE** — The satellite is low relative to its hub (Z < -2.5).
+
+**🔴 HUB COLLAPSE** — Signature where the hub is expected to lose control; accepts both directions.
 
 ### Z-Score Formula
 ```
 Z = (L_patient - μ_healthy) / σ_healthy
-L = log2(TPM(satellite) / TPM(hub))    |    Threshold: |Z| > 2.5
-Corpus: n=721 · n_sig=644 (89.3%) · Spearman ρ=−0.678 · p=2.50×10⁻⁹⁷
+L = log2((TPM(satellite) + 0.01) / (TPM(hub) + 0.01))    |    Pair deviates: |Z| > 2.5
+μ and σ: healthy controls of the same tissue and the same laboratory
 ```
+
+### Earlier work on the theory
+
+- **Preprint (SSRN):** [Shadow Node Theory — SSRN 6418778](https://ssrn.com/abstract=6418778)
+- **Repository:** [github.com/Inzainos/The-shadow-Node-Theory](https://github.com/Inzainos/The-shadow-Node-Theory)
+- **Zenodo:** [10.5281/zenodo.19446521](https://doi.org/10.5281/zenodo.19446521)
+
+That preprint reports its own corpus (v5, n=721, ρ=−0.678). Those figures are not a validation of
+this genomic module.
 
 ### ETL Auto-Healing Pipeline
 ```
 Raw CSV → Parse → Regex Rules (DB) → Uppercase → TPM Clip → Drop Invalid → Deduplicate → Clean DF
 ```
     """)
+    if references:
+        st.markdown("### Measured performance, by reference")
+        st.caption(
+            "Share of cases above the cut-off that leaves at most 5% of healthy controls above, and "
+            "number of deviating pairs (mean, minimum and maximum) in each group."
+        )
+        st.dataframe(pd.DataFrame([
+            {"List": PANELS[r["panel"]], "Tissue": r["tissue"], "Disease": r["disease"],
+             "Reference": r["reference_id"], "Detected %": r["detected_pct"], "AUC": r["auc"],
+             "Cases n": r["n_cases"], "Cases mean": r["cases_mean"], "Cases min": r["cases_min"],
+             "Cases max": r["cases_max"], "Healthy n": r["n_healthy"], "Healthy mean": r["healthy_mean"],
+             "Healthy min": r["healthy_min"], "Healthy max": r["healthy_max"]}
+            for r in load_performance()
+        ]), use_container_width=True, hide_index=True)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

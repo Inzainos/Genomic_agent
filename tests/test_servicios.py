@@ -28,8 +28,12 @@ def _app():
     return at
 
 
-def _analizar(at):
+def _analizar(at, referencia=None):
     at.text_area[0].set_value("52F, TNBC")
+    if referencia:
+        tejido, laboratorio = referencia
+        next(s for s in at.selectbox if s.label.startswith("Tissue")).set_value(tejido).run()
+        next(s for s in at.selectbox if s.label.startswith("Laboratory")).set_value(laboratorio)
     next(b for b in at.button if "Run SNT" in b.label).click()
     at.run()
     assert not at.exception
@@ -40,14 +44,14 @@ def test_ui_demo_y_wall_con_json_real(http):
     at = _app()
     assert any("combinaciones de 5 eventos" in m.value for m in at.markdown)
     metricas = _analizar(at)
-    assert metricas["✅ Confirmed Signatures"] == "8"
+    assert metricas["⚠️ Signature Pairs Matched"] == "8"
     assert metricas["📨 Notifications Sent"] == "3/3"
 
 
 def test_ui_slider_de_umbral_cambia_el_resultado(http):
     at = _app()
     at.slider[0].set_value(4.0)
-    assert _analizar(at)["✅ Confirmed Signatures"] == "4"
+    assert _analizar(at)["⚠️ Signature Pairs Matched"] == "4"
 
 
 def test_ui_no_cuenta_notificaciones_fallidas(monkeypatch):
@@ -63,8 +67,19 @@ def test_ui_el_csv_cargado_manda_sobre_el_demo(http, monkeypatch):
     _subir(monkeypatch, "gene_id,tpm_value\nMYC,50\nCDK4,17\n")
     at = _app()
     at.text_input[0].set_value("PX-PROPIO")
+    _analizar(at, ("kidney", "TCGA-KIRC"))
+    report = at.session_state["last_report"]
+    assert (report.patient_id, report.reference.reference_id) == ("PX-PROPIO", "TCGA-KIRC")
+
+
+def test_ui_no_supone_el_tejido(http, monkeypatch):
+    _subir(monkeypatch, "gene_id,tpm_value\nMYC,50\nCDK4,17\n")
+    at = _app()
+    at.text_input[0].set_value("PX-PROPIO")
     _analizar(at)
-    assert at.session_state["last_report"].patient_id == "PX-PROPIO"
+    assert any("Choose the tissue" in e.value for e in at.error)
+    assert at.session_state["last_report"] is None
+    assert A.load_patient_expression("PX-PROPIO") == {} and http.calls == {}
 
 
 def test_ui_un_csv_no_pisa_al_paciente_demo(http, monkeypatch):
@@ -81,9 +96,9 @@ def test_ui_el_resultado_sigue_visible_al_mover_el_umbral(http):
     at = _app()
     _analizar(at)
     at.slider[0].set_value(4.0).run()
-    assert {m.label: m.value for m in at.metric}["✅ Confirmed Signatures"] == "8"
+    assert {m.label: m.value for m in at.metric}["⚠️ Signature Pairs Matched"] == "8"
     assert any("|Z| > 2.5" in c.value for c in at.caption)
-    assert any("breast tissue only" in w.value for w in at.warning)
+    assert any("TCGA-BRCA" in i.value and "not a diagnosis" in i.value for i in at.info)
 
 
 def test_ui_un_error_no_apaga_las_otras_pestanas():

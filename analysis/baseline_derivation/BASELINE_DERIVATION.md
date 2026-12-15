@@ -9,6 +9,10 @@ expression ratio R = TPM(satellite)/TPM(hub) against a healthy-tissue reference
 directory documents how that reference was upgraded from hand-calibrated
 synthetic values to values derived from **real healthy human tissue**.
 
+> **Superseded for scoring (2026-12-15).** The engine now uses one reference per tissue and
+> laboratory (`analysis/tissue_references/`); breast samples from TCGA use all 113 controls. This
+> n=40 baseline stays in the database for traceability and still defines the SNT pairs.
+
 ## Reference cohort
 
 | Field | Value |

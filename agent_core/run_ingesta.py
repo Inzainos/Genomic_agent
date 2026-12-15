@@ -11,15 +11,18 @@ Usage examples:
   # Single analysis with demo patient
   python3 run_ingesta.py --patient DEMO-PX-001 --notes "52F, TNBC suspected"
 
-  # Single analysis with CSV file
+  # Healthy references available (tissue + laboratory)
+  python3 run_ingesta.py --list-references
+
+  # Single analysis with CSV file: the reference must match its tissue and laboratory
   python3 run_ingesta.py --patient PX-OMEGA-001 --csv paciente_omega_rnaseq.csv \
-                         --notes "MYC amplification, TP53 loss"
+                         --reference TCGA-BRCA --notes "MYC amplification, TP53 loss"
 
   # Bulk load test (10 synthetic patients)
   python3 run_ingesta.py --bulk 10 --notes "Load test run"
 
   # Watch mode: auto-ingest any new CSV dropped into ./watch_dir/
-  python3 run_ingesta.py --watch ./watch_dir --notes "Auto-ingestion"
+  python3 run_ingesta.py --watch ./watch_dir --reference TCGA-KIRC --notes "Auto-ingestion"
 
   # Export JSON report
   python3 run_ingesta.py --patient DEMO-PX-001 --notes "Test" --json-out report.json
@@ -84,7 +87,10 @@ try:
     # Support both: running from agent_core/ and from project root
     sys.path.insert(0, str(_SCRIPT_DIR / "agent_core"))
     sys.path.insert(0, str(_SCRIPT_DIR))
-    from agent_logic import Z_THRESHOLD, AnalysisReport, _log_pid, run_full_analysis
+    from agent_logic import (
+        DEMO_PATIENT, DEMO_REFERENCE, PANELS, Z_THRESHOLD, AnalysisReport, _log_pid, list_references,
+        run_full_analysis,
+    )
     from data_sanitizer import DataSanitizer
 except ImportError as exc:
     logger.critical("Could not import agent modules: %s", exc)
@@ -129,7 +135,23 @@ def _print_report(report: AnalysisReport) -> None:
         print(f"  ❌ ERROR: {report.error}")
         return
 
-    print(f"\n  ⚡ LEVEL 1 — CONFIRMED SIGNATURES ({len(confirmed)})")
+    ref = report.reference
+    print(f"\n  🧪 HEALTHY REFERENCE — {ref.reference_id}: {ref.n_healthy} {ref.tissue} controls "
+          f"from {ref.source}\n     Only valid for samples of that tissue measured by that laboratory.")
+    print("\n  📊 MAIN RESULT — DEVIATING PAIRS vs HEALTHY CUT-OFF")
+    for s in report.panel_scores:
+        if s.missing == s.evaluable:
+            print(f"     • {PANELS[s.panel]:<20} not evaluated: the sample lacks its genes")
+            continue
+        print(f"     • {PANELS[s.panel]:<20} {s.deviated}/{s.evaluable}  cut-off {s.cut_pairs} → {s.verdict}"
+              + (f"  ({s.missing} pairs missing)" if s.missing else ""))
+        print(f"         healthy: mean {s.healthy_mean:g}, range {s.healthy_min:g}–{s.healthy_max:g}; "
+              f"{s.healthy_above_cut_pct:g}% exceed the cut-off")
+        for p in s.performance:
+            print(f"         known: detects {p['detected_pct']:g}% of {p['disease']} (n={p['n_cases']}, AUC {p['auc']:g})")
+    print("     Below the cut-off does not rule out disease; above it does not say which one.")
+
+    print(f"\n  ⚡ LEVEL 1 — CONFIRMED SIGNATURES ({len(confirmed)}) — deviating pairs, not a diagnosis")
     for m in sorted(confirmed, key=lambda x: abs(x.detected_z_score), reverse=True):
         print(f"     • {m.disease_name:<35} Hub={m.hub_gene:<8} Sat={m.satellite_gene:<10} "
               f"Z={m.detected_z_score:+.3f}  [{m.expected_anomaly}]")
@@ -143,10 +165,10 @@ def _print_report(report: AnalysisReport) -> None:
     print(f"\n  🔬 LEVEL 2 — ORPHAN ANOMALIES ({len(report.orphan_anomalies)})")
     for a in sorted(report.orphan_anomalies, key=lambda x: abs(x.z_score), reverse=True):
         print(f"     • {a.chromosome:<6} {a.hub_gene:<8}→{a.satellite_gene:<10} "
-              f"Z={a.z_score:+.3f}  [{a.anomaly_type}]  ⚠️  NOVEL")
+              f"Z={a.z_score:+.3f}  [{a.anomaly_type}]")
 
     if not report.orphan_anomalies:
-        print("     (none — profile matches known disease patterns only)")
+        print("     (none)")
 
     print(f"\n  📨 NOTIFICATIONS")
     for svc, nid in report.notification_ids.items():
@@ -163,6 +185,12 @@ def _export_json(report: AnalysisReport, out_path: Path) -> None:
     data = {
         "patient_id":        report.patient_id,
         "error":             report.error,
+        "reference": report.reference and {
+            k: getattr(report.reference, k)
+            for k in ("reference_id", "tissue", "source", "processing", "control", "n_healthy")
+        },
+        "panel_scores": [{**asdict(s), "verdict": s.verdict} for s in report.panel_scores],
+        # Nombre heredado: son pares desviados de una firma, no enfermedades diagnosticadas.
         "confirmed_diseases": [
             {
                 "disease":    m.disease_name,
@@ -200,6 +228,7 @@ def run_single(
     csv_path: Optional[Path] = None,
     json_out: Optional[Path] = None,
     z_threshold: Optional[float] = None,
+    reference_id: Optional[str] = None,
 ) -> AnalysisReport:
     """Run one complete SNT analysis and print the result."""
     logger.info("[INGESTA] ═══ START: single analysis | patient=%s ═══", _log_pid(patient_id))
@@ -225,6 +254,7 @@ def run_single(
             clinical_notes=clinical_notes,
             csv_content=csv_content,
             z_threshold=z_threshold,
+            reference_id=reference_id,
         )
 
     elapsed = time.time() - t0
@@ -309,10 +339,12 @@ def run_bulk(
 
 
 def run_watch(
-    watch_dir: Path, clinical_notes: str, z_threshold: Optional[float] = None
+    watch_dir: Path, clinical_notes: str, z_threshold: Optional[float] = None,
+    reference_id: Optional[str] = None,
 ) -> None:
     """
-    Watch a directory for new CSV files and auto-ingest them.
+    Watch a directory for new CSV files and auto-ingest them. Every file is compared
+    with the same reference: use one directory per tissue and laboratory.
     Rename processed files to .done (.error on failure) to avoid double-processing.
     Press Ctrl+C to stop.
     """
@@ -338,6 +370,7 @@ def run_watch(
                     clinical_notes=clinical_notes,
                     csv_path=csv_file,
                     z_threshold=z_threshold,
+                    reference_id=reference_id,
                 )
 
                 # Mark as processed — .done, or .error if it was not analysed
@@ -372,6 +405,11 @@ def _build_parser() -> argparse.ArgumentParser:
                         help="Patient ID (default: DEMO-PX-001)")
     parser.add_argument("--csv",     type=Path, metavar="FILE",
                         help="Path to RNA-seq CSV file")
+    parser.add_argument("--reference", metavar="ID",
+                        help="Healthy reference: tissue and laboratory of the sample (see --list-references). "
+                             "Required except for the demo patient.")
+    parser.add_argument("--list-references", action="store_true",
+                        help="Show the healthy references available and exit")
     parser.add_argument("--notes",   type=str,
                         default="Automated SNT analysis run via run_ingesta.py",
                         help="Clinical notes string")
@@ -405,11 +443,27 @@ def main() -> None:
     if args.z_threshold <= 0:
         parser.error("--z-threshold must be greater than 0.")
 
+    references = list_references()
+    if args.list_references:
+        for r in references:
+            print(f"{r['reference_id']:<24} {r['tissue']:<14} {r['source']:<10} "
+                  f"{r['n_healthy']:>4} healthy  {r['control']}")
+        return
+    if args.reference and args.reference not in {r["reference_id"] for r in references}:
+        parser.error(f"unknown --reference '{args.reference}'. Use --list-references.")
+    if not args.reference and (args.watch or args.csv or (not args.bulk and args.patient != DEMO_PATIENT)):
+        parser.error("--reference is required: the tissue of the sample and the laboratory that "
+                     "measured it. Use --list-references.")
+
+    if args.csv and args.patient == DEMO_PATIENT:
+        parser.error(f"write the patient's ID with --patient: {DEMO_PATIENT} is reserved for the demo.")
+
     logger.info("=" * 60)
     logger.info("SNT run_ingesta.py starting")
     logger.info("DB path     : %s", os.environ.get("SNT_DB_PATH"))
     logger.info("Mock URL    : %s", os.environ.get("MOCK_SERVICE_URL"))
     logger.info("Z threshold : %s", args.z_threshold)
+    logger.info("Reference   : %s", args.reference or f"{DEMO_REFERENCE} (demo)")
     logger.info("=" * 60)
 
     if args.bulk:
@@ -425,6 +479,7 @@ def main() -> None:
             watch_dir=args.watch,
             clinical_notes=args.notes,
             z_threshold=args.z_threshold,
+            reference_id=args.reference,
         )
 
     else:
@@ -434,6 +489,7 @@ def main() -> None:
             csv_path=args.csv,
             json_out=args.json_out,
             z_threshold=args.z_threshold,
+            reference_id=args.reference,
         )
         if report.error:
             sys.exit(1)

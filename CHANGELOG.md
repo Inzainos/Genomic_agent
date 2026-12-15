@@ -4,6 +4,48 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (15) — Motor con referencia por tejido y laboratorio
+
+### Added
+- 38 referencias sanas (2,606 controles, 16 tejidos) de TCGA, CPTAC, REBC, próstata, intestino y
+  enfermedades nuevas, cada una con su propio corte y su detección publicada. Las arma
+  `analysis/tissue_references/build_references.py`; solo guarda agregados. No se incluyen los
+  microarreglos de páncreas: la entrada del programa es TPM.
+- BD: `tissue_references`, `reference_pairs`, `reference_cutoffs` y `reference_performance`
+  (migración hacia adelante; no se borra nada).
+- Resultado principal: pares desviados contra el corte sano, con los 50 SNT y los 50 elegidos lado a
+  lado. Si faltan genes que podrían cambiar la respuesta, sale "inconclusive".
+- CLI: `--reference` y `--list-references`.
+
+### Changed
+- **Sin tejido y laboratorio no se analiza** (pantalla, CLI y `--watch`). Solo el demo trae la suya.
+- "Confirmed" pasa a "Matched" en la pantalla: es un par desviado, no un diagnóstico.
+- La prioridad del ticket sale del corte medido y ya no del número de firmas; los avisos llevan la
+  referencia en lugar de nombres de enfermedades.
+- "About SNT", README y el texto para la IA presentan la teoría como hipótesis, con lo medido.
+- "5-Event Wall" queda como exploratorio y ya no habla de "pérdida" ni "colapso" de genes que en los
+  datos están al alza.
+- El piso residual de ACO-A usa la media real del hub en el tejido; antes usaba una aproximación
+  de mama.
+
+### Fixed
+- `--csv` sin `--patient` guardaba la muestra sobre el paciente demo.
+
+### Resultado (medido, no leído)
+- El motor da el mismo conteo que los estudios en 13,702 comparaciones (todas las personas de las
+  38 referencias, dos listas): 0 diferencias.
+- Riñón sano real: con su referencia, 0 pares SNT desviados y 0 firmas; antes salía con 3 firmas.
+- Las validaciones con pacientes reales (rondas 1 y 2) dan los mismos conteos. En un paciente de la
+  ronda 2 desaparece el modo `Catastrophic_Cliff`, por el nuevo piso residual.
+- Tumor de páncreas real: queda debajo del corte. Ahí los SNT solo detectan 3.2 % de los casos, y la
+  pantalla lo dice junto al resultado.
+
+### Pendiente
+- Reconstruir los contenedores para que el cambio llegue a Docker (no se probó la imagen).
+- Un laboratorio que no está en la lista necesita sus propios controles sanos.
+
+---
+
 ## 2026-12-15 (14) — Dashboard revisado en el navegador
 
 ### Fixed

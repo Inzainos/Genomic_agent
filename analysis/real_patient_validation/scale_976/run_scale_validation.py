@@ -27,7 +27,7 @@ wanted={ALIAS.get(g,g):g for g in panel}
 # build DB once
 if not os.path.exists(DB):
     c=sqlite3.connect(DB); db_builder.create_schema(c); db_builder.seed_baseline(c)
-    db_builder.seed_disease_signatures(c); db_builder.seed_healing_patterns(c); c.close()
+    db_builder.seed_tissue_references(c); db_builder.seed_disease_signatures(c); db_builder.seed_healing_patterns(c); c.close()
 
 import agent_logic as A
 
@@ -62,7 +62,7 @@ def run_patient(case, expr):
     already={(m.hub_gene,m.satellite_gene) for m in triage}
     orphans=A.run_level2_block_scanner(e,already)
     collapsed=[m for m in triage if m.confirmed and m.expected_anomaly=="HUB_COLLAPSE"]
-    aco=A.run_aco_analysis(case,collapsed,e)
+    aco=A.run_aco_analysis(case,collapsed,e,A.load_reference("TCGA-BRCA").pairs["SNT"])
     # clean up patient rows to keep DB small
     conn=sqlite3.connect(DB); conn.execute("DELETE FROM patient_expression WHERE patient_id=?",(case,)); conn.commit(); conn.close()
     return {"file_id":None,"case":case,"genes":len(e),"confirmed":len(confirmed),

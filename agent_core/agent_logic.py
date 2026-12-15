@@ -152,6 +152,10 @@ COLLAPSE_MODES = {
     "Catastrophic_Cliff":       "Fricción≈0 + abrupto + sin piso — super-exponencial",
     "Logistic_Sweep":           "Magnitud acotada — curva S (reemplazo de variante)",
 }
+
+# Listas de pares que se puntúan por separado; el nombre es el que ve el usuario.
+PANELS = {"SNT": "SNT pairs", "SELECTED": "Data-selected pairs"}
+DEMO_PATIENT, DEMO_REFERENCE = "DEMO-PX-001", "TCGA-BRCA"
 LLM_MODEL        = os.getenv("LLM_MODEL",            "anthropic/claude-3.5-sonnet")
 
 logger.info("[CONFIG] DB path: %s", DB_PATH)
@@ -241,9 +245,48 @@ class ACOAResult:
 
 
 @dataclass
+class Reference:
+    """Healthy reference: one tissue measured by one laboratory."""
+    reference_id: str
+    tissue:       str
+    source:       str
+    processing:   str
+    control:      str
+    n_healthy:    int
+    z_threshold:  float                                  # the cut-offs only hold at this |Z|
+    pairs:        dict[str, dict[tuple[str, str], sqlite3.Row]]   # panel → (hub, satellite) → row
+    cutoffs:      dict[str, sqlite3.Row]                 # panel → row
+    performance:  dict[str, list[dict[str, Any]]]        # panel → published results by disease
+
+
+@dataclass
+class PanelScore:
+    """How many pairs of one list deviate, against the cut-off of the chosen reference."""
+    panel:       str          # SNT | SELECTED
+    deviated:    int
+    evaluable:   int          # pairs measured by the reference
+    missing:     int          # of those, pairs the sample does not include
+    cut_pairs:   int
+    above_cut:   Optional[bool]   # None: the missing pairs could change the answer
+    healthy_above_cut_pct: float
+    healthy_mean: float
+    healthy_min:  float
+    healthy_max:  float
+    deviating_pairs: list[tuple[str, str, float]] = field(default_factory=list)  # hub, satellite, Z
+    performance:  list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def verdict(self) -> str:
+        return {True: "above the healthy cut-off", False: "below the healthy cut-off",
+                None: "inconclusive: pairs missing from the sample"}[self.above_cut]
+
+
+@dataclass
 class AnalysisReport:
     """Full output of the SNT Two-Level Analysis."""
     patient_id:       str
+    reference:        Optional[Reference]   = None
+    panel_scores:     list[PanelScore]      = field(default_factory=list)
     triage_matches:   list[TriageMatch]     = field(default_factory=list)
     orphan_anomalies: list[SNTAnomaly]      = field(default_factory=list)
     aco_results:      list[ACOAResult]      = field(default_factory=list)
@@ -399,6 +442,63 @@ def load_baseline_pairs() -> dict[tuple[str, str], sqlite3.Row]:
         conn.close()
 
 
+def list_references() -> list[sqlite3.Row]:
+    """Every healthy reference available, by tissue and laboratory."""
+    conn = _get_connection()
+    try:
+        return conn.execute(
+            "SELECT reference_id, tissue, source, processing, control, n_healthy "
+            "FROM tissue_references ORDER BY tissue, source, reference_id"
+        ).fetchall()
+    finally:
+        conn.close()
+
+
+def load_performance() -> list[sqlite3.Row]:
+    """Published results of both pair lists, one row per reference and disease."""
+    conn = _get_connection()
+    try:
+        return conn.execute(
+            """
+            SELECT t.tissue, t.reference_id, t.n_healthy, p.panel, p.disease, p.n_cases,
+                   p.detected_pct, p.auc, p.cases_mean, p.cases_min, p.cases_max,
+                   c.healthy_mean, c.healthy_min, c.healthy_max
+            FROM reference_performance p
+            JOIN tissue_references t USING (reference_id)
+            JOIN reference_cutoffs c USING (reference_id, panel)
+            ORDER BY p.panel DESC, p.detected_pct DESC
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+
+
+def load_reference(reference_id: str) -> Reference | None:
+    """One healthy reference with its pairs, cut-offs and published performance."""
+    conn = _get_connection()
+    try:
+        head = conn.execute(
+            "SELECT * FROM tissue_references WHERE reference_id = ?", (reference_id,)
+        ).fetchone()
+        if head is None:
+            return None
+
+        def rows(table: str) -> list[sqlite3.Row]:
+            return conn.execute(f"SELECT * FROM {table} WHERE reference_id = ?", (reference_id,)).fetchall()
+
+        ref = Reference(**dict(head), pairs={p: {} for p in PANELS}, cutoffs={},
+                        performance={p: [] for p in PANELS})
+        for r in rows("reference_pairs"):
+            ref.pairs[r["panel"]][r["hub_gene"], r["satellite_gene"]] = r
+        for r in rows("reference_cutoffs"):
+            ref.cutoffs[r["panel"]] = r
+        for r in rows("reference_performance"):
+            ref.performance[r["panel"]].append(dict(r))
+        return ref
+    finally:
+        conn.close()
+
+
 def load_disease_signatures() -> list[sqlite3.Row]:
     """Fetch the active signatures of the oracle (retired ones have active = 0)."""
     logger.info("[DB] Loading all disease SNT signatures.")
@@ -513,21 +613,64 @@ def _classify_anomaly(
         return "HUB_COLLAPSE"
 
 
+# ── Panel score — the measured result ─────────────────────────────────────────
+
+def score_panels(expression: dict[str, float], reference: Reference) -> list[PanelScore]:
+    """
+    Count deviating pairs per panel and compare with that laboratory's cut-off.
+    Always uses the |Z| the cut-offs were measured with, whatever the run's threshold.
+    """
+    scores = []
+    for panel in PANELS:
+        measured = {k: r for k, r in reference.pairs[panel].items() if r["mean_log2_ratio"] is not None}
+        present = {k: r for k, r in measured.items() if k[0] in expression and k[1] in expression}
+        deviating = []
+        for (hub, sat), ref in present.items():
+            scored = _score_pair(expression, hub, sat, ref, panel)
+            if scored and abs(scored[0]) > reference.z_threshold:
+                deviating.append((hub, sat, round(scored[0], 4)))
+        cut, missing = reference.cutoffs[panel], len(measured) - len(present)
+        above: Optional[bool] = len(deviating) >= cut["cut_pairs"]
+        if not above and len(deviating) + missing >= cut["cut_pairs"]:
+            above = None
+        score = PanelScore(
+            panel=panel, deviated=len(deviating), evaluable=len(measured), missing=missing,
+            above_cut=above,
+            **{k: cut[k] for k in ("cut_pairs", "healthy_above_cut_pct",
+                                   "healthy_mean", "healthy_min", "healthy_max")},
+            deviating_pairs=sorted(deviating, key=lambda d: -abs(d[2])),
+            performance=reference.performance[panel],
+        )
+        scores.append(score)
+        logger.info("[PANEL] %s vs %s: %d/%d pairs deviate, cut-off %d, %d missing → %s",
+                    panel, reference.reference_id, score.deviated, score.evaluable,
+                    score.cut_pairs, missing, score.verdict)
+    return scores
+
+
+def summarize_scores(reference: Reference, scores: list[PanelScore]) -> str:
+    """One line for logs, notifications and the CLI."""
+    return f"{reference.reference_id}: " + "; ".join(
+        f"{PANELS[s.panel]} {s.deviated}/{s.evaluable} (cut-off {s.cut_pairs}, {s.verdict})" for s in scores)
+
+
 # ── Level 1 — Clinical Triage ─────────────────────────────────────────────────
 
 def run_level1_triage(
     expression: dict[str, float],
     z_threshold: float | None = None,
+    baseline: dict[tuple[str, str], sqlite3.Row] | None = None,
 ) -> list[TriageMatch]:
     """
     Cross-reference patient expression against disease_snt_signatures.
-    Returns confirmed and unconfirmed matches.
+    Returns confirmed and unconfirmed matches. baseline: healthy pairs of the chosen
+    reference; without it, the original breast one (n=40).
 
     Complexity: O(K) where K = number of known disease-gene pairs.
     """
     logger.info("[LEVEL-1] Starting Clinical Triage...")
     signatures = load_disease_signatures()
-    baseline = load_baseline_pairs()
+    baseline = load_baseline_pairs() if baseline is None else baseline
     matches: list[TriageMatch] = []
 
     for sig in signatures:
@@ -585,6 +728,7 @@ def run_level2_block_scanner(
     expression: dict[str, float],
     already_reported: set[tuple[str, str]],
     z_threshold: float | None = None,
+    baseline: dict[tuple[str, str], sqlite3.Row] | None = None,
 ) -> list[SNTAnomaly]:
     """
     Chromosome-by-chromosome Z-Score sweep.
@@ -616,12 +760,13 @@ def run_level2_block_scanner(
                 logger.debug("[LEVEL-2] Pair %s→%s already in L1 report, skipping.", hub, sat)
                 continue
 
-            scored = _score_pair(expression, hub, sat, pair, "LEVEL-2")
+            ref = pair if baseline is None else baseline.get((hub, sat))
+            scored = _score_pair(expression, hub, sat, ref, "LEVEL-2") if ref is not None else None
             if scored is None:
                 continue
             z, r_patient = scored
             # Razón sana típica: media geométrica, coherente con el Z en log2
-            r_healthy = 2 ** pair["mean_log2_ratio"]
+            r_healthy = 2 ** ref["mean_log2_ratio"]
 
             if abs(z) > _threshold(z_threshold):
                 atype = _classify_anomaly(z, r_patient, r_healthy, z_threshold)
@@ -666,6 +811,9 @@ def _build_llm_prompt(
     orphan_anomalies: list[SNTAnomaly],
     aco_results: list["ACOAResult"] | None = None,
     z_threshold: float | None = None,
+    *,
+    reference: Reference,
+    panel_scores: list[PanelScore],
 ) -> str:
     """Construct the structured medical prompt for Claude — includes ACO-A frame.
 
@@ -717,9 +865,22 @@ def _build_llm_prompt(
             lines.append(line)
         aco_text = "\n".join(lines)
 
+    panel_lines = []
+    for s in panel_scores:
+        panel_lines.append(
+            f"  - {PANELS[s.panel]}: {s.deviated} of {s.evaluable} pairs deviate; cut-off {s.cut_pairs}; "
+            f"{s.verdict} ({s.missing} pairs missing from the sample). Healthy controls: mean "
+            f"{s.healthy_mean:g}, range {s.healthy_min:g}-{s.healthy_max:g}; "
+            f"{s.healthy_above_cut_pct:g}% of them exceed the cut-off.")
+        panel_lines += [
+            f"      Known performance in {p['disease']} (n={p['n_cases']}): detects "
+            f"{p['detected_pct']:g}% of cases, AUC {p['auc']:g}." for p in s.performance
+        ] or ["      No unbiased performance available for this list in this reference."]
+    panel_text = "\n".join(panel_lines)
+
     return f"""You are a senior clinical geneticist specialising in functional genomics and 
 topological network analysis. Your task is to generate a clear, structured medical report 
-based on the SNT (Satellite-Node Topology) analysis results below.
+based on the SNT (Shadow Node Theory) analysis results below.
 
 PATIENT: {patient_id}
 CLINICAL NOTES: {clinical_notes}
@@ -730,7 +891,9 @@ CLINICAL NOTES: {clinical_notes}
   inventa un tercer eje)
 - ρ (resolución): 1 sección transversal por paciente
 - W (ventana): un punto temporal — sin trayectoria longitudinal
-- λ (umbral): |Z| > {_threshold(z_threshold):g} contra baseline empírico n=40 TCGA normal-adyacente
+- λ (umbral): |Z| > {_threshold(z_threshold):g} contra {reference.n_healthy} controles sanos de
+  {reference.tissue} medidos por {reference.source} (referencia {reference.reference_id}: {reference.control};
+  {reference.processing}). Solo vale si la muestra es de ese tejido y ese laboratorio.
 Lo reportado es una sombra Π_θ bajo ESTE marco: distinta patología puede
 producir la misma sombra. Cita siempre el Z medido y el tier de evidencia
 (CURATED_LITERATURE = firma curada de literatura, sin calibración de cohortes).
@@ -738,6 +901,14 @@ LÍMITE MEDIDO: las firmas NO son específicas de enfermedad; tumores de otros
 tejidos y parte del tejido sano también las activan. Preséntalas como pares
 hub-satélite desregulados compatibles con la firma, NUNCA como diagnóstico.
 NO reportes la columna legacy de "confidence" como probabilidad.
+
+LA TEORÍA ES HIPÓTESIS: no se ha demostrado que la conexión hub→satélite aporte más
+que pares armados al azar con los mismos genes. No afirmes causalidad entre ellos.
+
+=== MAIN RESULT — NUMBER OF DEVIATING PAIRS (|Z| > {reference.z_threshold:g}) ===
+{panel_text}
+Above the cut-off = more altered than 95% of that laboratory's healthy controls; it does
+not say which disease. Below the cut-off does NOT rule out disease: see the detection rates.
 
 === SNT TWO-LEVEL ANALYSIS RESULTS ===
 
@@ -755,10 +926,11 @@ ACO-A — ORBITAL COLLAPSE ANALYSIS (b⊥Δ framework):
 
 === REPORT INSTRUCTIONS ===
 Generate a professional medical report with the following sections:
-1. EXECUTIVE SUMMARY (2-3 sentences, plain language for oncologist)
+1. EXECUTIVE SUMMARY (2-3 sentences, plain language; start with the MAIN RESULT
+   and its known performance)
 2. CONFIRMED FINDINGS (explain each dysregulated pair in clinical terms;
    state its evidence tier and that the signature is not a diagnosis)
-3. NOVEL ANOMALIES (describe orphan anomalies as potential new biomarkers)
+3. ORPHAN ANOMALIES (describe them as deviating pairs; they are not validated biomarkers)
 4. FUNCTIONAL INTERPRETATION (explain what HUB_COLLAPSE / LEAPFROG / SATELLITE_CAPTURE 
    means biologically for this patient's case)
 5. RECOMMENDED CLINICAL ACTIONS (next steps: additional testing, specialist referral, etc.)
@@ -780,6 +952,9 @@ def call_llm_for_diagnosis(
     orphan_anomalies: list[SNTAnomaly],
     aco_results: list[ACOAResult] | None = None,
     z_threshold: float | None = None,
+    *,
+    reference: Reference,
+    panel_scores: list[PanelScore],
 ) -> str:
     """
     Send the genomic analysis context to Claude via OpenRouter.
@@ -795,7 +970,8 @@ def call_llm_for_diagnosis(
         )
 
     prompt = _build_llm_prompt(
-        patient_id, clinical_notes, triage_matches, orphan_anomalies, aco_results, z_threshold
+        patient_id, clinical_notes, triage_matches, orphan_anomalies, aco_results, z_threshold,
+        reference=reference, panel_scores=panel_scores,
     )
     logger.debug("[LLM] Prompt length: %d characters.", len(prompt))
 
@@ -860,23 +1036,25 @@ def _post_mock(endpoint: str, payload: dict[str, Any]) -> str:
         return f"MOCK_ERROR:{exc}"
 
 
-def notify_jira(patient_id: str, summary: str, confirmed_diseases: list[str]) -> str:
+def notify_jira(patient_id: str, summary: str, description: str, above_cut: bool) -> str:
     payload = {
         "project": "GENOMICS",
-        "summary": f"[SNT ALERT] Patient {patient_id} — {', '.join(confirmed_diseases[:3])}",
-        "description": summary,
-        "priority": "High" if confirmed_diseases else "Medium",
+        "summary": f"[SNT] Patient {patient_id} — {summary}",
+        "description": description,
+        # La prioridad sale del corte medido, no de las firmas: estas también se
+        # activan en tejido sano.
+        "priority": "High" if above_cut else "Medium",
         "labels": ["genomics", "snt-agent", "automated"],
     }
     return _post_mock("/jira/create_ticket", payload)
 
 
-def notify_slack(patient_id: str, confirmed_count: int, orphan_count: int) -> str:
+def notify_slack(patient_id: str, summary: str, signature_count: int, orphan_count: int) -> str:
     payload = {
         "channel": "#genomics-alerts",
         "text": (
-            f"🧬 *SNT Agent Alert* | Patient `{patient_id}` | "
-            f"Confirmed signatures: *{confirmed_count}* | "
+            f"🧬 *SNT Agent* | Patient `{patient_id}` | {summary} | "
+            f"Deviating signature pairs: *{signature_count}* | "
             f"Orphan anomalies: *{orphan_count}*"
         ),
     }
@@ -1077,6 +1255,7 @@ def run_aco_analysis(
     patient_id: str,
     confirmed_collapses: list[TriageMatch],
     expression: dict[str, float],
+    baseline: dict[tuple[str, str], sqlite3.Row],
 ) -> list[ACOAResult]:
     """
     For each confirmed HUB_COLLAPSE, compute ACO-A frame:
@@ -1121,17 +1300,11 @@ def run_aco_analysis(
         if has_timeseries and tpms:
             has_floor = tpms[-1] > 0.05 * tpms[0]
         else:
-            # Snapshot proxy: current TPM > 5% of healthy baseline
-            conn = _get_connection()
-            ref = conn.execute(
-                """SELECT mean_ratio FROM baseline_network_reference
-                   WHERE hub_gene = ? LIMIT 1""",
-                (hub,),
-            ).fetchone()
-            conn.close()
-            if ref:
-                healthy_approx = ref["mean_ratio"] * 100
-                has_floor = expression.get(hub, 0.0) > 0.05 * healthy_approx
+            # Snapshot proxy: current TPM > 5% of the hub's healthy mean in this tissue
+            healthy_tpm = next((r["hub_mean_tpm"] for (h, _), r in baseline.items()
+                                if h == hub and r["hub_mean_tpm"] is not None), None)
+            if healthy_tpm is not None:
+                has_floor = expression.get(hub, 0.0) > 0.05 * healthy_tpm
 
         # Fit Δ
         delta, delta_r2 = fit_delta(taus, tpms) if has_timeseries else (float("nan"), 0.0)
@@ -1190,17 +1363,20 @@ def run_full_analysis(
     clinical_notes: str,
     csv_content: Optional[str] = None,
     z_threshold: Optional[float] = None,
+    reference_id: Optional[str] = None,
 ) -> AnalysisReport:
     """
     Main entry point for the SNT Two-Level Analysis pipeline.
 
     1. Guardrails check
-    2. Load / ingest expression data
-    3. Level 1 — Clinical Triage
+    2. Healthy reference of the sample's tissue and laboratory, then expression data
+    3. Panel score against that reference's cut-off; Level 1 — Clinical Triage
     4. Level 2 — Deep Block Scanner
     5. LLM Diagnosis
     6. Notifications (Jira, Slack, Email, Telegram)
 
+    reference_id is mandatory except for the demo patient (breast): assuming a tissue
+    would flag healthy samples of any other one.
     Returns a populated AnalysisReport.
     """
     report = AnalysisReport(patient_id=patient_id)
@@ -1217,6 +1393,19 @@ def run_full_analysis(
         report.error = reason
         return report
 
+    if reference_id is None and patient_id == DEMO_PATIENT and not csv_content:
+        reference_id = DEMO_REFERENCE
+    reference = load_reference(reference_id) if reference_id else None
+    if reference is None:
+        report.error = (
+            f"Unknown healthy reference '{reference_id}'." if reference_id else
+            "Choose the healthy reference: the tissue of the sample and the laboratory that measured it."
+        )
+        logger.error("[PIPELINE] %s", report.error)
+        return report
+    report.reference = reference
+    baseline = reference.pairs["SNT"]
+
     # Step 1: Load expression
     if csv_content:
         logger.info("[PIPELINE] CSV provided. Ingesting %d chars of RNA-seq data.", len(csv_content))
@@ -1231,10 +1420,14 @@ def run_full_analysis(
 
     logger.info("[PIPELINE] Expression profile loaded: %d genes.", len(expression))
 
+    logger.info("[PIPELINE] ── PANEL SCORE ────────────────────────────")
+    report.panel_scores = score_panels(expression, reference)
+    headline = summarize_scores(reference, report.panel_scores)
+
     # Step 2: Level 1 Triage
     logger.info("[PIPELINE] ── LEVEL 1 TRIAGE ──────────────────────────")
     logger.info("[PIPELINE] Z threshold: %g", _threshold(z_threshold))
-    triage_matches = run_level1_triage(expression, z_threshold)
+    triage_matches = run_level1_triage(expression, z_threshold, baseline)
     report.triage_matches = triage_matches
     confirmed = [m for m in triage_matches if m.confirmed]
     logger.info(
@@ -1247,14 +1440,14 @@ def run_full_analysis(
     # Solo los confirmados: un par desviado en sentido contrario a su firma no es
     # esa firma, pero sí una anomalía, y debe aparecer en el Nivel 2.
     already = {(m.hub_gene, m.satellite_gene) for m in confirmed}
-    orphans = run_level2_block_scanner(expression, already, z_threshold)
+    orphans = run_level2_block_scanner(expression, already, z_threshold, baseline)
     report.orphan_anomalies = orphans
     logger.info("[PIPELINE] Level 2 complete. %d orphan anomalies.", len(orphans))
 
     # Step 3b: ACO-A Analysis
     logger.info("[PIPELINE] ── ACO-A ORBITAL COLLAPSE ANALYSIS ────────")
     collapsed_hubs = [m for m in triage_matches if m.confirmed and m.expected_anomaly == "HUB_COLLAPSE"]
-    aco_results = run_aco_analysis(patient_id, collapsed_hubs, expression)
+    aco_results = run_aco_analysis(patient_id, collapsed_hubs, expression, baseline)
     report.aco_results = aco_results
     logger.info("[PIPELINE] ACO-A complete. %d hubs analyzed, modes: %s",
                 len(aco_results),
@@ -1263,22 +1456,23 @@ def run_full_analysis(
     # Step 4: LLM Diagnosis
     logger.info("[PIPELINE] ── LLM DIAGNOSIS ──────────────────────────")
     diagnosis = call_llm_for_diagnosis(
-        patient_id, clinical_notes, triage_matches, orphans, aco_results, z_threshold
+        patient_id, clinical_notes, triage_matches, orphans, aco_results, z_threshold,
+        reference=reference, panel_scores=report.panel_scores,
     )
     report.llm_diagnosis = diagnosis
 
     # Step 5: Notifications
     logger.info("[PIPELINE] ── NOTIFICATIONS ─────────────────────────")
-    confirmed_names = list({m.disease_name for m in confirmed})
-
-    jira_id  = notify_jira(patient_id, diagnosis[:300], confirmed_names)
-    slack_id = notify_slack(patient_id, len(confirmed), len(orphans))
+    jira_id  = notify_jira(patient_id, headline, diagnosis[:300],
+                           any(s.above_cut for s in report.panel_scores))
+    slack_id = notify_slack(patient_id, headline, len(confirmed), len(orphans))
     email_id = notify_email(patient_id, diagnosis)
 
     telegram_msg = (
-        f"🧬 *SNT Genomic Alert*\n"
+        f"🧬 *SNT Genomic Report*\n"
         f"Patient: `{patient_id}`\n"
-        f"✅ Confirmed signatures: *{len(confirmed)}*\n"
+        f"📊 `{headline}`\n"
+        f"⚠️ Deviating signature pairs (not a diagnosis): *{len(confirmed)}*\n"
         f"🔍 Orphan anomalies: *{len(orphans)}*\n"
         f"🏷 Jira: `{jira_id}`"
     )
