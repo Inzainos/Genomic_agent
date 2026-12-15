@@ -42,10 +42,10 @@ la lectura. **División celular:** PLK1 0.536, TOP2A 0.498, MKI67 0.557; aquí n
 ### La conexión SNT (I4)
 
 Es la primera fuente en que aparece; en TCGA, CPTAC y próstata dio p=0.83, 0.71 y 0.71. No
-depende de un estudio: quitando cualquiera, p ≤ 0.013. Pero, en un análisis **posterior a los
-resultados**, casi toda viene de un par: sin VHL→HIF1A el AUC baja 0.034 y la ventaja entera es
-de 0.031. La misma prueba con los otros 49 pares: 0.666 contra 0.644, p=0.024. No se puede presentar como prueba
-de la red completa.
+depende de un estudio: quitando cualquiera, p ≤ 0.013. En un análisis **posterior a los
+resultados**, el par que más pesa es VHL→HIF1A: sin él la ventaja baja de 0.031 a 0.022 (0.666
+contra 0.644, p=0.024, sin corregir). No depende solo de ese par, pero se debilita. Es una señal
+pequeña, en una sola enfermedad, que hay que repetir en otra antes de afirmarla.
 
 ## Parte B — Banco
 

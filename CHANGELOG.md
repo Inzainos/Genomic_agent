@@ -12,7 +12,7 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 ### Resultado (medido, no leído)
 - Señal parcial fuera del cáncer: AUC medio 0.700 (SNT) y 0.733 (nuevos); 7 de 9 grupos.
 - El banco de varios laboratorios baja las falsas alarmas, pero baja igual la detección: no basta.
-- La conexión SNT aparece aquí (p=0.009), casi toda por VHL→HIF1A. Motor sin cambios.
+- La conexión SNT aparece aquí (Holm p=0.009); sin VHL→HIF1A se debilita (p=0.024). Motor sin cambios.
 
 ---
 
