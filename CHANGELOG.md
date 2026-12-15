@@ -31,9 +31,9 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
   reportes; con razonamiento, en ninguno de los que se revisaron. Se deja con razonamiento.
 - Docker: las cuatro imágenes se construyen y arrancan sanas, sin root. El demo da en contenedores los
   mismos 19/50 pares, 8 firmas y 12 huérfanos. OpenCode rechaza peticiones sin contraseña (401).
-- **Pendiente:** el reporte de IA dentro de Docker, porque falta `NVIDIA_API_KEY` en `.env`. Sin ella el
-  análisis termina y el reporte dice qué variable revisar. Con la llave de OpenCode instalado en la
-  máquina sí se probó, fuera de contenedores.
+- El reporte de IA también sale dentro de Docker: 4,032 caracteres en 192 s, sin la llave ni las notas
+  en los logs. La llave que el `.env` local llamaba `OPENROUTER_API_KEY` era de NVIDIA; ahora se llama
+  `NVIDIA_API_KEY`, y `LLM_MODEL` pasó a `OPENCODE_MODEL`.
 
 ---
 

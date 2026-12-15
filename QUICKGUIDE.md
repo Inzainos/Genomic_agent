@@ -126,7 +126,7 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 | BRCA | BRCA2↑\|BUB1↑\|FANCD2↑\|PLK1↑\|RAD51↑ | 4 |
 | GBM | BRCA1↑\|BUB1↑\|CHEK2↑\|E2F1↑\|TOP2A↑ | 2 |
 
-**AI Report**: Reporte escrito por MiniMax M3.1 Flash vía OpenCode; tarda de 2 a 3 minutos. No es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Functional Interpretation, Next Steps, ACO-A y Disclaimer. Es texto de una IA: compáralo con las tablas.
+**AI Report**: Reporte escrito por MiniMax M3.1 Flash vía OpenCode; tarda de 2 a 4 minutos. No es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Functional Interpretation, Next Steps, ACO-A y Disclaimer. Es texto de una IA: compáralo con las tablas.
 
 **Notification Log**: Jira ticket ID, Slack message ID, Email message ID.
 
