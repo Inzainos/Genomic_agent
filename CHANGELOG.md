@@ -4,6 +4,36 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (4) — Motor: Z en log2, dirección exigida y firmas 5EW retiradas
+
+Cambio de metodología autorizado por el Capitán.
+
+### Changed
+- **Z sobre log2 de la razón** (pseudoconteo 0.01 TPM), con media y σ derivadas de las
+  mismas 40 muestras sanas. Con la razón cruda, 35 de 51 pares no podían detectar caídas.
+- **Una firma solo se confirma en su dirección.** El par desviado al lado contrario pasa al
+  Nivel 2 como huérfano.
+- **19 firmas 5EW retiradas** (`active = 0` con `retired_reason`), sin borrarlas. Quedan 25.
+- Un hub en 0 medido se puntúa; uno ausente del panel se omite con aviso.
+- UI, CLI, Slack y Telegram dicen "firmas confirmadas", no "enfermedades". El prompt prohíbe
+  presentarlas como diagnóstico.
+- Migración forward-only e idempotente: correr `db_builder.py`. Una BD sin migrar falla.
+
+### Added
+- `validity_audit/run_engine_comparison.py` y `tests/test_motor_log2.py`.
+
+### Fixed
+- El CLI ignoraba `SNT_LOG_LEVEL`.
+
+### Verificación (medida, no leída)
+- Sanas con alguna firma: 38.4 % → 21.9 % (73 muestras, p=0.0075). AUC en 976 tumores de
+  mama: 0.992 → 0.990, sin diferencia.
+- **No mejora la especificidad entre cánceres**, y empeora melanoma y colorrectal.
+- Rondas 1 y 2 repetidas sin excepciones: 5/7 y 4.25/13 (firmas/huérfanos).
+- NO verificado: build de Docker, OpenRouter y Telegram reales.
+
+---
+
 ## 2026-12-15 — Auditoría punta a punta: subida de CSV, LLM, ACO-A y token
 
 ### Fixed

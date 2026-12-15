@@ -77,7 +77,7 @@ print(f"Loaded expression profile: {len(expression)} genes for {PATIENT_ID}")
 triage_matches = agent_logic.run_level1_triage(expression)
 confirmed = [m for m in triage_matches if m.confirmed]
 
-already = {(m.hub_gene, m.satellite_gene) for m in triage_matches}
+already = {(m.hub_gene, m.satellite_gene) for m in confirmed}
 orphans = agent_logic.run_level2_block_scanner(expression, already)
 
 collapsed_hubs = [m for m in triage_matches if m.confirmed and m.expected_anomaly == "HUB_COLLAPSE"]

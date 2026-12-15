@@ -52,15 +52,13 @@ def test_respuesta_llm_malformada(http, llm_key, body):
 
 
 def test_triage_usa_el_tier_de_la_bd(db):
-    # Las firmas 5EW no tienen par en el baseline de producción; se añade uno
-    # solo en esta BD temporal para poder evaluar una de ellas.
-    db.execute("INSERT INTO baseline_network_reference "
-               "(hub_gene, satellite_gene, mean_ratio, std_dev_ratio) VALUES ('ATM','BRAF',1,0.1)")
+    db.execute("UPDATE disease_snt_signatures SET evidence_tier='EMPIRICAL_5EVENT' "
+               "WHERE disease_name='Breast_Cancer_Basal_TNBC'")
     db.commit()
-    matches = A.run_level1_triage({"ATM": 10.0, "BRAF": 20.0, "MYC": 10.0, "CDK4": 10.0})
-    tiers = {m.disease_name: m.evidence_tier for m in matches}
-    assert tiers == {"LUAD_5EW_ATM_hub": "EMPIRICAL_5EVENT",
-                     "Breast_Cancer_Basal_TNBC": "CURATED_LITERATURE"}
+    tiers = {m.disease_name: m.evidence_tier
+             for m in A.run_level1_triage(A.load_patient_expression(DEMO))}
+    assert tiers.pop("Breast_Cancer_Basal_TNBC") == "EMPIRICAL_5EVENT"
+    assert set(tiers.values()) == {"CURATED_LITERATURE"}
 
 
 @pytest.fixture
@@ -95,12 +93,12 @@ def test_token_no_llega_al_log_sin_conexion(telegram, monkeypatch, caplog):
 
 def test_umbral_por_corrida_llega_a_todo(http, llm_key):
     base = A.run_full_analysis(DEMO, "nota")
-    estricto = A.run_full_analysis(DEMO, "nota", z_threshold=10)
+    estricto = A.run_full_analysis(DEMO, "nota", z_threshold=5)
     z = [m.detected_z_score for m in estricto.triage_matches if m.confirmed]
     z += [a.z_score for a in estricto.orphan_anomalies]
-    assert z and min(map(abs, z)) > 10
+    assert z and min(map(abs, z)) > 5
     assert len(estricto.orphan_anomalies) < len(base.orphan_anomalies)
-    assert "|Z| > 10" in http.prompt and "|Z| > 2.5" not in http.prompt
+    assert "|Z| > 5" in http.prompt and "|Z| > 2.5" not in http.prompt
 
 
 def _cli(monkeypatch, *args):
@@ -110,7 +108,7 @@ def _cli(monkeypatch, *args):
 
 def test_umbral_por_cli(http, monkeypatch, capsys):
     _cli(monkeypatch, "--z-threshold", "1000")
-    assert "CONFIRMED DISEASES (0)" in capsys.readouterr().out
+    assert "CONFIRMED SIGNATURES (0)" in capsys.readouterr().out
 
 
 def test_mode_gene_falla_explicito(http, monkeypatch):

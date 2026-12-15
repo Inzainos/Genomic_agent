@@ -266,7 +266,7 @@ with tab_analysis:
             confirmed = [m for m in report.triage_matches if m.confirmed]
             tentative = [m for m in report.triage_matches if not m.confirmed]
             m1, m2, m3, m4 = st.columns(4)
-            m1.metric("✅ Confirmed Diseases", len(confirmed))
+            m1.metric("✅ Confirmed Signatures", len(confirmed))
             m2.metric("🔎 Tentative Matches",  len(tentative))
             m3.metric("🧬 Orphan Anomalies",   len(report.orphan_anomalies))
             sent = [i for i in report.notification_ids.values() if not i.startswith("MOCK_ERROR")]
@@ -324,7 +324,7 @@ with tab_analysis:
                     st.dataframe(pd.DataFrame(rows), use_container_width=True, height=280)
                     st.info(
                         f"💡 **{len(report.orphan_anomalies)}** orphan anomalies detected — "
-                        "patterns NOT in the disease oracle. Possible novel biomarkers."
+                        "deviating pairs not explained by a confirmed signature."
                     )
 
             # ── ACO-A Frame ───────────────────────────────────────────────────
@@ -473,7 +473,7 @@ with tab_etl:
 # TAB 3 — 5-EVENT WALL
 # ─────────────────────────────────────────────────────────────────────────────
 with tab_wall:
-    st.subheader("🧬 5-Event Wall — TCGA Corpus (n=2,746)")
+    st.subheader("🧬 5-Event Wall — TCGA Corpus (2,746 muestras)")
     st.markdown(
         "Combinaciones de **≥5 anomalías hub simultáneas** (|Z|>2.5 vs baseline de cohorte) "
         "encontradas empíricamente en el corpus TCGA. El muro emerge de los datos — "
@@ -500,7 +500,7 @@ with tab_wall:
 
     # Métricas globales
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Total Pacientes", "2,746")
+    col1.metric("Muestras (≈2,364 pacientes)", "2,746")
     col2.metric("% con ≥1 Anomalía", "~31%")
     col3.metric("% con ≥5 Eventos", "2–5%")
     col4.metric("Cohortes", "BRCA · LUAD · GBM · COAD")
@@ -564,7 +564,7 @@ with tab_wall:
             "`five_event_wall_v2.json` y colócalo en `genomic_agent/analysis/results/`."
         )
         # Mostrar los hallazgos hardcodeados como fallback
-        st.subheader("Hallazgos TCGA (hardcoded, corpus n=2,746)")
+        st.subheader("Hallazgos TCGA (hardcoded, 2,746 muestras)")
         _static = {
             "LUAD": [
                 (["ATM_UP","BRAF_UP","BRCA2_UP","PIK3CA_UP","SMAD4_UP"], 9, 1.5),
@@ -627,8 +627,8 @@ hub-satellite topological analysis.
 
 ### Z-Score Formula
 ```
-Z = (R_patient - μ_healthy) / σ_healthy
-R = TPM(satellite) / TPM(hub)    |    Threshold: |Z| > 2.5
+Z = (L_patient - μ_healthy) / σ_healthy
+L = log2(TPM(satellite) / TPM(hub))    |    Threshold: |Z| > 2.5
 Corpus: n=721 · n_sig=644 (89.3%) · Spearman ρ=−0.678 · p=2.50×10⁻⁹⁷
 ```
 

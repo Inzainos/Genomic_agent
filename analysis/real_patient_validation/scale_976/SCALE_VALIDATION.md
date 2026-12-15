@@ -9,6 +9,10 @@ genuine TCGA-BRCA Primary Tumor patients** — effectively the entire BRCA
 primary-tumor cohort available on the NIH GDC (1,111 files; 976 unique cases
 after excluding duplicates and the 9 already validated).
 
+> **Registro histórico del motor de razón cruda.** El mismo grupo con el motor log2
+> está en [`validity_audit/`](../../validity_audit/VALIDITY_AUDIT.md). "Robusto" aquí
+> significa que corrió sin excepciones, no que las firmas identifiquen la enfermedad.
+
 ## Data & method
 
 | Field | Value |

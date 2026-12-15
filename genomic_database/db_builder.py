@@ -66,6 +66,9 @@ DB_PATH = _resolve_db_path()
 # The single NRAS→PI3K pair retains a synthetic value (PI3K is a pathway/gene
 # family, not a single HGNC symbol, so it cannot be resolved in the TSV).
 
+# Pseudoconteo (TPM) del log2 de la razón: permite medir un gen en 0.
+LOG2_PSEUDOCOUNT = 0.01
+
 BASELINE_NETWORK = [
     # hub_gene,   satellite_gene,  mean_ratio, std_dev_ratio, chromosome
     ("MYC",       "CDK4",        0.3867,     0.2195,       "chr8"),
@@ -126,6 +129,63 @@ BASELINE_NETWORK = [
     ("SMAD4",     "TGFb2",       0.4732,     0.2487,       "chr18"),
 ]
 
+# Media y desviación (muestral) de log2((sat + c) / (hub + c)) en las mismas 40
+# muestras sanas. Es lo que usa el motor para Z: la razón cruda es tan asimétrica
+# que en 35 de 51 pares no podía dar Z < -2.5 ni con el satélite en 0.
+# NRAS→PI3K no aparece: no tiene datos reales y por eso no se puntúa.
+BASELINE_LOG2 = {
+    ("MYC", "CDK4"):           ( -1.5543, 0.7240),
+    ("MYC", "E2F1"):           ( -4.7019, 1.0143),
+    ("MYC", "CCND1"):          (  0.2089, 1.1427),
+    ("MYC", "MCM2"):           ( -4.0433, 0.7535),
+    ("MYC", "MCM7"):           ( -1.0814, 0.6925),
+    ("MYC", "PCNA"):           ( -0.0714, 0.7564),
+    ("MYC", "TOP2A"):          ( -4.3186, 1.5735),
+    ("MYC", "AURKB"):          ( -6.0632, 1.2608),
+    ("MYC", "BUB1"):           ( -6.4505, 1.2281),
+    ("MYC", "PLK1"):           ( -6.2606, 1.1885),
+    ("TP53", "CDKN1A"):        (  1.4741, 1.3496),
+    ("TP53", "MDM2"):          ( -1.4163, 0.7363),
+    ("TP53", "BAX"):           ( -0.7744, 0.5212),
+    ("TP53", "PUMA"):          ( -3.3317, 0.9159),
+    ("TP53", "GADD45A"):       (  0.1531, 0.9766),
+    ("TP53", "TIGAR"):         ( -4.4242, 0.9734),
+    ("TP53", "DDB2"):          ( -1.0021, 0.4276),
+    ("TP53", "SESN1"):         ( -0.3588, 1.0239),
+    ("BRCA1", "RAD51"):        ( -0.9688, 0.5023),
+    ("BRCA1", "FANCD2"):       ( -0.3469, 0.8078),
+    ("BRCA1", "RPA1"):         (  4.1630, 0.4774),
+    ("BRCA1", "RFC1"):         (  3.4366, 0.4248),
+    ("EGFR", "GRB2"):          (  0.9359, 0.5706),
+    ("EGFR", "SOS1"):          ( -0.5618, 0.4123),
+    ("EGFR", "PIK3CA"):        ( -2.2787, 0.4275),
+    ("EGFR", "AKT1"):          ( -0.9894, 0.6703),
+    ("EGFR", "STAT3"):         (  0.9842, 0.5252),
+    ("EGFR", "ERK2"):          (  0.7696, 0.3957),
+    ("PIK3CA", "MTOR"):        (  1.1421, 0.5143),
+    ("PIK3CA", "AKT1"):        (  1.2893, 0.7538),
+    ("PIK3CA", "S6K1"):        (  0.8192, 0.3691),
+    ("PIK3CA", "4EBP1"):       (  2.6597, 0.7516),
+    ("KRAS", "RAF1"):          (  0.2248, 0.4831),
+    ("KRAS", "MEK1"):          (  1.3543, 0.6131),
+    ("KRAS", "ERK1"):          (  2.0510, 0.5601),
+    ("NRAS", "RAF1"):          ( -1.0627, 0.6191),
+    ("BRAF", "MEK1"):          (  2.8849, 0.7299),
+    ("BRAF", "MEK2"):          (  2.7620, 0.8264),
+    ("PTEN", "AKT1"):          ( -0.8697, 0.7188),
+    ("PTEN", "MTOR"):          ( -1.0169, 0.5675),
+    ("RB1", "E2F1"):           ( -3.0017, 0.9486),
+    ("RB1", "CCND1"):          (  1.9091, 0.8627),
+    ("VHL", "HIF1A"):          (  1.2626, 0.5326),
+    ("VHL", "VEGFA"):          ( -0.8339, 0.7038),
+    ("CDKN2A", "CDK4"):        (  4.3885, 1.1050),
+    ("CDKN2A", "CDK6"):        (  2.7747, 1.3660),
+    ("APC", "CTNNB1"):         (  3.5351, 0.6872),
+    ("APC", "TCF4"):           (  0.1054, 0.5676),
+    ("SMAD4", "TGFb1"):        (  0.3699, 0.8119),
+    ("SMAD4", "TGFb2"):        ( -1.3089, 0.8777),
+}
+
 # ── Disease SNT Signatures (Clinical Oracle) ──────────────────────────────────
 # Defines the topological fingerprint of known diseases.
 # expected_anomaly: LEAPFROG | SATELLITE_CAPTURE | HUB_COLLAPSE
@@ -160,7 +220,8 @@ DISEASE_SNT_SIGNATURES = [
     ("Pancreatic_PDAC",             "CDKN2A", "CDK4",    "HUB_COLLAPSE",      "chr9",  0.87),
     ("Pancreatic_PDAC",             "SMAD4",  "TGFb2",   "HUB_COLLAPSE",      "chr18", 0.84),
 
-    # ── TCGA 5-Event Wall — Empirical (n=2,746 patients, |Z|>2.5, Fractal Core Research 2026) ──
+    # ── TCGA 5-Event Wall — Empirical (2,746 muestras, |Z|>2.5, Fractal Core Research 2026) ──
+    # RETIRADAS del triage el 2026-12-15: ver RETIRED_REASON.
     # LUAD: ATM as universal hub sensor — co-activation with oncogenic axis
     ("LUAD_5EW_ATM_hub",            "ATM",   "BRAF",    "LEAPFROG",          "chr11", 0.91),
     ("LUAD_5EW_ATM_hub",            "ATM",   "BRCA2",   "LEAPFROG",          "chr11", 0.89),
@@ -192,6 +253,13 @@ DISEASE_SNT_SIGNATURES = [
     ("HBOC_BRCA1_Syndrome",         "BRCA1",  "FANCD2",  "HUB_COLLAPSE",      "chr17", 0.91),
     ("HBOC_BRCA1_Syndrome",         "BRCA1",  "RAD51",   "HUB_COLLAPSE",      "chr17", 0.89),
 ]
+
+# Firmas retiradas del triage (siguen en la BD con active=0, migración forward-only).
+RETIRED_PATTERN = "%_5EW_%"
+RETIRED_REASON = (
+    "Sin baseline sano para el par y sin respaldo en el 5-Event Wall, que observó "
+    "sobreexpresión por gen y no razones hub-satélite (VALIDITY_AUDIT.md, 2026-12-15)"
+)
 
 # ── Patient Expression — Demo Sample ─────────────────────────────────────────
 # Simulates a TNBC patient (MYC overexpression, TP53 loss)
@@ -300,6 +368,12 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
 
+    # Migración forward-only: Z sobre log2 de la razón (2026-12-15).
+    cols = {r[1] for r in cursor.execute("PRAGMA table_info(baseline_network_reference)")}
+    for col in ("mean_log2_ratio", "std_log2_ratio", "log2_pseudocount"):
+        if col not in cols:
+            cursor.execute(f"ALTER TABLE baseline_network_reference ADD COLUMN {col} REAL")
+
     logger.debug("Creating table: patient_expression")
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS patient_expression (
@@ -336,8 +410,11 @@ def create_schema(conn: sqlite3.Connection) -> None:
             "ALTER TABLE disease_snt_signatures ADD COLUMN evidence_tier "
             "TEXT NOT NULL DEFAULT 'CURATED_LITERATURE'")
         logger.info("Migration: added evidence_tier to disease_snt_signatures")
+    if "active" not in cols:
+        cursor.execute("ALTER TABLE disease_snt_signatures ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
+        cursor.execute("ALTER TABLE disease_snt_signatures ADD COLUMN retired_reason TEXT")
     # Tier de evidencia por fila — idempotente: firma del muro de 5 eventos
-    # (n=2,746 pacientes TCGA) = EMPIRICAL_5EVENT; el resto = CURATED_LITERATURE.
+    # (2,746 muestras TCGA) = EMPIRICAL_5EVENT; el resto = CURATED_LITERATURE.
     cursor.execute(
         """
         UPDATE disease_snt_signatures
@@ -488,6 +565,16 @@ def seed_baseline(conn: sqlite3.Connection) -> int:
         except sqlite3.Error as exc:
             logger.error(f"  [BASELINE] Insert failed for {row[:2]}: {exc}")
 
+    # UPDATE aparte del INSERT: alcanza también a las BD sembradas antes del log2.
+    cursor.executemany(
+        """
+        UPDATE baseline_network_reference
+        SET mean_log2_ratio = ?, std_log2_ratio = ?, log2_pseudocount = ?
+        WHERE hub_gene = ? AND satellite_gene = ?
+        """,
+        [(m, sd, LOG2_PSEUDOCOUNT, hub, sat) for (hub, sat), (m, sd) in BASELINE_LOG2.items()],
+    )
+
     conn.commit()
     logger.info(f"Baseline seeding complete. Inserted {inserted} records.")
     return inserted
@@ -521,6 +608,12 @@ def seed_disease_signatures(conn: sqlite3.Connection) -> int:
                 )
         except sqlite3.Error as exc:
             logger.error(f"  [DISEASE] Insert failed for {row[:3]}: {exc}")
+
+    cursor.execute(
+        "UPDATE disease_snt_signatures SET active = 0, retired_reason = ? WHERE disease_name LIKE ?",
+        (RETIRED_REASON, RETIRED_PATTERN),
+    )
+    logger.info(f"Retired signatures (active=0): {cursor.rowcount}")
 
     conn.commit()
     logger.info(f"Disease signature seeding complete. Inserted {inserted} records.")

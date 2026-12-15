@@ -39,14 +39,14 @@ def test_ui_demo_y_wall_con_json_real(http):
     at = _app()
     assert any("combinaciones de 5 eventos" in m.value for m in at.markdown)
     metricas = _analizar(at)
-    assert metricas["✅ Confirmed Diseases"] == "10"
+    assert metricas["✅ Confirmed Signatures"] == "8"
     assert metricas["📨 Notifications Sent"] == "3/3"
 
 
 def test_ui_slider_de_umbral_cambia_el_resultado(http):
     at = _app()
     at.slider[0].set_value(4.0)
-    assert _analizar(at)["✅ Confirmed Diseases"] == "9"
+    assert _analizar(at)["✅ Confirmed Signatures"] == "4"
 
 
 def test_ui_no_cuenta_notificaciones_fallidas(monkeypatch):
@@ -88,6 +88,18 @@ def test_mocks_no_registran_id_de_paciente(monkeypatch, caplog):
 def _script(path, *args, **env):
     return subprocess.run([sys.executable, str(path), *args], capture_output=True, text=True,
                           env={**os.environ, **{k: str(v) for k, v in env.items()}})
+
+
+def test_cli_respeta_el_nivel_de_log(tmp_path):
+    db = tmp_path / "v.db"
+    entorno = {"SNT_DB_PATH": db, "SNT_DATA_DIR": tmp_path, "MOCK_SERVICE_URL": "http://127.0.0.1:9",
+               "OPENROUTER_API_KEY": "", "TELEGRAM_BOT_TOKEN": "", "SNT_LOG_LEVEL": "ERROR"}
+    assert _script(ROOT / "genomic_database/db_builder.py", **entorno).returncode == 0
+    res = _script(ROOT / "agent_core/run_ingesta.py", "--patient", "DEMO-PX-001",
+                  "--notes", "nota", **entorno)
+    assert res.returncode == 0, res.stderr
+    assert "CONFIRMED SIGNATURES (8)" in res.stdout
+    assert "| INFO" not in res.stdout
 
 
 def test_hpa_builder_es_idempotente(tmp_path):

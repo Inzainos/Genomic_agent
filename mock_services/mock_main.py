@@ -258,7 +258,7 @@ def notify_reporter_email(payload: EmailNotifyRequest) -> EmailNotifyResponse:
 @app.get("/tcga/wall_summary", tags=["TCGA"])
 async def tcga_wall_summary():
     """
-    Returns top 5-Event Wall candidates per cohort from TCGA corpus (n=2,746).
+    Returns top 5-Event Wall candidates per cohort from TCGA corpus (2,746 samples).
     Source: SNT genomic pipeline, Fractal Core Research 2026.
     """
     import json as _json

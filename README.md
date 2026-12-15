@@ -51,7 +51,7 @@ When a master regulator (hub) loses control of its downstream genes (satellites)
 **`/genomic_database`** — The SNT Storage Layer
 - SQLite with 3 tables: healthy tissue reference network, patient RNA-seq expression, clinical disease oracle
 - Healthy reference network (`BASELINE_NETWORK`): **51 hub-satellite pairs, 14 hubs across 11 chromosomes** (MYC, TP53, BRCA1, EGFR, PIK3CA, KRAS, BRAF, NRAS, PTEN, RB1, APC, SMAD4, CDKN2A, VHL); **50/51 derived from n=40 real TCGA-BRCA normal-adjacent samples**, only `NRAS→PI3K` remains synthetic
-- Disease oracle (`DISEASE_SNT_SIGNATURES`): **44 signature rows spanning 17 disease entries** — 7 solid tumors (TNBC, Lung Adenocarcinoma, Colorectal Cancer, Melanoma BRAF V600E, GBM, Renal Cell Carcinoma, PDAC), 2 hereditary syndromes (Li-Fraumeni, HBOC) and 8 empirical TCGA "5-Event Wall" signatures (BRCA ×2, LUAD ×2, GBM ×2, COAD ×2)
+- Disease oracle (`DISEASE_SNT_SIGNATURES`): **25 active signatures spanning 9 disease entries** — 7 solid tumors (TNBC, Lung Adenocarcinoma, Colorectal Cancer, Melanoma BRAF V600E, GBM, Renal Cell Carcinoma, PDAC) and 2 hereditary syndromes (Li-Fraumeni, HBOC). The 19 "5-Event Wall" signatures are kept in the table but **retired** (`active = 0`, with `retired_reason`): they have no baseline pair and do not derive from what the wall observed
 - Alternate oracle `hpa_db_builder.py` (HPA/UniProt) additionally models HUB_OVERACTIVATION
 
 **`/mock_services`** — Hospital Integration Layer (FastAPI :8081)
@@ -74,11 +74,13 @@ Complexity: **O(K)** where K = number of known disease-gene pairs.
 The engine loads only the disease oracle signatures and cross-references them against patient expression. Each hub-satellite pair is scored:
 
 ```
-Z = (R_patient - μ_healthy) / σ_healthy
-where R = TPM(satellite) / TPM(hub)
+Z = (L_patient - μ_healthy) / σ_healthy
+where L = log2((TPM(satellite) + 0.01) / (TPM(hub) + 0.01))
 ```
 
-Pairs with |Z| > 2.5 are confirmed. Output: ranked list of matching diseases by measured |Z|, each labelled with its **evidence tier** (`EMPIRICAL_5EVENT` = signature derived from the 2,746-patient TCGA 5-Event-Wall batch; `CURATED_LITERATURE` = curated from literature without cohort calibration). No invented confidence percentages (SNT v2.7.1 honesty rule).
+A signature is confirmed when |Z| > 2.5 **and** Z has the sign its anomaly type implies (LEAPFROG > 0, SATELLITE_CAPTURE < 0, HUB_COLLAPSE either). A pair that deviates against its signature is reported by Level 2 instead. A gene absent from the panel is missing, never zero; a measured zero is scored. Output: signatures ranked by measured |Z|, each labelled with its **evidence tier** (`CURATED_LITERATURE` = curated from literature without cohort calibration). No invented confidence percentages (SNT v2.7.1 honesty rule).
+
+A confirmed signature is a dysregulated hub-satellite pair, **not a diagnosis**: see [Estado medido](#estado-medido-2026-12-15).
 
 > **Empirical healthy baseline.** `μ_healthy` / `σ_healthy` are **not** synthetic:
 > the reference network (`db_builder.BASELINE_NETWORK`) is derived from **n=40
@@ -91,7 +93,7 @@ Pairs with |Z| > 2.5 are confirmed. Output: ranked list of matching diseases by 
 Iterates chromosome by chromosome. For each block:
 1. Load hub-satellite pairs for that chromosome from the baseline
 2. Compute Z-Scores for all pairs present in patient expression
-3. Flag pairs with |Z| > 2.5 as **Orphan Anomalies** (not in any known disease)
+3. Flag pairs with |Z| > 2.5 as **Orphan Anomalies** (not explained by a confirmed signature)
 4. Release block from RAM
 5. Move to next chromosome
 
@@ -105,7 +107,7 @@ Output: novel topological anomalies — potential new biomarkers or undescribed 
 |---|---|---|
 | **LEAPFROG** | Satellite decouples upward — activates independent pathways | Z >> +2.5 |
 | **SATELLITE_CAPTURE** | Free gene drawn into hub dependency abnormally | Z << -2.5 |
-| **HUB_COLLAPSE** | Master regulator loses control of its entire regulon | Hub TPM collapse |
+| **HUB_COLLAPSE** | Master regulator loses control of its entire regulon | Either sign, \|Z\| > 2.5 |
 
 ---
 
@@ -117,35 +119,39 @@ healthy baseline — no synthetic patient data in the scoring path:
 
 | Round | Cohort | Result |
 |---|---|---|
-| 1 | `TCGA-BH-A18H` (1 case) | Level 1→2→ACO-A run clean; 10 confirmed / 14 orphan |
-| 2 | 8 TCGA-BRCA tumors | 0 exceptions; means 5.5 confirmed / 13.75 orphan / 2.5 ACO-A hubs |
-| Scale | **976 TCGA-BRCA tumors** (full cohort) | **976/976, 0 exceptions**; stable, discriminant distributions |
+| 1 | `TCGA-BH-A18H` (1 case) | 0 exceptions; 5 confirmed / 7 orphan (log2 engine) |
+| 2 | 8 TCGA-BRCA tumors | 0 exceptions; means 4.25 confirmed / 13 orphan / 2.12 ACO-A hubs (log2 engine) |
+| Scale | **976 TCGA-BRCA tumors** (full cohort) | **976/976, 0 exceptions**; 0–38 deviating pairs per tumor, median 19 (log2 engine) |
 
 Scripts, per-patient counts (no raw TPM/PHI), provenance, and reports live in
-`analysis/real_patient_validation/` (`round2/`, `scale_976/`). The disease
-oracle's 5-Event-Wall signatures are themselves derived from a 2,746-patient
-TCGA batch analysis (`analysis/TCGA_SNT_ANALYSIS.md`).
+`analysis/real_patient_validation/` (`round2/`, `scale_976/`). The 5-Event Wall is
+an exploratory analysis of 2,746 TCGA samples (`analysis/TCGA_SNT_ANALYSIS.md`);
+it does not score patients.
 
 ---
 
 ## Estado medido (2026-12-15)
 
-El resto de este README describe el diseño objetivo. Esto es lo que la auditoría
-midió ejecutando y que todavía **no** cumple ese diseño:
+El resto de este README describe el diseño objetivo. Esto es lo medido con el motor log2 en
+976 tumores de mama y 73 muestras sanas no usadas en el baseline:
+
+| Medido | Resultado |
+|---|---|
+| Separación tumor de mama / mama sana (AUC, pares desviados) | 0.990 (IC 95 % 0.984–0.995) |
+| Contra un solo gen, PLK1 | +0.016 (0.004–0.028) |
+| Sanas con alguna firma confirmada | 21.9 % (38.4 % con el motor anterior) |
+
+Lo que todavía **no** cumple el diseño:
 
 | Pendiente | Medido |
 |---|---|
-| Firmas `EMPIRICAL_5EVENT` sin par en el baseline | 19 de 44 nunca se evalúan |
-| "Confirmada" solo mira \|Z\|, no la dirección esperada | 12 de 28 firmas direccionales con signo contrario (9 pacientes TCGA) |
-| Especificidad del oráculo | 89 % de 976 tumores de mama dan positivo a GBM; 38 % de 73 muestras sanas no vistas dan positivo a alguna enfermedad |
-| Z sobre razón cruda | no puede detectar caídas en 35 de 51 pares |
-| "2,746 pacientes" del corpus TCGA | son archivos de muestra: 2,364 pacientes únicos, 218 muestras sanas incluidas |
+| Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
+| El baseline solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma |
+| ¿Aporta la estructura hub-satélite más que pares al azar? | sin medir |
+| Validación fuera de TCGA | sin hacer |
+| "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
 
-Detalle, método y lo que **sí** se sostiene (AUC 0.986 tumor de mama vs mama sana) en
-[`VALIDITY_AUDIT.md`](analysis/validity_audit/VALIDITY_AUDIT.md).
-
-Desde la regla 8 (2026-10-26) los huérfanos de las rondas 1 y 2 son 13 y 12.75
-(antes 14 y 13.75). La cohorte de 976 no se ha vuelto a correr.
+Detalle y método en [`VALIDITY_AUDIT.md`](analysis/validity_audit/VALIDITY_AUDIT.md).
 
 **No usar como diagnóstico clínico.**
 
@@ -244,13 +250,14 @@ snt-genomic-analyzer/
 │   ├── app.py                  # Streamlit multimodal UI
 │   ├── data_sanitizer.py       # ETL heuristic sanitizer for raw RNA-seq (gene IDs, duplicates, TPM ranges)
 │   └── run_ingesta.py          # Batch ingestion & load-test automation
-├── tests/                      # Regresión: CSV, LLM, ACO-A, tier, secretos en logs
+├── tests/                      # Regresión: motor log2, CSV, LLM, ACO-A, UI, secretos en logs
 ├── requirements-dev.txt
 └── analysis/
-    ├── TCGA_SNT_ANALYSIS.md    # 5-Event-Wall corpus report (2,746 patients; BRCA/LUAD/GBM/COAD)
+    ├── TCGA_SNT_ANALYSIS.md    # 5-Event-Wall corpus report (2,746 samples, ≈2,364 patients; BRCA/LUAD/GBM/COAD)
     ├── snt_pipeline.py         # TCGA batch Z-score pipeline
     ├── tcga_download_compress.py
     ├── results/                # Aggregated pipeline outputs (no raw PHI)
     ├── baseline_derivation/    # Empirical BASELINE_NETWORK from n=40 healthy TCGA samples
+    ├── validity_audit/         # Falsos positivos, AUC, especificidad y comparación de motores
     └── real_patient_validation/ # Round 1 (TCGA-BH-A18H) + round2/ (8 patients) + scale_976/ (976 patients)
 ```

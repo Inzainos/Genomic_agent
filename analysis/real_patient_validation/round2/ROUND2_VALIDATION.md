@@ -8,6 +8,22 @@ against the (then synthetic) baseline, Round 2 runs a **batch of 8 genuine
 TCGA-BRCA Primary Tumor cases** against the **empirical** healthy-tissue baseline
 (n=40 normal-adjacent samples) now shipping in `db_builder.BASELINE_NETWORK`.
 
+> **Re-corrida 2026-12-15 (motor log2):** Z sobre log2 de la razón, dirección exigida
+> y firmas 5EW retiradas. 0 excepciones. Las tablas y observaciones de abajo son de la
+> corrida original (razón cruda); `round2_summary.json` trae la nueva.
+>
+> | Caso | L1 | L2 | ACO-A |
+> |---|---|---|---|
+> | TCGA-AC-A62X | 7 | 18 | 4 |
+> | TCGA-AN-A0FN | 5 | 11 | 2 |
+> | TCGA-AR-A0TU | 10 | 17 | 7 |
+> | TCGA-BH-A18M | 1 | 10 | 0 |
+> | TCGA-D8-A1XO | 2 | 15 | 0 |
+> | TCGA-E2-A14U | 2 | 6 | 1 |
+> | TCGA-E2-A15T | 3 | 17 | 2 |
+> | TCGA-E9-A1R3 | 4 | 10 | 1 |
+> | **media** | **4.25** | **13** | **2.12** |
+
 ## Data
 
 | Field | Value |

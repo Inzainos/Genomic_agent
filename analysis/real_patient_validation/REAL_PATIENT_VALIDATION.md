@@ -6,6 +6,10 @@
 production pipeline using a genuine patient case, replacing the synthetic
 `DEMO-PX-001` sample shipped with the agent.
 
+> **Re-corrida 2026-12-15 (motor log2):** 5 confirmadas de 25, 7 huérfanos,
+> 4 hubs ACO-A, 0 excepciones; `EGFR→STAT3` pasa de Z=+38 a Z=+7.9. Los valores de abajo
+> son de la corrida original (razón cruda); `real_validation_summary.json` trae la nueva.
+
 ---
 
 ## 1. Data source

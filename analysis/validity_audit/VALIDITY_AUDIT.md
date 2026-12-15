@@ -7,6 +7,44 @@ resultados en `validity_summary.json`
 Muestras: 40 sanas del baseline, 73 sanas **no usadas** en él, 100 tumores de mama y
 30 de cada uno: LUAD, COAD, GBM, KIRC, SKCM (metastásico), PAAD.
 
+> Las secciones de abajo miden el motor de **razón cruda** (commit 9c9711a), el que motivó
+> el cambio a log2.
+
+## Motor log2 contra razón cruda (2026-12-15)
+
+`python run_engine_comparison.py` → `engine_comparison.json`. 976 tumores de mama y 73 sanas
+no usadas en el baseline. El motor anterior se reimplementó y coincide en **976/976**
+pacientes con el registro original de `scale_976/`.
+
+| | Razón cruda | Log2 + dirección |
+|---|---|---|
+| Sanas no vistas con alguna firma | 28/73 (38.4 %) | **16/73 (21.9 %)**, McNemar exacto p=0.0075 |
+| Tumores con alguna firma | 99.3 % | 98.9 % |
+| AUC, pares desviados (IC 95 %) | 0.992 (0.987–0.996) | 0.990 (0.984–0.995) |
+| Tumores detectados con ≤ 5 % de sanas sobre el corte | 95.2 % | 94.7 % |
+
+Pares desviados por muestra, motor log2:
+
+| Mama | Mínimo | Q1 | Mediana | Media | Q3 | Máximo |
+|---|---|---|---|---|---|---|
+| Tumor | 0 | 16 | 19 | 18.9 | 23 | 38 |
+| Sana | 0 | 0 | 0 | 1.2 | 1 | 11 |
+
+- **Mejora los falsos positivos, no la separación.** La diferencia de AUC es −0.002
+  (−0.006 a 0.001).
+- **SNT supera a un solo gen:** +0.016 (0.004 a 0.028) contra PLK1 y +0.022 (0.008 a
+  0.039) contra TOP2A. Son 50 pares contra un gen, y el panel incluye PLK1 y TOP2A: falta
+  compararlo con pares al azar antes de atribuirlo a la estructura hub-satélite.
+- **Las firmas siguen sin identificar el cáncer.** En 976 tumores de mama la más frecuente
+  es la de pulmón (88 %). J de Youden: glioblastoma +0.20 → +0.59, renal +0.25 → +0.48,
+  pulmón −0.05 → +0.06, páncreas −0.09 → −0.12, colorrectal +0.27 → +0.20 y melanoma
+  +0.37 → +0.12. Mejoran tres y empeoran tres.
+- **Fuera de mama, un positivo no indica tumor.** Con referencia de mama, 15/15 pulmones
+  y 15/15 riñones **sanos** dieron alguna firma. Se estudia en `analysis/pan_cancer/`.
+- El pseudoconteo no cambia la conclusión: AUC 0.990, 0.990 y 0.992 con 0.01, 0.1 y 1 TPM.
+- Las 73 sanas ya se habían usado para explorar log2 antes de adoptarlo: la baja de falsos
+  positivos debe confirmarse en otra cohorte.
+
 ## Lo que se sostiene
 
 1. **El baseline es reproducible.** Los 50 pares empíricos se recalculan desde cero con

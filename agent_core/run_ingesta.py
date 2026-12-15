@@ -70,7 +70,7 @@ os.environ.setdefault("SNT_Z_THRESHOLD",    "2.5")
 LOG_PATH = _resolve_log_path()
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, os.getenv("SNT_LOG_LEVEL", "INFO").upper(), logging.INFO),
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
@@ -129,7 +129,7 @@ def _print_report(report: AnalysisReport) -> None:
         print(f"  ❌ ERROR: {report.error}")
         return
 
-    print(f"\n  ⚡ LEVEL 1 — CONFIRMED DISEASES ({len(confirmed)})")
+    print(f"\n  ⚡ LEVEL 1 — CONFIRMED SIGNATURES ({len(confirmed)})")
     for m in sorted(confirmed, key=lambda x: abs(x.detected_z_score), reverse=True):
         print(f"     • {m.disease_name:<35} Hub={m.hub_gene:<8} Sat={m.satellite_gene:<10} "
               f"Z={m.detected_z_score:+.3f}  [{m.expected_anomaly}]")

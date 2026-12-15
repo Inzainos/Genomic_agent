@@ -63,7 +63,7 @@ for path in csv_files:
     expr = A.load_patient_expression(case)
     triage = A.run_level1_triage(expr)
     confirmed = [m for m in triage if m.confirmed]
-    already = {(m.hub_gene, m.satellite_gene) for m in triage}
+    already = {(m.hub_gene, m.satellite_gene) for m in confirmed}
     orphans = A.run_level2_block_scanner(expr, already)
     collapsed = [m for m in triage if m.confirmed and m.expected_anomaly == "HUB_COLLAPSE"]
     aco = A.run_aco_analysis(case, collapsed, expr)

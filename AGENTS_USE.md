@@ -21,8 +21,9 @@ Input (text + optional CSV)
 
 > **Estado medido (2026-12-15):** los casos de uso y trazas de abajo describen el
 > comportamiento objetivo; sus valores son ilustrativos. Hoy el demo `DEMO-PX-001`
-> da 10/25 firmas confirmadas y 11 huérfanos, con `MYC→CDK4 Z=+1.07` y
-> `TP53→CDKN1A Z=-0.71` sin confirmar. Pendientes en el [README](README.md).
+> da 8/25 firmas confirmadas y 11 huérfanos, con `MYC→CDK4 Z=+1.20` y
+> `TP53→CDKN1A Z=-1.29` sin confirmar. Una firma confirmada es un par hub-satélite
+> desregulado, **no un diagnóstico**. Pendientes en el [README](README.md).
 
 ## Agent Use Cases
 
@@ -235,7 +236,9 @@ F ≤ 0.5  → baja fricción → Catastrophic_Cliff / Cracquelure_Decay / Floor
 | Logistic_Sweep | magnitud acotada | Barrido logístico (ej. variante viral) |
 
 ### 5-Event Wall
-Firma empírica de ≥5 colaps os hub simultáneos. Derivada de corpus TCGA n=2,746.
+Objetivo: firma de ≥5 hubs colapsados simultáneos. Lo medido en 2,746 muestras TCGA
+(≈2,364 pacientes) son combinaciones de 5 genes **sobreexpresados**; sus 19 firmas están
+retiradas del oráculo (`active = 0`).
 - Conecta con la Ley de Inevitabilidad: cuando ≥5 hubs colapsan, h(τ) → máximo
 - Ver tab "🧬 5-Event Wall" en la UI Streamlit
 - Endpoint REST: `GET /tcga/wall_summary`

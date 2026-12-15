@@ -1,0 +1,508 @@
+{
+  "n": {
+    "NORMAL_BASELINE": 40,
+    "NORMAL_HELDOUT": 73,
+    "BRCA": 100,
+    "LUAD": 30,
+    "COAD": 30,
+    "GBM": 30,
+    "KIRC": 30,
+    "SKCM": 30,
+    "PAAD": 30,
+    "BRCA_976": 976
+  },
+  "v1_identical_to_original_record": "976/976",
+  "v1_raw": {
+    "pct_with_any_confirmed_signature_wilson95": {
+      "NORMAL_BASELINE": [
+        22.5,
+        12.3,
+        37.5
+      ],
+      "NORMAL_HELDOUT": [
+        38.4,
+        28.1,
+        49.8
+      ],
+      "BRCA": [
+        99.0,
+        94.6,
+        99.8
+      ],
+      "LUAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "COAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "GBM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "KIRC": [
+        100,
+        88.6,
+        100.0
+      ],
+      "SKCM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "PAAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "BRCA_976": [
+        99.3,
+        98.5,
+        99.7
+      ]
+    },
+    "pct_with_any_deviating_pair_wilson95": {
+      "NORMAL_BASELINE": [
+        37.5,
+        24.2,
+        53.0
+      ],
+      "NORMAL_HELDOUT": [
+        45.2,
+        34.3,
+        56.6
+      ],
+      "BRCA": [
+        99.0,
+        94.6,
+        99.8
+      ],
+      "LUAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "COAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "GBM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "KIRC": [
+        100,
+        88.6,
+        100.0
+      ],
+      "SKCM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "PAAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "BRCA_976": [
+        99.6,
+        99.0,
+        99.8
+      ]
+    },
+    "mean_confirmed": {
+      "NORMAL_BASELINE": 0.53,
+      "NORMAL_HELDOUT": 0.9,
+      "BRCA": 7.08,
+      "LUAD": 9.1,
+      "COAD": 8.4,
+      "GBM": 7.87,
+      "KIRC": 6.73,
+      "SKCM": 10.23,
+      "PAAD": 8,
+      "BRCA_976": 7.49
+    },
+    "mean_deviating_pairs": {
+      "NORMAL_BASELINE": 1.25,
+      "NORMAL_HELDOUT": 1.86,
+      "BRCA": 19.09,
+      "LUAD": 21.3,
+      "COAD": 21.17,
+      "GBM": 20.23,
+      "KIRC": 12.9,
+      "SKCM": 23.5,
+      "PAAD": 17.87,
+      "BRCA_976": 20.12
+    },
+    "bands_breast": {
+      "tumor": {
+        "mean": 20.1,
+        "min": 0.0,
+        "q1": 17.75,
+        "median": 21.0,
+        "q3": 24.0,
+        "max": 35.0
+      },
+      "healthy": {
+        "mean": 1.9,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 3.0,
+        "max": 13.0
+      },
+      "cut_pairs": 11,
+      "healthy_above_cut_pct": 4.1,
+      "tumor_detected_pct": 95.2
+    },
+    "specificity": {
+      "Lung_Adenocarcinoma": {
+        "own": "LUAD",
+        "sensitivity_pct": 53,
+        "positive_in_other_cancers_pct": 58,
+        "youden_J": -0.05
+      },
+      "Colorectal_Cancer": {
+        "own": "COAD",
+        "sensitivity_pct": 90,
+        "positive_in_other_cancers_pct": 63,
+        "youden_J": 0.27
+      },
+      "Glioblastoma_GBM": {
+        "own": "GBM",
+        "sensitivity_pct": 83,
+        "positive_in_other_cancers_pct": 64,
+        "youden_J": 0.2
+      },
+      "Renal_Cell_Carcinoma": {
+        "own": "KIRC",
+        "sensitivity_pct": 100,
+        "positive_in_other_cancers_pct": 75,
+        "youden_J": 0.25
+      },
+      "Melanoma_BRAF_V600E": {
+        "own": "SKCM",
+        "sensitivity_pct": 93,
+        "positive_in_other_cancers_pct": 56,
+        "youden_J": 0.37
+      },
+      "Pancreatic_PDAC": {
+        "own": "PAAD",
+        "sensitivity_pct": 20,
+        "positive_in_other_cancers_pct": 29,
+        "youden_J": -0.09
+      }
+    }
+  },
+  "v2_log2": {
+    "pct_with_any_confirmed_signature_wilson95": {
+      "NORMAL_BASELINE": [
+        10.0,
+        4.0,
+        23.1
+      ],
+      "NORMAL_HELDOUT": [
+        21.9,
+        14.0,
+        32.7
+      ],
+      "BRCA": [
+        98.0,
+        93.0,
+        99.4
+      ],
+      "LUAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "COAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "GBM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "KIRC": [
+        100,
+        88.6,
+        100.0
+      ],
+      "SKCM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "PAAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "BRCA_976": [
+        98.9,
+        98.0,
+        99.4
+      ]
+    },
+    "pct_with_any_deviating_pair_wilson95": {
+      "NORMAL_BASELINE": [
+        22.5,
+        12.3,
+        37.5
+      ],
+      "NORMAL_HELDOUT": [
+        31.5,
+        22.0,
+        42.9
+      ],
+      "BRCA": [
+        99.0,
+        94.6,
+        99.8
+      ],
+      "LUAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "COAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "GBM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "KIRC": [
+        100,
+        88.6,
+        100.0
+      ],
+      "SKCM": [
+        100,
+        88.6,
+        100.0
+      ],
+      "PAAD": [
+        100,
+        88.6,
+        100.0
+      ],
+      "BRCA_976": [
+        99.4,
+        98.7,
+        99.7
+      ]
+    },
+    "mean_confirmed": {
+      "NORMAL_BASELINE": 0.35,
+      "NORMAL_HELDOUT": 0.4,
+      "BRCA": 4.62,
+      "LUAD": 7.03,
+      "COAD": 5,
+      "GBM": 7.93,
+      "KIRC": 5.13,
+      "SKCM": 6.17,
+      "PAAD": 5.73,
+      "BRCA_976": 4.94
+    },
+    "mean_deviating_pairs": {
+      "NORMAL_BASELINE": 0.88,
+      "NORMAL_HELDOUT": 1.21,
+      "BRCA": 18.03,
+      "LUAD": 20.6,
+      "COAD": 18.13,
+      "GBM": 22.87,
+      "KIRC": 11.1,
+      "SKCM": 21.73,
+      "PAAD": 14.77,
+      "BRCA_976": 18.89
+    },
+    "bands_breast": {
+      "tumor": {
+        "mean": 18.9,
+        "min": 0.0,
+        "q1": 16.0,
+        "median": 19.0,
+        "q3": 23.0,
+        "max": 38.0
+      },
+      "healthy": {
+        "mean": 1.2,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 11.0
+      },
+      "cut_pairs": 8,
+      "healthy_above_cut_pct": 4.1,
+      "tumor_detected_pct": 94.7
+    },
+    "specificity": {
+      "Lung_Adenocarcinoma": {
+        "own": "LUAD",
+        "sensitivity_pct": 70,
+        "positive_in_other_cancers_pct": 64,
+        "youden_J": 0.06
+      },
+      "Colorectal_Cancer": {
+        "own": "COAD",
+        "sensitivity_pct": 73,
+        "positive_in_other_cancers_pct": 53,
+        "youden_J": 0.2
+      },
+      "Glioblastoma_GBM": {
+        "own": "GBM",
+        "sensitivity_pct": 93,
+        "positive_in_other_cancers_pct": 34,
+        "youden_J": 0.59
+      },
+      "Renal_Cell_Carcinoma": {
+        "own": "KIRC",
+        "sensitivity_pct": 100,
+        "positive_in_other_cancers_pct": 52,
+        "youden_J": 0.48
+      },
+      "Melanoma_BRAF_V600E": {
+        "own": "SKCM",
+        "sensitivity_pct": 33,
+        "positive_in_other_cancers_pct": 21,
+        "youden_J": 0.12
+      },
+      "Pancreatic_PDAC": {
+        "own": "PAAD",
+        "sensitivity_pct": 37,
+        "positive_in_other_cancers_pct": 49,
+        "youden_J": -0.12
+      }
+    }
+  },
+  "heldout_normals_with_any_signature_mcnemar": {
+    "before": 28,
+    "after": 16,
+    "no_longer_positive": 15,
+    "newly_positive": 3,
+    "p_exact": 0.0075
+  },
+  "auc_ci95": {
+    "v1_raw_hits": [
+      0.971,
+      0.952,
+      0.986
+    ],
+    "v1_raw_pairs": [
+      0.992,
+      0.987,
+      0.996
+    ],
+    "v2_log2_hits": [
+      0.971,
+      0.955,
+      0.984
+    ],
+    "v2_log2_pairs": [
+      0.99,
+      0.984,
+      0.995
+    ],
+    "PLK1": [
+      0.974,
+      0.962,
+      0.984
+    ],
+    "TOP2A": [
+      0.967,
+      0.951,
+      0.98
+    ],
+    "pairs_c=0.01": [
+      0.99,
+      0.984,
+      0.995
+    ],
+    "pairs_c=0.1": [
+      0.99,
+      0.984,
+      0.995
+    ],
+    "pairs_c=1.0": [
+      0.992,
+      0.988,
+      0.996
+    ]
+  },
+  "auc_difference_ci95": {
+    "v2_log2_pairs - v1_raw_pairs": [
+      -0.002,
+      -0.006,
+      0.001
+    ],
+    "v2_log2_hits - v1_raw_hits": [
+      0.0,
+      -0.019,
+      0.018
+    ],
+    "v2_log2_pairs - PLK1": [
+      0.016,
+      0.004,
+      0.028
+    ],
+    "v2_log2_pairs - TOP2A": [
+      0.022,
+      0.008,
+      0.039
+    ],
+    "v1_raw_pairs - PLK1": [
+      0.018,
+      0.007,
+      0.03
+    ],
+    "v1_raw_pairs - TOP2A": [
+      0.024,
+      0.01,
+      0.041
+    ]
+  },
+  "pseudocount_sensitivity": {
+    "0.01": {
+      "mean_pairs_heldout_normal": 1.21,
+      "mean_pairs_tumor": 18.9,
+      "auc": [
+        0.99,
+        0.984,
+        0.995
+      ]
+    },
+    "0.1": {
+      "mean_pairs_heldout_normal": 1.21,
+      "mean_pairs_tumor": 19.03,
+      "auc": [
+        0.99,
+        0.984,
+        0.995
+      ]
+    },
+    "1.0": {
+      "mean_pairs_heldout_normal": 1.03,
+      "mean_pairs_tumor": 19.21,
+      "auc": [
+        0.992,
+        0.988,
+        0.996
+      ]
+    }
+  }
+}

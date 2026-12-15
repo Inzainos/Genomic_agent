@@ -8,6 +8,9 @@ Mide, con datos abiertos de TCGA (NIH GDC, STAR-Counts, tpm_unstranded):
   3. Discriminación tumor de mama vs mama sana, contra un solo gen.
   4. Especificidad: ¿la firma de cada cáncer sale más en ese cáncer?
 
+validity_summary.json y file_ids.json son del motor de razón cruda (commit 9c9711a); con
+el motor log2 este script da otros números: ver run_engine_comparison.py.
+
 Usa las funciones y constantes de producción. Guarda solo IDs de archivo y
 agregados; la expresión por paciente queda en la caché local, fuera de git.
 

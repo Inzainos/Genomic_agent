@@ -16,9 +16,10 @@ Implements the Two-Level Scanning Architecture:
                                 for orphan anomalies not in the oracle.
 
 Z-Score formula:
-    Z = (R_patient - μ_healthy) / σ_healthy
-    where R = TPM(satellite) / TPM(hub)
+    Z = (L_patient - μ_healthy) / σ_healthy
+    where L = log2((TPM(satellite) + c) / (TPM(hub) + c)), c = 0.01 TPM
     Anomaly threshold: |Z| > 2.5
+    A signature is confirmed only if Z also has the sign its anomaly type implies.
 
 Author  : SNT Genomic Analyzer Team · Fractal Core Research
 License : MIT
@@ -28,6 +29,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import re
 import sqlite3
@@ -365,7 +367,8 @@ def load_baseline_for_chromosome(chromosome: str) -> list[sqlite3.Row]:
     try:
         rows = conn.execute(
             """
-            SELECT hub_gene, satellite_gene, mean_ratio, std_dev_ratio, chromosome
+            SELECT hub_gene, satellite_gene, chromosome,
+                   mean_log2_ratio, std_log2_ratio, log2_pseudocount
             FROM baseline_network_reference
             WHERE chromosome = ?
             """,
@@ -378,7 +381,7 @@ def load_baseline_for_chromosome(chromosome: str) -> list[sqlite3.Row]:
 
 
 def load_disease_signatures() -> list[sqlite3.Row]:
-    """Fetch the full clinical oracle."""
+    """Fetch the active signatures of the oracle (retired ones have active = 0)."""
     logger.info("[DB] Loading all disease SNT signatures.")
     conn = _get_connection()
     try:
@@ -388,6 +391,7 @@ def load_disease_signatures() -> list[sqlite3.Row]:
                    expected_anomaly, chromosome, confidence_score,
                    evidence_tier
             FROM disease_snt_signatures
+            WHERE active = 1
             """
         ).fetchall()
         logger.info("[DB] %d signatures loaded.", len(rows))
@@ -418,6 +422,45 @@ def _compute_z_score(r_patient: float, mean_healthy: float, std_healthy: float) 
     if std_healthy == 0:
         return 0.0
     return (r_patient - mean_healthy) / std_healthy
+
+
+def _score_pair(
+    expression: dict[str, float], hub: str, sat: str, ref: sqlite3.Row, level: str,
+) -> tuple[float, float] | None:
+    """
+    (Z, raw ratio) of one hub→satellite pair, or None when it cannot be measured.
+    A gene absent from the panel is missing, not zero; a measured zero is scored.
+    """
+    hub_tpm, sat_tpm = expression.get(hub), expression.get(sat)
+    if hub_tpm is None or sat_tpm is None:
+        logger.warning(
+            "[%s] %s ausente del panel — omitiendo %s→%s (faltante != cero medido).",
+            level, hub if hub_tpm is None else sat, hub, sat,
+        )
+        return None
+    if hub_tpm <= 0 and sat_tpm <= 0:
+        logger.debug("[%s] %s→%s: ambos en 0 TPM, razón indefinida.", level, hub, sat)
+        return None
+    if ref["mean_log2_ratio"] is None:
+        logger.debug("[%s] %s→%s sin baseline empírico, no se puntúa.", level, hub, sat)
+        return None
+    c = ref["log2_pseudocount"]
+    z = _compute_z_score(
+        math.log2((sat_tpm + c) / (hub_tpm + c)), ref["mean_log2_ratio"], ref["std_log2_ratio"]
+    )
+    return z, (sat_tpm / hub_tpm if hub_tpm > 0 else math.inf)
+
+
+def _direction_ok(expected_anomaly: str, z_score: float) -> bool:
+    """
+    LEAPFROG requires Z > 0 and SATELLITE_CAPTURE Z < 0. HUB_COLLAPSE accepts both:
+    the ratio rises if only the hub falls and drops if its targets fall with it.
+    """
+    if expected_anomaly == "LEAPFROG":
+        return z_score > 0
+    if expected_anomaly == "SATELLITE_CAPTURE":
+        return z_score < 0
+    return True
 
 
 def _threshold(z_threshold: float | None) -> float:
@@ -472,29 +515,12 @@ def run_level1_triage(
         conf     = sig["confidence_score"]
         tier     = sig["evidence_tier"]
 
-        hub_tpm = expression.get(hub, 0.0)
-        sat_tpm = expression.get(sat)
-
-        if sat_tpm is None:
-            logger.warning(
-                "[LEVEL-1] Satélite %s ausente del panel — omitiendo %s→%s (faltante != cero medido).",
-                sat, hub, sat,
-            )
-            continue
-
-        if hub_tpm <= 0:
-            logger.debug(
-                "[LEVEL-1] Hub %s not expressed or absent — skipping %s", hub, disease
-            )
-            continue
-
-        r_patient = sat_tpm / hub_tpm
-
         # Fetch healthy reference for this pair
         conn = _get_connection()
         ref = conn.execute(
             """
-            SELECT mean_ratio, std_dev_ratio FROM baseline_network_reference
+            SELECT mean_log2_ratio, std_log2_ratio, log2_pseudocount
+            FROM baseline_network_reference
             WHERE hub_gene = ? AND satellite_gene = ?
             """,
             (hub, sat),
@@ -502,11 +528,17 @@ def run_level1_triage(
         conn.close()
 
         if ref is None:
-            logger.debug("[LEVEL-1] No baseline reference for %s→%s.", hub, sat)
+            logger.warning(
+                "[LEVEL-1] Firma activa %s (%s→%s) sin par en el baseline: no se evalúa.",
+                disease, hub, sat,
+            )
             continue
 
-        z = _compute_z_score(r_patient, ref["mean_ratio"], ref["std_dev_ratio"])
-        confirmed = abs(z) > _threshold(z_threshold)
+        scored = _score_pair(expression, hub, sat, ref, "LEVEL-1")
+        if scored is None:
+            continue
+        z, _ = scored
+        confirmed = abs(z) > _threshold(z_threshold) and _direction_ok(expected, z)
 
         match = TriageMatch(
             disease_name=disease,
@@ -566,36 +598,27 @@ def run_level2_block_scanner(
             sat = pair["satellite_gene"]
             total_pairs += 1
 
-            # Skip if already covered by Level-1
+            # Skip if already confirmed by Level-1
             if (hub, sat) in already_reported:
                 logger.debug("[LEVEL-2] Pair %s→%s already in L1 report, skipping.", hub, sat)
                 continue
 
-            hub_tpm = expression.get(hub, 0.0)
-            sat_tpm = expression.get(sat)
-
-            if sat_tpm is None:
-                logger.warning(
-                    "[LEVEL-2] Satélite %s ausente del panel — omitiendo %s→%s (faltante != cero medido).",
-                    sat, hub, sat,
-                )
+            scored = _score_pair(expression, hub, sat, pair, "LEVEL-2")
+            if scored is None:
                 continue
-
-            if hub_tpm <= 0:
-                continue
-
-            r_patient = sat_tpm / hub_tpm
-            z = _compute_z_score(r_patient, pair["mean_ratio"], pair["std_dev_ratio"])
+            z, r_patient = scored
+            # Razón sana típica: media geométrica, coherente con el Z en log2
+            r_healthy = 2 ** pair["mean_log2_ratio"]
 
             if abs(z) > _threshold(z_threshold):
-                atype = _classify_anomaly(z, r_patient, pair["mean_ratio"], z_threshold)
+                atype = _classify_anomaly(z, r_patient, r_healthy, z_threshold)
                 anomaly = SNTAnomaly(
                     hub_gene=hub,
                     satellite_gene=sat,
                     chromosome=chrom,
                     z_score=round(z, 4),
                     ratio_patient=round(r_patient, 5),
-                    ratio_healthy=round(pair["mean_ratio"], 5),
+                    ratio_healthy=round(r_healthy, 5),
                     anomaly_type=atype,
                     source="ORPHAN_L2",
                 )
@@ -689,7 +712,7 @@ PATIENT: {patient_id}
 CLINICAL NOTES: {clinical_notes}
 
 === MEASUREMENT FRAME θ (SNT v2.7.1 — tela de incertidumbre, Axioma 0.2) ===
-- B (base): razón R = TPM(satélite)/TPM(hub) por par hub-satélite
+- B (base): L = log2(R), R = TPM(satélite)/TPM(hub) por par hub-satélite
 - V (variables/proxy): m = R, proxy declarado; u = NULL por diseño (no se
   inventa un tercer eje)
 - ρ (resolución): 1 sección transversal por paciente
@@ -697,19 +720,21 @@ CLINICAL NOTES: {clinical_notes}
 - λ (umbral): |Z| > {_threshold(z_threshold):g} contra baseline empírico n=40 TCGA normal-adyacente
 Lo reportado es una sombra Π_θ bajo ESTE marco: distinta patología puede
 producir la misma sombra. Cita siempre el Z medido y el tier de evidencia
-(EMPIRICAL_5EVENT = firmas del muro de 5 eventos, n=2,746 pacientes TCGA;
-CURATED_LITERATURE = firmas curadas de literatura, sin calibración de
-cohortes). NO reportes la columna legacy de "confidence" como probabilidad.
+(CURATED_LITERATURE = firma curada de literatura, sin calibración de cohortes).
+LÍMITE MEDIDO: las firmas NO son específicas de enfermedad; tumores de otros
+tejidos y parte del tejido sano también las activan. Preséntalas como pares
+hub-satélite desregulados compatibles con la firma, NUNCA como diagnóstico.
+NO reportes la columna legacy de "confidence" como probabilidad.
 
 === SNT TWO-LEVEL ANALYSIS RESULTS ===
 
 LEVEL 1 — CONFIRMED DISEASE SIGNATURES (|Z| > {_threshold(z_threshold):g}):
 {confirmed_text}
 
-LEVEL 1 — TENTATIVE MATCHES (sub-threshold):
+LEVEL 1 — TENTATIVE MATCHES (sub-threshold, or deviating against the signature's direction):
 {tentative_text}
 
-LEVEL 2 — ORPHAN ANOMALIES (novel, not in disease oracle):
+LEVEL 2 — ORPHAN ANOMALIES (deviating pairs not explained by a confirmed signature):
 {orphan_text}
 
 ACO-A — ORBITAL COLLAPSE ANALYSIS (b⊥Δ framework):
@@ -718,8 +743,8 @@ ACO-A — ORBITAL COLLAPSE ANALYSIS (b⊥Δ framework):
 === REPORT INSTRUCTIONS ===
 Generate a professional medical report with the following sections:
 1. EXECUTIVE SUMMARY (2-3 sentences, plain language for oncologist)
-2. CONFIRMED FINDINGS (explain each confirmed disease match in clinical
-   terms; state its evidence tier explicitly — empirical vs curated)
+2. CONFIRMED FINDINGS (explain each dysregulated pair in clinical terms;
+   state its evidence tier and that the signature is not a diagnosis)
 3. NOVEL ANOMALIES (describe orphan anomalies as potential new biomarkers)
 4. FUNCTIONAL INTERPRETATION (explain what HUB_COLLAPSE / LEAPFROG / SATELLITE_CAPTURE 
    means biologically for this patient's case)
@@ -838,7 +863,7 @@ def notify_slack(patient_id: str, confirmed_count: int, orphan_count: int) -> st
         "channel": "#genomics-alerts",
         "text": (
             f"🧬 *SNT Agent Alert* | Patient `{patient_id}` | "
-            f"Confirmed diseases: *{confirmed_count}* | "
+            f"Confirmed signatures: *{confirmed_count}* | "
             f"Orphan anomalies: *{orphan_count}*"
         ),
     }
@@ -1206,7 +1231,9 @@ def run_full_analysis(
 
     # Step 3: Level 2 Deep Scan
     logger.info("[PIPELINE] ── LEVEL 2 DEEP SCANNER ────────────────────")
-    already = {(m.hub_gene, m.satellite_gene) for m in triage_matches}
+    # Solo los confirmados: un par desviado en sentido contrario a su firma no es
+    # esa firma, pero sí una anomalía, y debe aparecer en el Nivel 2.
+    already = {(m.hub_gene, m.satellite_gene) for m in confirmed}
     orphans = run_level2_block_scanner(expression, already, z_threshold)
     report.orphan_anomalies = orphans
     logger.info("[PIPELINE] Level 2 complete. %d orphan anomalies.", len(orphans))
@@ -1238,7 +1265,7 @@ def run_full_analysis(
     telegram_msg = (
         f"🧬 *SNT Genomic Alert*\n"
         f"Patient: `{patient_id}`\n"
-        f"✅ Confirmed diseases: *{len(confirmed)}*\n"
+        f"✅ Confirmed signatures: *{len(confirmed)}*\n"
         f"🔍 Orphan anomalies: *{len(orphans)}*\n"
         f"🏷 Jira: `{jira_id}`"
     )

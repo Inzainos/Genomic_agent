@@ -90,23 +90,24 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 
 ### Qué verás
 
-> **Medido (2026-12-15):** el demo da hoy **10** confirmadas y **11** huérfanos;
-> `MYC→CDK4` (Z=+1.07) y `TP53→CDKN1A` (Z=-0.71) no se confirman. Los valores de
-> abajo son el comportamiento objetivo.
+> **Medido (2026-12-15, motor log2).** El demo es un paciente sintético: sirve para ver
+> la interfaz, no como evidencia. "Confirmada" significa que el par hub-satélite se
+> desvió en la dirección de la firma, **no** que el paciente tenga esa enfermedad.
 
 **Fila de métricas** (~3 segundos):
-- Confirmed Diseases: **8**
-- Orphan Anomalies: **2-4** (señales nuevas)
+- Confirmed Signatures: **8** de 25
+- Orphan Anomalies: **11**
 - Notifications Sent: **3** (Jira + Slack + Email)
 
 **Tabla Level 1** — ordenada por |Z-Score|:
-- `Breast_Cancer_Basal_TNBC` — Hub: `MYC`, Sat: `CDK4`, Z ≈ +4.8 → **✅ CONFIRMED**
-- `Breast_Cancer_Basal_TNBC` — Hub: `TP53`, Sat: `CDKN1A`, Z ≈ -3.9 → **✅ CONFIRMED** (HUB_COLLAPSE)
+- `Glioblastoma_GBM` — Hub: `PTEN`, Sat: `MTOR`, Z = +7.54 → **✅ CONFIRMED** (HUB_COLLAPSE)
+- `Breast_Cancer_Basal_TNBC` — Hub: `MYC`, Sat: `CDK4`, Z = +1.20 → no confirmada
+- `Breast_Cancer_Basal_TNBC` — Hub: `TP53`, Sat: `CDKN1A`, Z = -1.29 → no confirmada
 
 **Tabla Level 2** — Orphan anomalies detectadas en cromosomas sin patrón de enfermedad conocido.
 Representan biomarcadores potenciales o subtipos de enfermedad no documentados en la literatura.
 
-**Tab 🧬 5-Event Wall** — Candidatos TCGA validados con corpus de 2,746 pacientes:
+**Tab 🧬 5-Event Wall** — Combinaciones más frecuentes en 2,746 muestras TCGA (≈2,364 pacientes). Exploratorio: sin modelo nulo ni corrección por comparaciones múltiples; no se usan para puntuar pacientes:
 
 | Cohorte | Patrón 5-Event | n pacientes |
 |---------|----------------|-------------|
@@ -205,7 +206,7 @@ docker compose down -v
 ```
 docker compose up --build
         │
-        ├─▶ db_builder       Siembra SQLite: 19 firmas TCGA + 50 hub-sat pairs + demo patient
+        ├─▶ db_builder       Siembra SQLite: 25 firmas activas + 51 hub-sat pairs + demo patient
         │        │ (exits)
         │        ↓
         ├─▶ mock_services    FastAPI :8081 — Jira / Slack / Email + /tcga/wall_summary
@@ -224,7 +225,7 @@ Dependencia de red externa: OpenRouter (LLM) + opcionalmente Telegram.
 | Componente | Versión |
 |---|---|
 | SNT Framework | v30 |
-| TCGA Corpus | 2,746 pacientes (BRCA/LUAD/GBM/COAD) |
-| 5-Event Wall | v2 (corpus TCGA validado) |
+| TCGA Corpus | 2,746 muestras, ≈2,364 pacientes (BRCA/LUAD/GBM/COAD) |
+| 5-Event Wall | v2 (exploratorio) |
 | ACO-A Output | run_ingesta.py --mode ratio/gene |
-| Firmas de enfermedad | 19 (TCGA-validadas) |
+| Firmas de enfermedad | 25 activas (literatura) + 19 5EW retiradas |
