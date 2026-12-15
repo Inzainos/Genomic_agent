@@ -1,4 +1,5 @@
 """UI Streamlit, mocks, constructor HPA y pipeline TCGA."""
+import io
 import json
 import logging
 import os
@@ -52,6 +53,45 @@ def test_ui_slider_de_umbral_cambia_el_resultado(http):
 def test_ui_no_cuenta_notificaciones_fallidas(monkeypatch):
     monkeypatch.setattr(A, "MOCK_SERVICE_URL", "http://127.0.0.1:9")
     assert _analizar(_app())["📨 Notifications Sent"] == "0/3"
+
+
+def _subir(monkeypatch, csv):
+    monkeypatch.setattr("streamlit.file_uploader", lambda *a, **k: io.BytesIO(csv.encode()))
+
+
+def test_ui_el_csv_cargado_manda_sobre_el_demo(http, monkeypatch):
+    _subir(monkeypatch, "gene_id,tpm_value\nMYC,50\nCDK4,17\n")
+    at = _app()
+    at.text_input[0].set_value("PX-PROPIO")
+    _analizar(at)
+    assert at.session_state["last_report"].patient_id == "PX-PROPIO"
+
+
+def test_ui_un_csv_no_pisa_al_paciente_demo(http, monkeypatch):
+    _subir(monkeypatch, "gene_id,tpm_value\nMYC,50\nCDK4,17\n")
+    antes = A.load_patient_expression("DEMO-PX-001")
+    at = _app()
+    _analizar(at)
+    assert any("reserved for the demo" in e.value for e in at.error)
+    assert at.session_state["last_report"] is None
+    assert A.load_patient_expression("DEMO-PX-001") == antes
+
+
+def test_ui_el_resultado_sigue_visible_al_mover_el_umbral(http):
+    at = _app()
+    _analizar(at)
+    at.slider[0].set_value(4.0).run()
+    assert {m.label: m.value for m in at.metric}["✅ Confirmed Signatures"] == "8"
+    assert any("|Z| > 2.5" in c.value for c in at.caption)
+    assert any("breast tissue only" in w.value for w in at.warning)
+
+
+def test_ui_un_error_no_apaga_las_otras_pestanas():
+    at = _app()
+    next(b for b in at.button if "Run SNT" in b.label).click()
+    at.run()
+    assert any("clinical notes" in e.value for e in at.error)
+    assert any("combinaciones de 5 eventos" in m.value for m in at.markdown)
 
 
 # ── Mocks ────────────────────────────────────────────────────────────────────

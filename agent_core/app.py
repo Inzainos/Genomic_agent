@@ -25,6 +25,7 @@ import streamlit as st
 from agent_logic import (
     _DATA_DIR,
     DB_PATH,
+    LLM_MODEL,
     Z_THRESHOLD,
     run_full_analysis,
     verify_guardrails,
@@ -89,7 +90,7 @@ st.markdown("""
 
 
 # ── Session state ─────────────────────────────────────────────────────────────
-for key in ("last_report", "last_san_report", "last_clean_df"):
+for key in ("last_report", "last_threshold", "last_san_report", "last_clean_df"):
     if key not in st.session_state:
         st.session_state[key] = None
 
@@ -151,6 +152,78 @@ tab_analysis, tab_etl, tab_wall, tab_about, tab_logs = st.tabs(
 )
 
 
+def run_analysis() -> None:
+    """Valida, analiza y guarda el reporte. Si algo falla avisa y no deja reporte."""
+    st.session_state.last_report = None
+    # ── Validation ────────────────────────────────────────────────────
+    if not clinical_notes.strip():
+        st.error("Please enter clinical notes before running the analysis.")
+        return
+
+    is_safe, reason = verify_guardrails(clinical_notes)
+    if not is_safe:
+        st.error(f"🛡️ Security Guard: {reason}")
+        logger.warning("[UI] Guardrails rejected: %s", reason)
+        return
+
+    active_patient = "DEMO-PX-001" if use_demo else patient_id.strip()
+    csv_content    = None
+    if not active_patient or (uploaded_file and active_patient == "DEMO-PX-001"):
+        st.error("Write this patient's ID in the sidebar: DEMO-PX-001 is reserved for the demo.")
+        return
+
+    # ── ETL Sanitization ──────────────────────────────────────────────
+    if uploaded_file:
+        raw_csv = uploaded_file.read().decode("utf-8")
+        logger.info("[UI] Running DataSanitizer on uploaded file...")
+
+        sanitizer = get_sanitizer()
+        with st.spinner("🧹 Running ETL Auto-Healing..."):
+            clean_df, san_report = sanitizer.sanitize(raw_csv, active_patient)
+
+        st.session_state.last_san_report = san_report
+        st.session_state.last_clean_df   = clean_df
+
+        if clean_df.empty:
+            st.error("ETL produced an empty dataset. Check your CSV format.")
+            return
+
+        csv_content = DataSanitizer.to_csv_string(clean_df)
+        logger.info("[UI] Sanitized CSV: %d genes ready.", len(clean_df))
+
+        if san_report.repairs_made or san_report.rows_dropped:
+            st.warning(
+                f"🧹 ETL repaired **{san_report.repairs_made}** cells, "
+                f"dropped **{san_report.rows_dropped}** rows. "
+                "See **ETL Sanitizer** tab for details."
+            )
+
+    # ── Run pipeline ──────────────────────────────────────────────────
+    with st.spinner("Running SNT Two-Level Analysis..."):
+        progress = st.progress(0, text="Initialising pipeline...")
+        time.sleep(0.2)
+        progress.progress(15, text="⚡ Level 1 — Clinical Triage...")
+
+        report: AnalysisReport = run_full_analysis(
+            patient_id=active_patient,
+            clinical_notes=clinical_notes,
+            csv_content=csv_content,
+            z_threshold=z_threshold,
+        )
+
+        progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
+        time.sleep(0.3)
+        progress.progress(88, text="🤖 LLM Diagnosis generation...")
+        time.sleep(0.3)
+        progress.progress(100, text="✅ Complete!")
+
+    if report.error:
+        st.error(f"Analysis error: {report.error}")
+        return
+    st.session_state.last_report = report
+    st.session_state.last_threshold = z_threshold
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # TAB 1 — ANALYSIS
 # ─────────────────────────────────────────────────────────────────────────────
@@ -183,11 +256,13 @@ with tab_analysis:
             except Exception as exc:
                 st.error(f"Preview error: {exc}")
 
+        # Con un CSV cargado se analiza el CSV: nunca el paciente demo en su lugar.
         use_demo = st.checkbox(
             "Use demo patient (DEMO-PX-001)",
             value=True,
-            help="Loads pre-seeded TNBC synthetic data. No CSV needed.",
-        )
+            disabled=uploaded_file is not None,
+            help="Loads pre-seeded TNBC synthetic data. Ignored when a CSV is uploaded.",
+        ) and uploaded_file is None
         st.markdown("---")
         run_button = st.button(
             "🚀 Run SNT Analysis", type="primary", use_container_width=True
@@ -197,77 +272,24 @@ with tab_analysis:
         st.markdown("### 📊 Analysis Results")
 
         if run_button:
-            # ── Validation ────────────────────────────────────────────────────
-            if not clinical_notes.strip():
-                st.error("Please enter clinical notes before running the analysis.")
-                st.stop()
+            run_analysis()
+        report: AnalysisReport | None = st.session_state.last_report
 
-            is_safe, reason = verify_guardrails(clinical_notes)
-            if not is_safe:
-                st.error(f"🛡️ Security Guard: {reason}")
-                logger.warning("[UI] Guardrails rejected: %s", reason)
-                st.stop()
-
-            active_patient = "DEMO-PX-001" if use_demo else patient_id.strip()
-            csv_content    = None
-
-            # ── ETL Sanitization ──────────────────────────────────────────────
-            if uploaded_file and not use_demo:
-                raw_csv = uploaded_file.read().decode("utf-8")
-                logger.info("[UI] Running DataSanitizer on uploaded file...")
-
-                sanitizer = get_sanitizer()
-                with st.spinner("🧹 Running ETL Auto-Healing..."):
-                    clean_df, san_report = sanitizer.sanitize(raw_csv, active_patient)
-
-                st.session_state.last_san_report = san_report
-                st.session_state.last_clean_df   = clean_df
-
-                if clean_df.empty:
-                    st.error("ETL produced an empty dataset. Check your CSV format.")
-                    st.stop()
-
-                csv_content = DataSanitizer.to_csv_string(clean_df)
-                logger.info("[UI] Sanitized CSV: %d genes ready.", len(clean_df))
-
-                if san_report.repairs_made or san_report.rows_dropped:
-                    st.warning(
-                        f"🧹 ETL repaired **{san_report.repairs_made}** cells, "
-                        f"dropped **{san_report.rows_dropped}** rows. "
-                        "See **ETL Sanitizer** tab for details."
-                    )
-
-            # ── Run pipeline ──────────────────────────────────────────────────
-            with st.spinner("Running SNT Two-Level Analysis..."):
-                progress = st.progress(0, text="Initialising pipeline...")
-                time.sleep(0.2)
-                progress.progress(15, text="⚡ Level 1 — Clinical Triage...")
-
-                report: AnalysisReport = run_full_analysis(
-                    patient_id=active_patient,
-                    clinical_notes=clinical_notes,
-                    csv_content=csv_content,
-                    z_threshold=z_threshold,
-                )
-
-                progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
-                time.sleep(0.3)
-                progress.progress(88, text="🤖 LLM Diagnosis generation...")
-                time.sleep(0.3)
-                progress.progress(100, text="✅ Complete!")
-
-            st.session_state.last_report = report
-
-            if report.error:
-                st.error(f"Analysis error: {report.error}")
-                st.stop()
+        if report:
+            st.caption(
+                f"Patient **{report.patient_id}** · |Z| > {st.session_state.last_threshold:g}"
+            )
+            st.warning(
+                "The healthy reference is **breast tissue only**. In any other tissue, healthy "
+                "samples also show deviations (91–100% of them in TCGA). Research use, not a diagnosis."
+            )
 
             # ── Metrics ───────────────────────────────────────────────────────
             confirmed = [m for m in report.triage_matches if m.confirmed]
             tentative = [m for m in report.triage_matches if not m.confirmed]
-            m1, m2, m3, m4 = st.columns(4)
+            (m1, m2), (m3, m4) = st.columns(2), st.columns(2)
             m1.metric("✅ Confirmed Signatures", len(confirmed))
-            m2.metric("🔎 Tentative Matches",  len(tentative))
+            m2.metric("⚪ Not Confirmed", len(tentative))
             m3.metric("🧬 Orphan Anomalies",   len(report.orphan_anomalies))
             sent = [i for i in report.notification_ids.values() if not i.startswith("MOCK_ERROR")]
             m4.metric("📨 Notifications Sent", f"{len(sent)}/{len(report.notification_ids)}")
@@ -286,7 +308,7 @@ with tab_analysis:
                             "Chr":        m.chromosome,
                             "Z-Score":    f"{m.detected_z_score:+.3f}",
                             "Type":       m.expected_anomaly,
-                            "Status":     "✅ CONFIRMED" if m.confirmed else "⚪ Tentative",
+                            "Status":     "✅ CONFIRMED" if m.confirmed else "⚪ Not confirmed",
                             "Evidence":   m.evidence_tier,
                         }
                         for m in sorted(
@@ -361,13 +383,14 @@ with tab_analysis:
                     st.dataframe(pd.DataFrame(aco_rows), use_container_width=True)
                     f_val   = report.aco_results[0].friction_index
                     f_label = "🟢 Alta — Decaimiento Regulado probable" if f_val > 0.5                               else "🔴 Baja — Acantilado Catastrófico en riesgo"
-                    st.metric("Índice de Fricción Biológica (F)", f"{f_val:.3f}", f_label)
+                    st.metric("Índice de Fricción Biológica (F)", f"{f_val:.3f}")
+                    st.markdown(f_label)
                     st.caption(
                         "Ref: SNT v2.5.0 · ACO-A · ssrn.com/abstract=6418778"
                     )
 
             # ── LLM ──────────────────────────────────────────────────────────
-            with st.expander("🤖 AI Medical Diagnosis (Claude 3.5 Sonnet)", expanded=True):
+            with st.expander(f"🤖 AI Report ({LLM_MODEL})", expanded=True):
                 if report.llm_diagnosis.startswith("⚠️"):
                     st.warning(report.llm_diagnosis)
                 else:

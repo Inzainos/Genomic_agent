@@ -4,6 +4,25 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (14) — Dashboard revisado en el navegador
+
+### Fixed
+- Con un CSV cargado y la casilla del demo marcada (así viene), se mostraba el paciente demo:
+  una mama sana real salía con 8 firmas confirmadas; ahora da 0.
+- Un CSV ya no puede guardarse sobre `DEMO-PX-001`.
+- El resultado desaparecía al mover cualquier control; ahora queda visible, con su paciente y umbral.
+- Un error de captura dejaba en blanco las otras pestañas.
+
+### Changed
+- Aviso fijo: la referencia es solo de mama. "Tentative" pasa a "Not confirmed", porque incluye
+  toda firma sin confirmar. El panel de IA muestra el modelo configurado.
+
+### Pendiente (decisión del capitán)
+- Un riñón sano real sigue dando 3 firmas confirmadas: el motor no conoce el tejido.
+- "About SNT" y "5-Event Wall" afirman cosas que los datos no respaldan.
+
+---
+
 ## 2026-12-15 (13) — Borrador del paper
 
 ### Added
