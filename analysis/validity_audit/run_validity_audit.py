@@ -16,6 +16,7 @@ agregados; la expresión por paciente queda en la caché local, fuera de git.
 
     python run_validity_audit.py      # SNT_TCGA_CACHE=/ruta para la caché
 """
+import http.client
 import json
 import logging
 import os
@@ -58,7 +59,7 @@ def fetch(url):
         try:
             with urllib.request.urlopen(url, timeout=120) as r:
                 return r.read().decode()
-        except OSError:
+        except (OSError, http.client.HTTPException):
             if attempt == 5:
                 raise
             time.sleep(2 ** attempt)

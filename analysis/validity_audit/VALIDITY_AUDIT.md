@@ -33,8 +33,8 @@ Pares desviados por muestra, motor log2:
 - **Mejora los falsos positivos, no la separación.** La diferencia de AUC es −0.002
   (−0.006 a 0.001).
 - **SNT supera a un solo gen:** +0.016 (0.004 a 0.028) contra PLK1 y +0.022 (0.008 a
-  0.039) contra TOP2A. Son 50 pares contra un gen, y el panel incluye PLK1 y TOP2A: falta
-  compararlo con pares al azar antes de atribuirlo a la estructura hub-satélite.
+  0.039) contra TOP2A. Son 50 pares contra un gen, y el panel incluye PLK1 y TOP2A: en 11
+  cánceres no se demuestra ventaja sobre pares al azar (`analysis/pan_cancer/RESULTS.md`).
 - **Las firmas siguen sin identificar el cáncer.** En 976 tumores de mama la más frecuente
   es la de pulmón (88 %). J de Youden: glioblastoma +0.20 → +0.59, renal +0.25 → +0.48,
   pulmón −0.05 → +0.06, páncreas −0.09 → −0.12, colorrectal +0.27 → +0.20 y melanoma

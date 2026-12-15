@@ -35,6 +35,7 @@ Outputs baseline_empirical.json (mean/std/n per pair). The values were then
 transcribed into genomic_database/db_builder.py (BASELINE_NETWORK, BASELINE_LOG2).
 """
 import argparse
+import http.client
 import json
 import math
 import os
@@ -91,7 +92,7 @@ def download(fid: str) -> Path:
             with urllib.request.urlopen(GDC_DATA + fid, timeout=120) as r:
                 out.write_bytes(r.read())
             return out
-        except OSError:
+        except (OSError, http.client.HTTPException):
             if attempt == 5:
                 raise
             time.sleep(2 ** attempt)

@@ -8,7 +8,12 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ### Added
 - `analysis/pan_cancer/`: protocolo, cohortes fijadas (644 sanas y 1,200 tumores), datos
-  clínicos publicados por el GDC, descargador y análisis. **Sin resultados todavía.**
+  clínicos publicados por el GDC, descargador y análisis. Se registró antes de analizar.
+- `RESULTS.md`: separa tumor de sano en 12 de 12 tejidos (AUC 0.747 a 0.999), pero **no se
+  demuestra ventaja sobre pares al azar** (0.946 contra 0.939, p=0.20).
+
+### Fixed
+- Los tres descargadores del GDC se caían si el servidor cortaba un archivo a la mitad.
 
 ---
 

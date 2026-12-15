@@ -147,9 +147,12 @@ Lo que todavía **no** cumple el diseño:
 |---|---|
 | Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
 | El baseline solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma |
-| ¿Aporta la estructura hub-satélite más que pares al azar? | sin medir |
+| ¿Aporta la estructura hub-satélite más que pares al azar? | no se demuestra en 11 cánceres: AUC 0.946 contra 0.939, p=0.20 |
 | Validación fuera de TCGA | sin hacer |
 | "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
+
+Con cada cáncer contra su propio tejido sano, los pares desviados separan tumor de sano en
+los 12 tejidos (AUC 0.747 a 0.999): [`RESULTS.md`](analysis/pan_cancer/RESULTS.md).
 
 Detalle y método en [`VALIDITY_AUDIT.md`](analysis/validity_audit/VALIDITY_AUDIT.md).
 

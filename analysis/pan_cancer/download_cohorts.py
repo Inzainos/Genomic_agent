@@ -7,6 +7,7 @@ caché local (fuera de git). Reanudable: solo baja lo que falta.
 
     python download_cohorts.py      # SNT_TCGA_FULL_CACHE=/ruta para la caché
 """
+import http.client
 import json
 import os
 import random
@@ -31,7 +32,7 @@ def fetch(url):
         try:
             with urllib.request.urlopen(url, timeout=120) as r:
                 return r.read().decode()
-        except OSError:
+        except (OSError, http.client.HTTPException):
             if attempt == 5:
                 raise
             time.sleep(2 ** attempt)
@@ -109,7 +110,7 @@ def download(file_id):
         rows = [p for line in fetch(GDC + "data/" + file_id).splitlines()
                 if len(p := line.split("\t")) >= 7 and p[2] == "protein_coding"
                 and not p[0].endswith("_PAR_Y")]
-    except OSError as exc:
+    except (OSError, http.client.HTTPException) as exc:
         print(f"{file_id}: {type(exc).__name__}", flush=True)
         return False
     genes = [[p[0], p[1]] for p in rows]
