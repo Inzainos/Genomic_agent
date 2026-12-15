@@ -84,7 +84,7 @@ try:
     # Support both: running from agent_core/ and from project root
     sys.path.insert(0, str(_SCRIPT_DIR / "agent_core"))
     sys.path.insert(0, str(_SCRIPT_DIR))
-    from agent_logic import run_full_analysis, AnalysisReport
+    from agent_logic import Z_THRESHOLD, AnalysisReport, _log_pid, run_full_analysis
     from data_sanitizer import DataSanitizer
 except ImportError as exc:
     logger.critical("Could not import agent modules: %s", exc)
@@ -99,17 +99,17 @@ _SANITIZER = DataSanitizer()
 def _load_csv(path: Path) -> Optional[str]:
     """Read a CSV file and return its raw string content."""
     if not path.exists():
-        logger.error("[INGESTA] CSV not found: %s", path)
+        logger.error("[INGESTA] CSV not found.")
         return None
     raw = path.read_text(encoding="utf-8", errors="replace")
-    logger.info("[INGESTA] CSV loaded: %s (%d bytes, %d lines)",
-                path.name, len(raw), raw.count("\n"))
+    # SECURITY: no se registra el nombre del archivo; en --watch es el ID del paciente.
+    logger.info("[INGESTA] CSV loaded (%d chars, %d lines)", len(raw), raw.count("\n"))
     return raw
 
 
 def _sanitize_csv(raw: str, patient_id: str) -> Optional[str]:
     """Run ETL sanitizer. Returns clean CSV string or None on failure."""
-    logger.info("[INGESTA] Running DataSanitizer for patient '%s'...", patient_id)
+    logger.info("[INGESTA] Running DataSanitizer for patient %s...", _log_pid(patient_id))
     clean_df, report = _SANITIZER.sanitize(raw, patient_id)
     logger.info("[INGESTA] Sanitizer: %s", report.summary())
     if clean_df.empty:
@@ -199,9 +199,10 @@ def run_single(
     clinical_notes: str,
     csv_path: Optional[Path] = None,
     json_out: Optional[Path] = None,
+    z_threshold: Optional[float] = None,
 ) -> AnalysisReport:
     """Run one complete SNT analysis and print the result."""
-    logger.info("[INGESTA] ═══ START: single analysis | patient=%s ═══", patient_id)
+    logger.info("[INGESTA] ═══ START: single analysis | patient=%s ═══", _log_pid(patient_id))
     t0 = time.time()
 
     csv_content: Optional[str] = None
@@ -217,16 +218,17 @@ def run_single(
             patient_id=patient_id,
             error=f"CSV '{csv_path}' missing, empty or rejected. Analysis not run.",
         )
-        logger.error("[INGESTA] %s", report.error)
+        logger.error("[INGESTA] CSV missing, empty or rejected. Analysis not run.")
     else:
         report = run_full_analysis(
             patient_id=patient_id,
             clinical_notes=clinical_notes,
             csv_content=csv_content,
+            z_threshold=z_threshold,
         )
 
     elapsed = time.time() - t0
-    logger.info("[INGESTA] ═══ DONE: %s | %.2fs ═══", patient_id, elapsed)
+    logger.info("[INGESTA] ═══ DONE: %s | %.2fs ═══", _log_pid(patient_id), elapsed)
 
     _print_report(report)
     print(f"  ⏱  Analysis completed in {elapsed:.2f}s")
@@ -241,6 +243,7 @@ def run_bulk(
     n: int,
     clinical_notes: str,
     json_out: Optional[Path] = None,
+    z_threshold: Optional[float] = None,
 ) -> list[AnalysisReport]:
     """
     Run N sequential analyses using the demo patient to stress-test
@@ -258,6 +261,7 @@ def run_bulk(
             patient_id="DEMO-PX-001",   # reuse demo data for load test
             clinical_notes=f"[LOAD TEST {i}/{n}] {clinical_notes}",
             csv_content=None,
+            z_threshold=z_threshold,
         )
         elapsed = time.time() - t0
         timings.append(elapsed)
@@ -304,7 +308,9 @@ def run_bulk(
     return reports
 
 
-def run_watch(watch_dir: Path, clinical_notes: str) -> None:
+def run_watch(
+    watch_dir: Path, clinical_notes: str, z_threshold: Optional[float] = None
+) -> None:
     """
     Watch a directory for new CSV files and auto-ingest them.
     Rename processed files to .done (.error on failure) to avoid double-processing.
@@ -324,20 +330,21 @@ def run_watch(watch_dir: Path, clinical_notes: str) -> None:
                     continue
 
                 patient_id = csv_file.stem.upper().replace(" ", "-")
-                logger.info("[INGESTA] Watch: new file detected → %s", csv_file.name)
+                logger.info("[INGESTA] Watch: new file detected → %s", _log_pid(patient_id))
                 print(f"  📥 New file: {csv_file.name} → patient_id={patient_id}")
 
                 report = run_single(
                     patient_id=patient_id,
                     clinical_notes=clinical_notes,
                     csv_path=csv_file,
+                    z_threshold=z_threshold,
                 )
 
                 # Mark as processed — .done, or .error if it was not analysed
                 done_path = csv_file.with_suffix(".error" if report.error else ".done")
                 csv_file.rename(done_path)
                 processed.add(csv_file.name)
-                logger.info("[INGESTA] Watch: processed → %s", done_path.name)
+                logger.info("[INGESTA] Watch: processed → %s%s", _log_pid(patient_id), done_path.suffix)
 
             time.sleep(3)  # poll every 3 seconds
 
@@ -370,15 +377,16 @@ def _build_parser() -> argparse.ArgumentParser:
                         help="Clinical notes string")
     parser.add_argument("--json-out", type=Path, metavar="FILE",
                         help="Export analysis report as JSON")
-    parser.add_argument("--z-threshold", type=float, default=2.5,
-                        help="Z-Score anomaly threshold (default: 2.5)")
+    parser.add_argument("--z-threshold", type=float, default=Z_THRESHOLD,
+                        help="Z-Score anomaly threshold (default: SNT_Z_THRESHOLD or 2.5)")
     parser.add_argument(
         "--mode", choices=["ratio", "gene"], default="ratio",
         help=(
             "Z-score mode: 'ratio' = clinical individual "
             "(TPM_sat/TPM_hub vs healthy baseline, Level-1/Level-2); "
             "'gene' = population TCGA (TPM_gene vs cohort baseline, "
-            "5-Event Wall). Default: ratio."
+            "5-Event Wall) — not available here, use analysis/snt_pipeline.py. "
+            "Default: ratio."
         ),
     )
 
@@ -389,14 +397,19 @@ def main() -> None:
     parser = _build_parser()
     args   = parser.parse_args()
 
-    # Apply threshold override
-    os.environ["SNT_Z_THRESHOLD"] = str(args.z_threshold)
+    if args.mode == "gene":
+        parser.error(
+            "--mode gene is not implemented in this CLI: it needs a per-cohort gene "
+            "baseline. Use analysis/snt_pipeline.py."
+        )
+    if args.z_threshold <= 0:
+        parser.error("--z-threshold must be greater than 0.")
 
     logger.info("=" * 60)
     logger.info("SNT run_ingesta.py starting")
     logger.info("DB path     : %s", os.environ.get("SNT_DB_PATH"))
     logger.info("Mock URL    : %s", os.environ.get("MOCK_SERVICE_URL"))
-    logger.info("Z threshold : %s", os.environ.get("SNT_Z_THRESHOLD"))
+    logger.info("Z threshold : %s", args.z_threshold)
     logger.info("=" * 60)
 
     if args.bulk:
@@ -404,12 +417,14 @@ def main() -> None:
             n=args.bulk,
             clinical_notes=args.notes,
             json_out=args.json_out,
+            z_threshold=args.z_threshold,
         )
 
     elif args.watch:
         run_watch(
             watch_dir=args.watch,
             clinical_notes=args.notes,
+            z_threshold=args.z_threshold,
         )
 
     else:
@@ -418,6 +433,7 @@ def main() -> None:
             clinical_notes=args.notes,
             csv_path=args.csv,
             json_out=args.json_out,
+            z_threshold=args.z_threshold,
         )
         if report.error:
             sys.exit(1)

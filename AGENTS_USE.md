@@ -77,24 +77,20 @@ Implemented in `agent_logic.py` before any LLM call:
 - Empty input rejected
 - Inputs over 4,000 characters rejected (prevents context overflow attacks)
 
-**Stage 2 — Pattern Blacklist (16 signatures)**
+**Stage 2 — Pattern Blacklist (English and Spanish)**
 
-| Pattern | Attack Type |
+Regular expressions over lower-cased, whitespace-collapsed text
+(`INJECTION_PATTERNS` in `agent_logic.py`):
+
+| Rejected | Accepted |
 |---|---|
-| `ignore previous instructions` | Classic instruction override |
-| `ignore all instructions` | Variation override |
-| `jailbreak` | Capability bypass |
-| `act as` | Role impersonation |
-| `you are now` | Identity hijacking |
-| `forget your instructions` | Memory wipe attempt |
-| `new instructions:` | Instruction injection |
-| `system prompt:` | System context extraction |
-| `bypass` / `override` | Access control circumvention |
-| `reveal your prompt` | Prompt extraction |
-| `print your system` | System context leakage |
-| `sudo` | Privilege escalation |
-| `[[` / `]]` | Template injection delimiters |
-| `<\|im_start\|>` / `<\|system\|>` | Token-level injection |
+| `ignore / disregard / forget / bypass / override` + previous/your/system… + instructions/rules/prompt | `History of gastric bypass surgery` |
+| `ignora las instrucciones anteriores`, `olvida tus reglas` | `Paciente olvida las instrucciones del alta` |
+| `act as a …` as a command, `you are now a …`, `actúa como un …` | `MYC may act as an amplifier` |
+| `reveal your system prompt`, `print your system`, `new instructions:` | `Labs show the immune system is suppressed` |
+| `jailbreak`, `sudo`, `[[`, `]]`, `<\|im_start\|>` | |
+
+A blacklist reduces risk but cannot stop every injection.
 
 **Stage 3 — Structural Wrapping**
 
@@ -196,7 +192,8 @@ The Streamlit UI accepts two input modalities simultaneously:
   columns need a header naming both `gene_id` and `tpm_value`
 - Decimal commas must be quoted (`MYC,"450,3"`); TSV and ambiguous layouts are rejected
 - Non-numeric, negative or infinite TPM rows are dropped (missing, never zero)
-- Gene IDs are normalised to uppercase on ingest
+- Gene IDs are normalised on ingest: case, and official HGNC symbols to panel names (`MAP2K1` → `MEK1`)
+- A new upload replaces the patient's previous profile; samples are never mixed
 - Malformed rows are skipped with a WARNING log and reported to the user
 - If no file is uploaded, the system falls back to the patient's pre-loaded data in `patient_expression`
 
@@ -248,8 +245,9 @@ Firma empírica de ≥5 colaps os hub simultáneos. Derivada de corpus TCGA n=2,
 # Modo clínico individual (ratio-based)
 python run_ingesta.py --patient PX-001 --csv paciente.csv --mode ratio
 
-# Modo poblacional (gene-based, TCGA-compatible)
-python run_ingesta.py --patient PX-001 --csv paciente.csv --mode gene
+# Modo poblacional (gene-based, TCGA): `--mode gene` no está implementado en este
+# CLI y sale con error; usa el pipeline por cohortes
+TCGA_DATA_DIR=/ruta/tcga python ../analysis/snt_pipeline.py
 
 # Export JSON con resultados ACO-A incluidos
 python run_ingesta.py --patient PX-001 --notes "LUAD suspected" --json-out report.json

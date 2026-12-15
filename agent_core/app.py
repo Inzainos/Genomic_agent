@@ -17,11 +17,15 @@ import logging
 import os
 import sys
 import time
+from typing import Any
 
 import pandas as pd
 import streamlit as st
 
 from agent_logic import (
+    _DATA_DIR,
+    DB_PATH,
+    Z_THRESHOLD,
     run_full_analysis,
     verify_guardrails,
     AnalysisReport,
@@ -35,10 +39,23 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler("/data/streamlit_ui.log", mode="a"),
+        logging.FileHandler(str(_DATA_DIR / "streamlit_ui.log"), mode="a"),
     ],
 )
 logger = logging.getLogger("SNT.UI")
+
+
+def _wall_rows(cohort: Any) -> list[tuple[list[str], int, float]]:
+    """
+    Normaliza una cohorte del 5-Event Wall a [(combo, n_pacientes, pct), …].
+    Formatos: lista [combo, n, pct] (snt_pipeline.py) o v2 {top_combos: [[combo, n]]},
+    que no trae pct por combo: se deriva del tamaño de cohorte implícito
+    (n_multi / pct_multi).
+    """
+    if isinstance(cohort, list):
+        return [(combo, n, pct) for combo, n, pct in cohort]
+    per_patient = cohort["pct_multi"] / cohort["n_multi"] if cohort["n_multi"] else 0.0
+    return [(combo, n, round(n * per_patient, 1)) for combo, n in cohort["top_combos"]]
 
 
 # ── Singletons ────────────────────────────────────────────────────────────────
@@ -91,14 +108,13 @@ with st.sidebar:
     st.markdown("### 🔬 Analysis Thresholds")
     z_threshold = st.slider(
         "Z-Score Anomaly Threshold",
-        min_value=1.5, max_value=4.0, value=2.5, step=0.1,
+        min_value=1.5, max_value=4.0, step=0.1,
+        value=min(4.0, max(1.5, Z_THRESHOLD)),
     )
-    os.environ["SNT_Z_THRESHOLD"] = str(z_threshold)
 
     st.markdown("---")
     st.markdown("### 📊 System Status")
-    db_path = os.getenv("SNT_DB_PATH", "/data/snt_genomic.db")
-    db_ok   = os.path.exists(db_path)
+    db_ok   = DB_PATH.exists()
     st.markdown(f"Database:  {'✅ Ready'  if db_ok                            else '❌ Missing'}")
     st.markdown(f"LLM Key:   {'✅ Set'    if os.getenv('OPENROUTER_API_KEY')  else '⚠️  Not set'}")
     st.markdown(f"Telegram:  {'✅ Set'    if os.getenv('TELEGRAM_BOT_TOKEN')  else '⚠️  Not set'}")
@@ -231,6 +247,7 @@ with tab_analysis:
                     patient_id=active_patient,
                     clinical_notes=clinical_notes,
                     csv_content=csv_content,
+                    z_threshold=z_threshold,
                 )
 
                 progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
@@ -252,7 +269,8 @@ with tab_analysis:
             m1.metric("✅ Confirmed Diseases", len(confirmed))
             m2.metric("🔎 Tentative Matches",  len(tentative))
             m3.metric("🧬 Orphan Anomalies",   len(report.orphan_anomalies))
-            m4.metric("📨 Notifications Sent", len(report.notification_ids))
+            sent = [i for i in report.notification_ids.values() if not i.startswith("MOCK_ERROR")]
+            m4.metric("📨 Notifications Sent", f"{len(sent)}/{len(report.notification_ids)}")
             st.markdown("---")
 
             # ── Level 1 ───────────────────────────────────────────────────────
@@ -467,7 +485,7 @@ with tab_wall:
 
     # Intentar cargar resultados TCGA
     _wall_paths = [
-        _Path("/data/five_event_wall_v2.json"),
+        _DATA_DIR / "five_event_wall_v2.json",
         _Path(__file__).parent.parent / "analysis" / "results" / "five_event_wall_v2.json",
         _Path(__file__).parent.parent.parent / "tcga_results" / "five_event_wall_v2.json",
     ]
@@ -513,7 +531,7 @@ with tab_wall:
 
     if _wall_data:
         _cohort = st.selectbox("Cohorte", ["LUAD", "COAD", "BRCA", "GBM"])
-        _candidates = _wall_data.get(_cohort, [])
+        _candidates = _wall_rows(_wall_data.get(_cohort, []))
 
         if _candidates:
             st.markdown(f"**Interpretación SNT — {_cohort}:** {_COHORT_INTERP.get(_cohort, '')}")
@@ -626,7 +644,7 @@ Raw CSV → Parse → Regex Rules (DB) → Uppercase → TPM Clip → Drop Inval
 # ─────────────────────────────────────────────────────────────────────────────
 with tab_logs:
     st.markdown("### 📋 Live System Logs")
-    log_file = "/data/agent_core.log"
+    log_file = str(_DATA_DIR / "agent_core.log")
     if os.path.exists(log_file):
         with open(log_file, "r") as f:
             lines = f.readlines()

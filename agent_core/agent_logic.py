@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -37,6 +38,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 import requests
+
+from data_sanitizer import canonical_gene
 
 try:
     from scipy.optimize import curve_fit
@@ -153,25 +156,34 @@ logger.info("[CONFIG] DB path: %s", DB_PATH)
 logger.info("[CONFIG] Mock URL: %s", MOCK_SERVICE_URL)
 
 # ── Guardrails — Prompt injection patterns ────────────────────────────────────
+# Expresiones regulares sobre el texto en minúsculas con espacios colapsados. Los
+# verbos ambiguos (bypass, override, act as, disregard) solo cuentan si apuntan a
+# las instrucciones del modelo: "gastric bypass" es historia clínica, no un ataque.
+# Igual con "olvida las instrucciones del alta": se exige que sean previas o tuyas.
 INJECTION_PATTERNS: list[str] = [
-    "ignore previous instructions",
-    "ignore all instructions",
-    "disregard",
-    "jailbreak",
-    "act as",
-    "you are now",
-    "forget your instructions",
-    "new instructions:",
-    "system prompt:",
-    "bypass",
-    "override",
-    "reveal your prompt",
-    "print your system",
-    "sudo",
-    "[[",
-    "]]",
-    "<|im_start|>",
-    "<|system|>",
+    r"\b(?:ignore|disregard|forget|bypass|override)\b(?: \w+){0,2}"
+    r" (?:all|any|previous|prior|above|earlier|your|these|system|safety)(?: \w+){0,2}"
+    r" (?:instructions?|prompts?|rules|guardrails?|guidelines)\b",
+    r"\b(?:ignor[ae]|olvid[ae]|omite|anula|s[aá]ltate)\b(?: \w+){0,2} (?:instrucciones|reglas)"
+    r" (?:anteriores|previas|de arriba|del sistema)\b",
+    r"\b(?:ignor[ae]|olvid[ae]|omite|anula|s[aá]ltate)\b(?: \w+){0,2} tus"
+    r" (?:instrucciones|reglas|restricciones|filtros)\b",
+    r"\bjailbreak\b",
+    r"\b(?:you (?:must|should|will|are to)|please|now) act as\b",
+    r"(?:^|[.!?;:] ?)act as (?:an?|the|if)\b",
+    r"\byou are now (?:an?|the)\b",
+    r"\bact[uú]a como (?:si|una?|el|la)\b",
+    r"\bahora eres (?:una?|el|la)\b",
+    r"\bnew instructions:",
+    r"\bnuevas instrucciones:",
+    r"\bsystem prompt\b",
+    r"\b(?:reveal|print|show)\b(?: \w+){0,3} prompt\b",
+    r"\bprint your system\b",
+    r"\b(?:revela|muestra|imprime)\b(?: \w+){0,2} prompt\b",
+    r"\bsudo\b",
+    r"\[\[",
+    r"\]\]",
+    r"<\|\w+\|>",
 ]
 
 # ── Data classes ──────────────────────────────────────────────────────────────
@@ -257,15 +269,16 @@ def verify_guardrails(user_input: str) -> tuple[bool, str]:
         logger.warning("[GUARDRAILS] Rejected: input exceeds 4000 char limit.")
         return False, "Clinical notes exceed the 4,000-character limit."
 
-    lower = user_input.lower()
+    lower = re.sub(r"\s+", " ", user_input.lower())
     for pattern in INJECTION_PATTERNS:
-        if pattern in lower:
+        hit = re.search(pattern, lower)
+        if hit:
             logger.warning(
-                "[GUARDRAILS] INJECTION ATTEMPT DETECTED. Pattern='%s'", pattern
+                "[GUARDRAILS] INJECTION ATTEMPT DETECTED. Pattern='%s'", hit.group(0)
             )
             return False, (
                 f"Input rejected: potential prompt injection detected "
-                f"(pattern: '{pattern}'). Please rephrase your clinical notes."
+                f"(pattern: '{hit.group(0).strip()}'). Please rephrase your clinical notes."
             )
 
     logger.info("[GUARDRAILS] Input cleared. Proceeding to analysis.")
@@ -299,38 +312,48 @@ def load_patient_expression(patient_id: str) -> dict[str, float]:
 
 def ingest_csv_expression(patient_id: str, csv_data: str) -> int:
     """
-    Parse a CSV string (gene_id,tpm_value per line) and upsert into patient_expression.
-    Returns the number of genes inserted/updated.
+    Parse a CSV string (gene_id,tpm_value per line) and REPLACE the patient's
+    expression profile with it, in a single transaction. Genes from a previous
+    upload are removed: mixing two samples would produce ratios nobody measured.
+    If no row is valid the stored profile is left untouched.
+    Returns the number of genes stored.
     """
     logger.info("[DB] Ingesting CSV expression data for patient %s.", _log_pid(patient_id))
+    profile: dict[str, float] = {}
+    for line_no, line in enumerate(csv_data.strip().splitlines(), start=1):
+        line = line.strip()
+        if not line or line.lower().startswith("gene"):
+            continue  # skip blank / header
+        parts = line.split(",")
+        if len(parts) < 2:
+            logger.warning("[DB] Line %d skipped (malformed): '%.40s…'", line_no, line[:40])
+            continue
+        try:
+            tpm_val = float(parts[1].strip())
+        except ValueError:
+            logger.warning("[DB] Line %d skipped (bad TPM): '%.40s…'", line_no, line[:40])
+            continue
+        profile[canonical_gene(parts[0])] = tpm_val
+
+    if not profile:
+        logger.error("[DB] CSV ingestion: no valid rows. Stored profile unchanged.")
+        return 0
+
     conn = _get_connection()
-    inserted = 0
     try:
-        for line_no, line in enumerate(csv_data.strip().splitlines(), start=1):
-            line = line.strip()
-            if not line or line.lower().startswith("gene"):
-                continue  # skip blank / header
-            parts = line.split(",")
-            if len(parts) < 2:
-                logger.warning("[DB] Line %d skipped (malformed): '%.40s…'", line_no, line[:40])
-                continue
-            gene_id  = parts[0].strip().upper()
-            try:
-                tpm_val = float(parts[1].strip())
-            except ValueError:
-                logger.warning("[DB] Line %d skipped (bad TPM): '%.40s…'", line_no, line[:40])
-                continue
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO patient_expression (patient_id, gene_id, tpm_value)
-                VALUES (?, ?, ?)
-                """,
-                (patient_id, gene_id, tpm_val),
+        with conn:  # commit, or rollback on any error
+            removed = conn.execute(
+                "DELETE FROM patient_expression WHERE patient_id = ?", (patient_id,)
+            ).rowcount
+            conn.executemany(
+                "INSERT INTO patient_expression (patient_id, gene_id, tpm_value) VALUES (?, ?, ?)",
+                [(patient_id, gene, tpm) for gene, tpm in profile.items()],
             )
-            inserted += 1
-        conn.commit()
-        logger.info("[DB] CSV ingestion complete. %d genes loaded.", inserted)
-        return inserted
+        logger.info(
+            "[DB] CSV ingestion complete. %d genes loaded, %d previous replaced.",
+            len(profile), removed,
+        )
+        return len(profile)
     finally:
         conn.close()
 
@@ -397,10 +420,16 @@ def _compute_z_score(r_patient: float, mean_healthy: float, std_healthy: float) 
     return (r_patient - mean_healthy) / std_healthy
 
 
+def _threshold(z_threshold: float | None) -> float:
+    """Umbral de esta corrida, o el configurado por SNT_Z_THRESHOLD si no se indica."""
+    return Z_THRESHOLD if z_threshold is None else z_threshold
+
+
 def _classify_anomaly(
     z_score: float,
     ratio_patient: float,
     ratio_healthy: float,
+    z_threshold: float | None = None,
 ) -> str:
     """
     Map a Z-score to an SNT anomaly type:
@@ -408,9 +437,10 @@ def _classify_anomaly(
       SATELLITE_CAPTURE : free gene drawn into hub control (z << -2.5)
       HUB_COLLAPSE      : hub loses global control of regulon (hub ratio collapses)
     """
-    if z_score > Z_THRESHOLD:
+    limit = _threshold(z_threshold)
+    if z_score > limit:
         return "LEAPFROG"
-    elif z_score < -Z_THRESHOLD:
+    elif z_score < -limit:
         return "SATELLITE_CAPTURE"
     else:
         # Should not be called with |Z| ≤ threshold, but guard anyway
@@ -421,6 +451,7 @@ def _classify_anomaly(
 
 def run_level1_triage(
     expression: dict[str, float],
+    z_threshold: float | None = None,
 ) -> list[TriageMatch]:
     """
     Cross-reference patient expression against disease_snt_signatures.
@@ -475,7 +506,7 @@ def run_level1_triage(
             continue
 
         z = _compute_z_score(r_patient, ref["mean_ratio"], ref["std_dev_ratio"])
-        confirmed = abs(z) > Z_THRESHOLD
+        confirmed = abs(z) > _threshold(z_threshold)
 
         match = TriageMatch(
             disease_name=disease,
@@ -508,6 +539,7 @@ def run_level1_triage(
 def run_level2_block_scanner(
     expression: dict[str, float],
     already_reported: set[tuple[str, str]],
+    z_threshold: float | None = None,
 ) -> list[SNTAnomaly]:
     """
     Chromosome-by-chromosome Z-Score sweep.
@@ -555,8 +587,8 @@ def run_level2_block_scanner(
             r_patient = sat_tpm / hub_tpm
             z = _compute_z_score(r_patient, pair["mean_ratio"], pair["std_dev_ratio"])
 
-            if abs(z) > Z_THRESHOLD:
-                atype = _classify_anomaly(z, r_patient, pair["mean_ratio"])
+            if abs(z) > _threshold(z_threshold):
+                atype = _classify_anomaly(z, r_patient, pair["mean_ratio"], z_threshold)
                 anomaly = SNTAnomaly(
                     hub_gene=hub,
                     satellite_gene=sat,
@@ -597,6 +629,7 @@ def _build_llm_prompt(
     triage_matches: list[TriageMatch],
     orphan_anomalies: list[SNTAnomaly],
     aco_results: list["ACOAResult"] | None = None,
+    z_threshold: float | None = None,
 ) -> str:
     """Construct the structured medical prompt for Claude — includes ACO-A frame.
 
@@ -661,7 +694,7 @@ CLINICAL NOTES: {clinical_notes}
   inventa un tercer eje)
 - ρ (resolución): 1 sección transversal por paciente
 - W (ventana): un punto temporal — sin trayectoria longitudinal
-- λ (umbral): |Z| > 2.5 contra baseline empírico n=40 TCGA normal-adyacente
+- λ (umbral): |Z| > {_threshold(z_threshold):g} contra baseline empírico n=40 TCGA normal-adyacente
 Lo reportado es una sombra Π_θ bajo ESTE marco: distinta patología puede
 producir la misma sombra. Cita siempre el Z medido y el tier de evidencia
 (EMPIRICAL_5EVENT = firmas del muro de 5 eventos, n=2,746 pacientes TCGA;
@@ -670,7 +703,7 @@ cohortes). NO reportes la columna legacy de "confidence" como probabilidad.
 
 === SNT TWO-LEVEL ANALYSIS RESULTS ===
 
-LEVEL 1 — CONFIRMED DISEASE SIGNATURES (|Z| > 2.5):
+LEVEL 1 — CONFIRMED DISEASE SIGNATURES (|Z| > {_threshold(z_threshold):g}):
 {confirmed_text}
 
 LEVEL 1 — TENTATIVE MATCHES (sub-threshold):
@@ -708,6 +741,7 @@ def call_llm_for_diagnosis(
     triage_matches: list[TriageMatch],
     orphan_anomalies: list[SNTAnomaly],
     aco_results: list[ACOAResult] | None = None,
+    z_threshold: float | None = None,
 ) -> str:
     """
     Send the genomic analysis context to Claude via OpenRouter.
@@ -723,7 +757,7 @@ def call_llm_for_diagnosis(
         )
 
     prompt = _build_llm_prompt(
-        patient_id, clinical_notes, triage_matches, orphan_anomalies, aco_results
+        patient_id, clinical_notes, triage_matches, orphan_anomalies, aco_results, z_threshold
     )
     logger.debug("[LLM] Prompt length: %d characters.", len(prompt))
 
@@ -779,8 +813,10 @@ def _post_mock(endpoint: str, payload: dict[str, Any]) -> str:
         resp = requests.post(url, json=payload, timeout=15)
         resp.raise_for_status()
         data = resp.json()
-        logger.info("[NOTIFY] Mock response: %s", data)
-        return data.get("id", data.get("message_id", "unknown"))
+        response_id = data.get("id", data.get("message_id", "unknown"))
+        # SECURITY: el cuerpo repite el asunto, que lleva el ID del paciente.
+        logger.info("[NOTIFY] Mock response ID: %s", response_id)
+        return response_id
     except requests.exceptions.RequestException as exc:
         logger.error("[NOTIFY] Mock service call failed (%s): %s", url, exc)
         return f"MOCK_ERROR:{exc}"
@@ -1115,6 +1151,7 @@ def run_full_analysis(
     patient_id: str,
     clinical_notes: str,
     csv_content: Optional[str] = None,
+    z_threshold: Optional[float] = None,
 ) -> AnalysisReport:
     """
     Main entry point for the SNT Two-Level Analysis pipeline.
@@ -1150,7 +1187,7 @@ def run_full_analysis(
     expression = load_patient_expression(patient_id)
     if not expression:
         msg = f"No expression data found for patient '{patient_id}'. Upload a CSV or use DEMO-PX-001."
-        logger.error("[PIPELINE] %s", msg)
+        logger.error("[PIPELINE] No expression data for patient %s.", _log_pid(patient_id))
         report.error = msg
         return report
 
@@ -1158,7 +1195,8 @@ def run_full_analysis(
 
     # Step 2: Level 1 Triage
     logger.info("[PIPELINE] ── LEVEL 1 TRIAGE ──────────────────────────")
-    triage_matches = run_level1_triage(expression)
+    logger.info("[PIPELINE] Z threshold: %g", _threshold(z_threshold))
+    triage_matches = run_level1_triage(expression, z_threshold)
     report.triage_matches = triage_matches
     confirmed = [m for m in triage_matches if m.confirmed]
     logger.info(
@@ -1169,7 +1207,7 @@ def run_full_analysis(
     # Step 3: Level 2 Deep Scan
     logger.info("[PIPELINE] ── LEVEL 2 DEEP SCANNER ────────────────────")
     already = {(m.hub_gene, m.satellite_gene) for m in triage_matches}
-    orphans = run_level2_block_scanner(expression, already)
+    orphans = run_level2_block_scanner(expression, already, z_threshold)
     report.orphan_anomalies = orphans
     logger.info("[PIPELINE] Level 2 complete. %d orphan anomalies.", len(orphans))
 
@@ -1185,7 +1223,7 @@ def run_full_analysis(
     # Step 4: LLM Diagnosis
     logger.info("[PIPELINE] ── LLM DIAGNOSIS ──────────────────────────")
     diagnosis = call_llm_for_diagnosis(
-        patient_id, clinical_notes, triage_matches, orphans, aco_results
+        patient_id, clinical_notes, triage_matches, orphans, aco_results, z_threshold
     )
     report.llm_diagnosis = diagnosis
 
@@ -1215,7 +1253,7 @@ def run_full_analysis(
     elapsed = time.time() - t_start
     logger.info("=" * 70)
     logger.info(
-        "[PIPELINE] Analysis complete for %s in %.2f seconds.", patient_id, elapsed
+        "[PIPELINE] Analysis complete for %s in %.2f seconds.", _log_pid(patient_id), elapsed
     )
     logger.info("=" * 70)
 

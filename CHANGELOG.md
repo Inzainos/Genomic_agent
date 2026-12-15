@@ -41,8 +41,32 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 - UI Streamlit con `/data` montado: demo, Test Pad y subida de CSV sin excepciones.
 - NO verificado: build de Docker (servicio apagado), OpenRouter y Telegram reales.
 
-### Pendiente
-- Ver "Estado medido" en el README.
+---
+
+## 2026-12-15 (2) — Auditoría: resto de errores técnicos
+
+### Fixed
+- **Símbolos HGNC y TGFb1/2 por CSV** no cruzaban con el panel (41 de 51 pares
+  alcanzables). Se normalizan con el mismo mapeo con que se derivó el baseline.
+- **Recargar un paciente mezclaba muestras**: ahora el CSV nuevo reemplaza el perfil
+  en una transacción; si no trae filas válidas, no se toca nada.
+- **Umbral**: el slider y `--z-threshold` no tenían efecto. Ahora viajan como
+  parámetro hasta L1, L2 y el prompt. `--mode gene` falla explícitamente.
+- **5-Event Wall**: la UI y `/tcga/wall_summary` reventaban con el JSON v2 real.
+- **ID de paciente en claro en logs** de mocks, sanitizador, ingesta y pipeline.
+- **UI**: cuenta solo notificaciones entregadas; rutas `/data` fijas eliminadas, corre
+  nativa en Kali. `SNT_LOG_LEVEL` ya llega al contenedor.
+- **Guardrails** con contexto y en español: ya no rechazan "gastric bypass".
+- **`hpa_db_builder.py`** duplicaba referencia y firmas en cada corrida (27 → 54) y
+  mezclaba el baseline sintético con el de HPA. `requests` faltaba en su imagen.
+- **`snt_pipeline.py` / `tcga_download_compress.py`**: rutas fijas de otra máquina.
+  Usan `TCGA_DATA_DIR`, `SNT_OUT_DIR`, `SNT_LOG_DIR`; sin datos no pisan resultados.
+  SQLite seudonimizaba dos veces (IDs distintos a los del JSON); la sal ya se usa.
+- **Dependencias**: streamlit 1.35.0 → 1.54.0, requests 2.32.3 → 2.33.0 (5 avisos).
+
+### Verificación (medida, no leída)
+- 67/67 tests verdes; contra el commit anterior fallan 24. Docker, OpenRouter y
+  Telegram reales siguen sin verificar.
 
 ---
 

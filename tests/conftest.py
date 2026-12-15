@@ -16,7 +16,8 @@ os.environ["SNT_DATA_DIR"] = str(_TMP)
 os.environ["SNT_Z_THRESHOLD"] = "2.5"
 for _var in ("OPENROUTER_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"):
     os.environ[_var] = ""
-sys.path[:0] = [str(ROOT / "agent_core"), str(ROOT / "genomic_database")]
+sys.path[:0] = [str(ROOT / "agent_core"), str(ROOT / "genomic_database"),
+                str(ROOT / "mock_services")]
 
 import agent_logic  # noqa: E402
 import db_builder  # noqa: E402
@@ -44,6 +45,7 @@ class FakeHTTP:
     def __init__(self):
         self.calls = {}
         self.llm_error = None
+        self.mock_body = {"id": "MOCK-1"}
         self.llm_body = {"choices": [{"message": {"content": "diagnóstico"}}]}
 
     def post(self, url, **kwargs):
@@ -51,7 +53,7 @@ class FakeHTTP:
         is_llm = "openrouter.ai" in url
         if is_llm and self.llm_error:
             raise self.llm_error
-        body = self.llm_body if is_llm else {"id": "MOCK-1"}
+        body = self.llm_body if is_llm else self.mock_body
 
         class _Resp:
             def raise_for_status(self):

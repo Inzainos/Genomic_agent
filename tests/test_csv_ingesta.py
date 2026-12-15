@@ -7,7 +7,7 @@ import pytest
 
 import agent_logic
 import run_ingesta
-from data_sanitizer import DataSanitizer
+from data_sanitizer import HGNC_TO_PANEL, DataSanitizer
 
 ROOT = Path(__file__).resolve().parents[1]
 TCGA_CSV = ROOT / "analysis/real_patient_validation/tcga_BH_A18H_snt_panel_tpm.csv"
@@ -66,7 +66,7 @@ def test_cli_con_paciente_tcga_real(http):
     report = run_ingesta.run_single("TCGA", "nota", csv_path=TCGA_CSV)
     assert report.error is None
     with open(TCGA_CSV) as f:
-        esperado = {r["gene_id"].upper(): float(r["tpm_value"]) for r in csv.DictReader(f)}
+        esperado = {r["gene_id"]: float(r["tpm_value"]) for r in csv.DictReader(f)}
     assert agent_logic.load_patient_expression("TCGA") == pytest.approx(esperado)
     assert any(m.confirmed for m in report.triage_matches)
 
@@ -81,3 +81,23 @@ def test_cli_no_analiza_otros_datos_si_el_csv_falla(tmp_path, monkeypatch, http,
         run_ingesta.main()
     assert exc.value.code == 1
     assert http.calls == {}  # ni LLM ni notificaciones
+
+
+def test_csv_con_simbolos_hgnc_evalua_lo_mismo_que_el_panel(http):
+    demo = agent_logic.load_patient_expression("DEMO-PX-001")
+    hgnc = {panel: oficial for oficial, panel in HGNC_TO_PANEL.items()}
+    raw = "gene_id,tpm_value\n" + "\n".join(f"{hgnc.get(g, g)},{v}" for g, v in demo.items())
+    genes, _ = clean(raw)
+    assert genes == demo
+
+
+def test_recargar_paciente_reemplaza_el_perfil_anterior():
+    agent_logic.ingest_csv_expression("PX", "MYC,100\nCDK4,9999\n")
+    agent_logic.ingest_csv_expression("PX", "MYC,50\n")
+    assert agent_logic.load_patient_expression("PX") == {"MYC": 50.0}
+
+
+def test_csv_sin_filas_validas_no_borra_el_perfil():
+    antes = agent_logic.load_patient_expression("DEMO-PX-001")
+    assert agent_logic.ingest_csv_expression("DEMO-PX-001", "basura") == 0
+    assert agent_logic.load_patient_expression("DEMO-PX-001") == antes

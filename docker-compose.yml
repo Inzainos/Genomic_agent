@@ -84,6 +84,7 @@ services:
       # ── Database
       SNT_DB_PATH:        /data/snt_genomic.db
       SNT_Z_THRESHOLD:    ${SNT_Z_THRESHOLD:-2.5}
+      SNT_LOG_LEVEL:      ${SNT_LOG_LEVEL:-INFO}
       # ── LLM
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
       LLM_MODEL:          ${LLM_MODEL:-anthropic/claude-3.5-sonnet}

@@ -435,6 +435,18 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
 
+    # INSERT OR IGNORE necesita una restricción contra la cual chocar: sin ella cada
+    # corrida volvía a sembrar las firmas. Dedup (conserva el id mínimo) + índice.
+    cur.execute("""
+        DELETE FROM disease_protein_snt_signatures WHERE id NOT IN (
+            SELECT MIN(id) FROM disease_protein_snt_signatures
+            GROUP BY disease_name, hub_protein, satellite_protein)
+    """)
+    cur.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS ux_disease_protein_signature
+        ON disease_protein_snt_signatures(disease_name, hub_protein, satellite_protein)
+    """)
+
     conn.commit()
     logger.info("Schema created: 6 tables.")
 
@@ -543,6 +555,10 @@ def insert_hpa_rows(conn: sqlite3.Connection, rows: list[dict]) -> int:
     """Bulk insert HPA rows into hpa_protein_reference."""
     logger.info("[HPA] Inserting %d rows into hpa_protein_reference...", len(rows))
     cur = conn.cursor()
+    # Tablas derivadas de la fuente: se reconstruyen completas en una transacción.
+    # Acumular duplicaba filas y mezclaba el baseline sintético con el de HPA.
+    cur.execute("DELETE FROM hpa_protein_reference")
+    cur.execute("DELETE FROM protein_baseline_stats")
     inserted = 0
     for i, r in enumerate(rows):
         cur.execute(
@@ -558,7 +574,6 @@ def insert_hpa_rows(conn: sqlite3.Connection, rows: list[dict]) -> int:
         )
         inserted += 1
         if inserted % 10000 == 0:
-            conn.commit()
             logger.info("[HPA] Inserted %d rows so far...", inserted)
 
     conn.commit()

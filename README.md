@@ -138,11 +138,6 @@ midió ejecutando y que todavía **no** cumple ese diseño:
 | Firmas `EMPIRICAL_5EVENT` sin par en el baseline | 19 de 44 nunca se evalúan |
 | "Confirmada" solo mira \|Z\|, no la dirección esperada | 12 de 28 firmas direccionales con signo contrario (9 pacientes TCGA) |
 | Especificidad del oráculo | 89 % de 976 tumores de mama dan positivo a GBM |
-| Símbolos HGNC oficiales (`MAP2K1`, `BBC3`…) y `TGFb1/2` por CSV | no cruzan con el panel; 41 de 51 pares alcanzables con HGNC |
-| Recargar un paciente con otro CSV | conserva genes de la carga anterior |
-| Slider de umbral, `--z-threshold` y `--mode gene` | sin efecto; usar `SNT_Z_THRESHOLD` antes de arrancar |
-| `/tcga/wall_summary` y pestaña 5-Event Wall con el JSON real | fallan por formato; en Docker usan datos fijos |
-| ID de paciente en logs | aparece en claro en mocks, sanitizador e ingesta |
 
 Desde la regla 8 (2026-10-26) los huérfanos de las rondas 1 y 2 son 13 y 12.75
 (antes 14 y 13.75). La cohorte de 976 no se ha vuelto a correr.
@@ -154,11 +149,12 @@ Desde la regla 8 (2026-10-26) los huérfanos de las rondas 1 y 2 son 13 y 12.75
 ## Tests
 
 ```bash
-pip install -r agent_core/requirements.txt -r requirements-dev.txt   # Python 3.10
+# Python 3.10
+pip install -r agent_core/requirements.txt -r mock_services/requirements.txt -r requirements-dev.txt
 python -m pytest tests -q -rs
 ```
 
-Usan una BD temporal, sin red ni credenciales.
+Usan una BD temporal, sin red externa ni credenciales.
 
 ---
 
@@ -191,7 +187,7 @@ For the complete step-by-step guide including demo walkthrough and CSV format, s
 
 Every user input is validated before reaching the LLM:
 
-- **Injection pattern blacklist** — 16 known prompt injection signatures neutralised
+- **Injection pattern blacklist** — context-aware prompt-injection patterns in English and Spanish; clinical phrases such as "gastric bypass" are accepted
 - **Length cap** — inputs over 4,000 characters are rejected
 - **Empty input guard** — blank submissions are blocked at the API layer
 - **No raw passthrough** — user text is wrapped in a structured medical prompt, never inserted as system instructions

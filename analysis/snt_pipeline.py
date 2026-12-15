@@ -12,23 +12,31 @@ import csv
 import json
 import hashlib
 import logging
+import os
 import sqlite3
+import sys
 from pathlib import Path
 from collections import defaultdict
 import statistics
 import itertools
 
+# Rutas: ver .env.example. Por defecto, relativas al repo.
+HERE     = Path(__file__).resolve().parent
+DATA_DIR = Path(os.getenv('TCGA_DATA_DIR') or HERE.parent / 'tcga_data')
+OUT_DIR  = Path(os.getenv('SNT_OUT_DIR') or HERE / 'results')
+LOG_DIR  = Path(os.getenv('SNT_LOG_DIR') or HERE.parent / 'logs')
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
 logging.basicConfig(
-    filename='/home/user/workspace/snt_pipeline.log',
+    filename=LOG_DIR / 'snt_pipeline.log',
     level=logging.INFO,
     format='%(asctime)s %(levelname)s %(message)s'
 )
 log = logging.getLogger(__name__)
 
 # ── CONFIGURACIÓN ────────────────────────────────────────────────────────────
-COMP_DIR = Path('/home/user/workspace/tcga_data/compressed')
-OUT_DIR  = Path('/home/user/workspace/tcga_results')
-OUT_DIR.mkdir(exist_ok=True)
+COMP_DIR = DATA_DIR / 'compressed'
 COHORTS  = ['BRCA', 'LUAD', 'GBM', 'COAD']
 Z_THRESH = 2.5   # umbral de anomalía topológica
 
@@ -77,8 +85,9 @@ def load_cohort(cohort: str) -> list[dict]:
 
 
 def _pseudo_id(case_id: str) -> str:
-    """Generate a stable pseudonymized identifier from the original case ID."""
-    digest = hashlib.sha256(case_id.encode('utf-8')).hexdigest()
+    """Stable pseudonymized identifier, salted with SNT_PSEUDO_SALT when set."""
+    salt = os.getenv('SNT_PSEUDO_SALT', '')
+    digest = hashlib.sha256((salt + case_id).encode('utf-8')).hexdigest()
     return f"pseudo-{digest[:16]}"
 
 
@@ -148,6 +157,9 @@ def run_pipeline():
         log.info(f"[{cohort}] baseline genes: {len(baseline)}")
 
     print(f"\nTotal pacientes: {len(all_patients)}", flush=True)
+    if not all_patients:
+        # Sin datos no se escribe nada: pisaría los resultados publicados.
+        sys.exit(f"Sin pacientes en {COMP_DIR}. Define TCGA_DATA_DIR. No se escribió nada.")
 
     # ── Detectar anomalías por paciente ─────────────────────────────────────
     print("\nDetectando anomalías topológicas...", flush=True)
@@ -327,7 +339,7 @@ def save_to_sqlite(patient_results, wall):
     c.execute('DELETE FROM patient_anomalies')
     c.executemany(
         'INSERT INTO patient_anomalies VALUES (?,?,?,?,?)',
-        [(_pseudo_id(r['case_id']), r['cohort'], r['n_anomalies'],  # SECURITY: pseudonymized
+        [(r['case_id'], r['cohort'], r['n_anomalies'],  # ya seudonimizado en run_pipeline
           json.dumps(r['anomalies']), r['friction'])
          for r in patient_results]
     )

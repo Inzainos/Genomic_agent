@@ -51,6 +51,22 @@ TPM_MIN    = 0.0
 TPM_MAX    = 1_000_000.0   # biological ceiling for TPM
 
 
+# Símbolo oficial HGNC (en mayúsculas) → nombre que usa el panel SNT. Mismo mapeo
+# con el que se derivó el baseline (analysis/baseline_derivation/). PI3K no tiene
+# equivalente: es una familia de genes, no un símbolo.
+HGNC_TO_PANEL: dict[str, str] = {
+    "MAP2K1": "MEK1", "MAP2K2": "MEK2", "MAPK3": "ERK1", "MAPK1": "ERK2",
+    "EIF4EBP1": "4EBP1", "BBC3": "PUMA", "RPS6KB1": "S6K1",
+    "TGFB1": "TGFb1", "TGFB2": "TGFb2",
+}
+
+
+def canonical_gene(gene_id: str) -> str:
+    """Normalise a gene symbol to the exact spelling used by the SNT panel."""
+    symbol = gene_id.strip().upper()
+    return HGNC_TO_PANEL.get(symbol, symbol)
+
+
 # ── Data classes ──────────────────────────────────────────────────────────────
 
 @dataclass
@@ -169,7 +185,7 @@ class DataSanitizer:
 
         Args:
             raw_input : Raw CSV string (gene_id, tpm_value columns)
-            patient_id: Used in log messages for traceability
+            patient_id: Kept for API compatibility; never logged (PHI)
 
         Returns:
             (clean_df, report)
@@ -180,8 +196,7 @@ class DataSanitizer:
         report.rules_applied = len(rules)
 
         logger.info(
-            "[SANITIZER] Starting sanitization for patient '%s' (%d chars input).",
-            patient_id, len(raw_input),
+            "[SANITIZER] Starting sanitization (%d chars input).", len(raw_input),
         )
 
         # ── Stage 1: Parse raw CSV ────────────────────────────────────────────
@@ -198,12 +213,12 @@ class DataSanitizer:
         report.repairs_made = repairs
         logger.info("[SANITIZER] Stage 2 — %d repairs applied.", repairs)
 
-        # ── Stage 3: Uppercase normalisation ─────────────────────────────────
+        # ── Stage 3: Gene symbol normalisation (case + HGNC → panel) ──────────
         before = df["gene_id"].copy()
-        df["gene_id"] = df["gene_id"].str.strip().str.upper()
-        changed = (df["gene_id"] != before.str.strip().str.upper()).sum()
+        df["gene_id"] = df["gene_id"].map(canonical_gene)
+        changed = int((df["gene_id"] != before).sum())
         if changed:
-            logger.debug("[SANITIZER] Stage 3 — Uppercased %d gene IDs.", changed)
+            logger.info("[SANITIZER] Stage 3 — %d gene IDs normalised.", changed)
 
         # ── Stage 3b: Text → number; drop what is not a valid measurement ─────
         # Un TPM no numérico, infinito o negativo NO es un cero medido (regla 8):
