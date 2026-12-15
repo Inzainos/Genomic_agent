@@ -147,7 +147,7 @@ Lo que todavía **no** cumple el diseño:
 |---|---|
 | Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
 | El baseline solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma |
-| ¿Aporta la estructura hub-satélite más que pares al azar? | no se demuestra en 11 cánceres: AUC 0.946 contra 0.939, p=0.20 |
+| ¿Aporta la estructura hub-satélite más que pares al azar? | **no**: con las conexiones revueltas da igual (AUC 0.9685 contra 0.9684, p=0.51), [`RESULTS.md`](analysis/pair_discovery/RESULTS.md) |
 | Validación fuera de TCGA | sin hacer |
 | "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
 
@@ -262,6 +262,7 @@ snt-genomic-analyzer/
     ├── results/                # Aggregated pipeline outputs (no raw PHI)
     ├── baseline_derivation/    # Empirical BASELINE_NETWORK from n=40 healthy TCGA samples
     ├── validity_audit/         # Falsos positivos, AUC, especificidad y comparación de motores
+    ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
     ├── pan_cancer/             # Protocolo y estudio en 12 cánceres, cada uno contra su tejido sano
     └── real_patient_validation/ # Round 1 (TCGA-BH-A18H) + round2/ (8 patients) + scale_976/ (976 patients)
 ```

@@ -4,6 +4,18 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (6) — ¿Importa la conexión hub-satélite?
+
+### Added
+- `analysis/pair_discovery/`: protocolo previo, análisis y resultados en 1,200 tumores nuevos.
+
+### Resultado (medido, no leído)
+- **La conexión no aporta a la detección**: red real 0.9685 contra revuelta 0.9684 (p=0.51).
+- Elegir pares con datos mejora a los 50 actuales (+0.020, p=0.002 con Holm), pero lo mismo
+  logran las conexiones revueltas. El motor y sus pares no se cambiaron.
+
+---
+
 ## 2026-12-15 (5) — Protocolo del estudio en 12 cánceres
 
 ### Added
