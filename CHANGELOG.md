@@ -4,6 +4,19 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (8) — Próstata en tres estudios de GEO
+
+### Added
+- `analysis/prostate_validation/`: protocolo previo, análisis, control con genes conocidos y
+  resultados en 270 pacientes de GSE201284, GSE183019 y GSE237995.
+
+### Resultado (medido, no leído)
+- **Próstata es un punto débil real**: AUC medio 0.655 con los 50 SNT y 0.708 con los 50
+  nuevos (TCGA había dado 0.747). Un solo gen conocido, AMACR, da de 0.816 a 0.916.
+- La conexión hub-satélite no aporta (p=0.50). Motor sin cambios.
+
+---
+
 ## 2026-12-15 (7) — Validación fuera de TCGA
 
 ### Added

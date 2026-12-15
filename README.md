@@ -147,7 +147,8 @@ Lo que todavía **no** cumple el diseño:
 |---|---|
 | Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
 | El baseline solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma |
-| ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042) |
+| ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042), [no en próstata](analysis/prostate_validation/RESULTS.md) (p=0.50) |
+| Cáncer de próstata | punto débil confirmado: AUC 0.655 en 270 pacientes de GEO; un solo gen (AMACR) da de 0.816 a 0.916 |
 | Usarlo en otro laboratorio sin recalibrar | no sirve: marca de 2.7 % a 85 % de los sanos |
 | "2,746 pacientes" del corpus TCGA | son archivos de muestra: ≈2,364 pacientes, 218 muestras sanas incluidas |
 
@@ -155,7 +156,8 @@ Con cada cáncer contra su propio tejido sano, los pares desviados separan tumor
 los 12 tejidos (AUC 0.747 a 0.999): [`RESULTS.md`](analysis/pan_cancer/RESULTS.md).
 
 Fuera de TCGA se repite en 9 de 9 cánceres (AUC medio 0.923):
-[`RESULTS.md`](analysis/external_validation/RESULTS.md).
+[`RESULTS.md`](analysis/external_validation/RESULTS.md). Próstata, que no estaba en esa
+validación, sale mal: [`RESULTS.md`](analysis/prostate_validation/RESULTS.md).
 
 Detalle y método en [`VALIDITY_AUDIT.md`](analysis/validity_audit/VALIDITY_AUDIT.md).
 
@@ -267,6 +269,7 @@ snt-genomic-analyzer/
     ├── validity_audit/         # Falsos positivos, AUC, especificidad y comparación de motores
     ├── external_validation/    # CPTAC-3 y REBC-THYR: 1,452 pacientes fuera de TCGA
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
+    ├── prostate_validation/    # Próstata en tres estudios de GEO: punto débil confirmado
     ├── pan_cancer/             # Protocolo y estudio en 12 cánceres, cada uno contra su tejido sano
     └── real_patient_validation/ # Round 1 (TCGA-BH-A18H) + round2/ (8 patients) + scale_976/ (976 patients)
 ```
