@@ -16,6 +16,7 @@ Author  : SNT Genomic Analyzer Team
 License : MIT
 """
 
+import json
 import logging
 import os
 import sqlite3
@@ -438,6 +439,52 @@ UPDATE diseases SET evidence_tier = CASE WHEN disease_name LIKE '%_5EW_%'
 UPDATE genes SET chromosome = chromosome WHERE chromosome IS NOT NULL;
 """
 
+# Referencias sanas por tejido Y laboratorio (analysis/tissue_references/). Sustituyen a
+# baseline_network_reference (solo mama) como fuente de media y desviación; esa tabla
+# sigue siendo la lista de pares y cromosomas del panel SNT.
+REFERENCES_PATH = Path(__file__).resolve().parent / "tissue_references.json"
+REFERENCE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS tissue_references (
+    reference_id TEXT PRIMARY KEY,
+    tissue       TEXT NOT NULL,
+    source       TEXT NOT NULL,      -- estudio o laboratorio: no intercambiable con otro
+    processing   TEXT NOT NULL,
+    control      TEXT NOT NULL,      -- qué se usó como sano
+    n_healthy    INTEGER NOT NULL CHECK(n_healthy > 1),
+    z_threshold  REAL NOT NULL       -- el corte solo vale con este umbral
+);
+CREATE TABLE IF NOT EXISTS reference_pairs (
+    reference_id     TEXT NOT NULL REFERENCES tissue_references(reference_id),
+    panel            TEXT NOT NULL CHECK(panel IN ('SNT', 'SELECTED')),
+    hub_gene         TEXT NOT NULL,
+    satellite_gene   TEXT NOT NULL,
+    mean_log2_ratio  REAL,           -- NULL: ese laboratorio no midió el par
+    std_log2_ratio   REAL CHECK(std_log2_ratio > 0),
+    hub_mean_tpm     REAL,
+    log2_pseudocount REAL NOT NULL,
+    PRIMARY KEY (reference_id, panel, hub_gene, satellite_gene)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS reference_cutoffs (
+    reference_id          TEXT NOT NULL REFERENCES tissue_references(reference_id),
+    panel                 TEXT NOT NULL CHECK(panel IN ('SNT', 'SELECTED')),
+    cut_pairs             INTEGER NOT NULL,
+    healthy_above_cut_pct REAL NOT NULL,
+    healthy_mean REAL NOT NULL, healthy_min REAL NOT NULL, healthy_max REAL NOT NULL,
+    PRIMARY KEY (reference_id, panel)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS reference_performance (
+    reference_id TEXT NOT NULL REFERENCES tissue_references(reference_id),
+    panel        TEXT NOT NULL CHECK(panel IN ('SNT', 'SELECTED')),
+    disease      TEXT NOT NULL,
+    n_cases      INTEGER NOT NULL,
+    auc REAL NOT NULL, auc_low REAL NOT NULL, auc_high REAL NOT NULL,
+    cut_pairs    INTEGER NOT NULL,
+    detected_pct REAL NOT NULL,
+    cases_mean REAL NOT NULL, cases_min REAL NOT NULL, cases_max REAL NOT NULL,
+    PRIMARY KEY (reference_id, panel, disease)
+) WITHOUT ROWID;
+"""
+
 
 def create_schema(conn: sqlite3.Connection) -> None:
     """Create the SNT tables, indexes and triggers if they do not exist."""
@@ -555,8 +602,8 @@ def create_schema(conn: sqlite3.Connection) -> None:
     cursor.execute("CREATE INDEX IF NOT EXISTS ix_timeseries_patient_timepoint "
                    "ON patient_expression_timeseries(patient_id, timepoint)")
     conn.commit()
-    conn.executescript("BEGIN;" + NORMALIZED_SCHEMA + "COMMIT;")
-    logger.info("Schema created successfully (8 tables).")
+    conn.executescript("BEGIN;" + NORMALIZED_SCHEMA + REFERENCE_SCHEMA + "COMMIT;")
+    logger.info("Schema created successfully (12 tables).")
 
 
 
@@ -660,6 +707,32 @@ def seed_baseline(conn: sqlite3.Connection) -> int:
     return inserted
 
 
+def seed_tissue_references(conn: sqlite3.Connection) -> int:
+    """Load every tissue/laboratory reference. Returns how many. Safe to repeat."""
+    data = json.loads(REFERENCES_PATH.read_text(encoding="utf-8"))
+    c, z = data["log2_pseudocount"], data["z_threshold"]
+    rows = {"tissue_references": [], "reference_pairs": [], "reference_cutoffs": [],
+            "reference_performance": []}
+    for r in data["references"]:
+        rid = r["id"]
+        rows["tissue_references"].append(
+            (rid, r["tissue"], r["source"], r["processing"], r["control"], r["n_healthy"], z))
+        rows["reference_pairs"] += [(rid, *pair, c) for pair in r["pairs"]]
+        rows["reference_cutoffs"] += [
+            (rid, panel, cut["cut_pairs"], cut["healthy_above_cut_pct"],
+             *(cut["healthy"][k] for k in ("mean", "min", "max"))) for panel, cut in r["cuts"].items()]
+        rows["reference_performance"] += [
+            (rid, p["panel"], p["disease"], p["n_cases"], p["auc"], *p["ci95"], p["cut_pairs"],
+             p["detected_pct"], *(p["cases"][k] for k in ("mean", "min", "max"))) for p in r["performance"]]
+    with conn:  # todo o nada: el archivo es la fuente, la BD su copia
+        for table in reversed(rows):
+            conn.execute(f"DELETE FROM {table}")
+        for table, values in rows.items():
+            conn.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * len(values[0]))})", values)
+    logger.info("Tissue references seeded: %d.", len(data["references"]))
+    return len(data["references"])
+
+
 def seed_disease_signatures(conn: sqlite3.Connection) -> int:
     """Insert clinical oracle disease signatures. Returns rows inserted."""
     logger.info(
@@ -734,7 +807,8 @@ def verify_database(conn: sqlite3.Connection) -> None:
     logger.info("Running database verification...")
     cursor = conn.cursor()
 
-    tables = ["baseline_network_reference", "patient_expression", "disease_snt_signatures", "auto_healing_patterns", "patient_expression_timeseries", "diseases", "genes", "patients"]
+    tables = ["baseline_network_reference", "patient_expression", "disease_snt_signatures", "auto_healing_patterns", "patient_expression_timeseries", "diseases", "genes", "patients",
+              "tissue_references", "reference_pairs", "reference_cutoffs", "reference_performance"]
     for table in tables:
         cursor.execute(f"SELECT COUNT(*) FROM {table}")
         count = cursor.fetchone()[0]
@@ -807,6 +881,7 @@ def build_database() -> None:
 
         create_schema(conn)
         seed_baseline(conn)
+        seed_tissue_references(conn)
         seed_disease_signatures(conn)
         seed_demo_patient(conn)
         seed_timeseries(conn)
