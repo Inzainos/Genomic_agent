@@ -2,9 +2,9 @@
 
 ## Current Architecture Limits
 
-The current stack is designed for hackathon demonstration and single-institution clinical use. At this scale:
+The current stack is a research demonstration for one institution, not for clinical use. At this scale:
 
-- SQLite handles concurrent reads well, but write contention begins above ~50 concurrent patients
+- SQLite handles concurrent reads well, but writes wait for each other; the limit has not been measured here
 - The Streamlit server handles one analysis thread at a time per worker process
 - Mock services have no persistence — all notification history is in-memory logs
 - The LLM call is synchronous and blocks the request thread
@@ -15,7 +15,7 @@ This document describes the evolution path from the current Docker Compose deplo
 
 ## Phase 1 — Multi-Patient Concurrency (10 → 100 patients/day)
 
-**Problem**: SQLite serialises writes. Multiple simultaneous uploads corrupt `patient_expression`.
+**Problem**: SQLite serialises writes. Each upload is one transaction, so data is not corrupted, but simultaneous uploads wait.
 
 **Solution**: Replace SQLite with PostgreSQL.
 
@@ -31,9 +31,10 @@ This document describes the evolution path from the current Docker Compose deplo
       - pg_data:/var/lib/postgresql/data
 ```
 
-The `db_builder.py` schema is already parameterised — switching the connection string in `agent_logic.py` from `sqlite3` to `psycopg2` requires changing two lines.
+The schema and queries use SQLite syntax (triggers, `INSERT OR IGNORE`, `?` parameters): they have to be
+ported and tested against PostgreSQL. Not done yet.
 
-**Problem**: Streamlit blocks on the LLM call (up to 30s per patient).
+**Problem**: Streamlit blocks on the LLM call (22–192 s per report, measured).
 
 **Solution**: Introduce a task queue. Replace the synchronous `run_full_analysis()` call with a Celery task dispatched to a Redis broker.
 
@@ -49,7 +50,7 @@ User submits → FastAPI endpoint → Celery.delay(run_full_analysis) → Return
 
 ## Phase 2 — High-Throughput Research (100 → 10,000 patients/day)
 
-**Problem**: Level 2 Block Scanner is sequential per patient. At 10,000 patients × 10 chromosomes = 100,000 scan jobs/day.
+**Problem**: Level 2 Block Scanner is sequential per patient. At 10,000 patients × 11 chromosomes = 110,000 scan jobs/day. The whole scan takes milliseconds per patient, so measure before distributing it.
 
 **Solution**: Replace the for-loop with a distributed chromosome job queue.
 

@@ -18,11 +18,6 @@ Levanta el sistema completo en 5 minutos. Sin Python, sin pip, sin dependencias 
 cd genomic_agent
 ```
 
-> Rama activa: `main` (la antigua `genomic-agent-v3` quedó fusionada en main del repo SNT el 2026-10-20 — todos sus fixes de seguridad ya están aquí)
-> ```bash
-> git checkout genomic-agent-v3
-> ```
-
 ## Paso 2 — Configurar
 
 ```bash
@@ -75,7 +70,7 @@ Navega a: **http://localhost:8501**
 
 ---
 
-## Demo Walkthrough (3 minutos)
+## Demo Walkthrough (5 minutos)
 
 ### Escenario: Cáncer de Mama Triple Negativo
 
@@ -103,7 +98,7 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 > la interfaz, no como evidencia. Se compara con mama sana de TCGA (113 controles). "Matched" significa que el par hub-satélite se
 > desvió en la dirección de la firma, **no** que el paciente tenga esa enfermedad.
 
-**Fila de métricas** (~3 segundos):
+**Resultado** (el cálculo tarda menos de 1 segundo, pero la pantalla espera el reporte de IA):
 - SNT pairs: **19 of 50**, arriba del corte sano de mama (8 pares)
 - Data-selected pairs: **Not evaluated** (el demo no trae esos genes)
 - Signature Pairs Matched: **8** de 25
@@ -117,7 +112,7 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 
 **Tabla Level 2** — Los demás pares SNT desviados. No son biomarcadores validados.
 
-**Tab 🧬 5-Event Wall** — Combinaciones más frecuentes en 2,746 muestras TCGA (≈2,364 pacientes). Exploratorio: sin modelo nulo ni corrección por comparaciones múltiples; no se usan para puntuar pacientes:
+**Tab 🧪 5-Event Wall** — Combinaciones más frecuentes en 2,746 muestras TCGA (≈2,364 pacientes). Exploratorio: sin modelo nulo ni corrección por comparaciones múltiples; no se usan para puntuar pacientes:
 
 | Cohorte | Patrón 5-Event | n pacientes |
 |---------|----------------|-------------|
@@ -179,6 +174,10 @@ python run_ingesta.py --list-references
 python run_ingesta.py --patient PX-001 --csv paciente.csv --reference TCGA-KIRC --notes "..."
 ```
 
+**Seguimiento:** para comparar varias muestras de la misma persona, usa el mismo Patient ID y escribe el
+día de cada una ("Day of this sample" en la pantalla, `--day` en la terminal; 0 = la primera). Todas
+deben usar la misma referencia. Repetir un día reemplaza esa muestra; la pantalla avisa antes.
+
 ### Cómo leer el resultado
 
 | Resultado | Qué significa |
@@ -202,7 +201,7 @@ docker compose logs -f agent_core
 docker compose logs -f mock_services
 ```
 
-O abre la pestaña **System Logs** en la UI de Streamlit.
+O abre la pestaña **📋 Logs** en la UI de Streamlit.
 
 ---
 

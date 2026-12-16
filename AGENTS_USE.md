@@ -20,8 +20,7 @@ Input (text + optional CSV + healthy reference: tissue and laboratory)
 
 ---
 
-> **Estado medido (2026-12-15):** los casos de uso y trazas de abajo describen el
-> comportamiento objetivo; sus valores son ilustrativos. Hoy el demo `DEMO-PX-001`
+> **Estado medido (2026-12-15):** el demo `DEMO-PX-001`
 > da 19/50 pares SNT desviados (corte sano de mama: 8), 8/25 firmas y 12 huérfanos, con
 > `MYC→CDK4 Z=+0.97` y `TP53→CDKN1A Z=-1.33` sin confirmar. Sin la referencia del tejido y
 > laboratorio de la muestra no se analiza nada. Una firma confirmada es un par hub-satélite
@@ -146,27 +145,24 @@ Every key pipeline transition has a tagged log event:
 [PIPELINE]    Top-level stage transitions with timing
 ```
 
-### Example Log Trace (single analysis run)
+### Example Log Trace
+
+Excerpt of a real run of the synthetic demo patient (2026-12-15). `CONFIRMED` means that the pair deviates
+in the direction of its signature, not a diagnosis. Patient IDs are logged as a hash.
 
 ```
-10:23:38 | INFO  | [GUARDRAILS] Input cleared. Proceeding to analysis.
-10:23:38 | INFO  | [DB] Loaded 54 gene expression values.
-10:23:38 | INFO  | [PIPELINE] ── LEVEL 1 TRIAGE ──────────────────────────
-10:23:38 | INFO  | [LEVEL-1] chr8  | Breast_Cancer_Basal_TNBC | Hub=MYC   Sat=CDK4    Z=+4.821 ✓ CONFIRMED
-10:23:38 | INFO  | [LEVEL-1] chr17 | Breast_Cancer_Basal_TNBC | Hub=TP53  Sat=CDKN1A  Z=-3.914 ✓ CONFIRMED
-10:23:38 | INFO  | [LEVEL-1] Triage complete. 8/25 signatures confirmed.
-10:23:38 | INFO  | [PIPELINE] ── LEVEL 2 DEEP SCANNER ────────────────────
-10:23:38 | INFO  | [LEVEL-2] ▶ Scanning block: chr1
-10:23:38 | INFO  | [LEVEL-2] ✓ Block chr1 complete. 2 pairs scanned, 0 anomalies.
-10:23:38 | INFO  | [LEVEL-2] ▶ Scanning block: chr3
-10:23:38 | WARNING| [LEVEL-2] ORPHAN ANOMALY | chr3 | VHL→HIF1A | Z=+2.87 | Type=LEAPFROG
-10:23:39 | INFO  | [PIPELINE] ── LLM DIAGNOSIS ──────────────────────────
-10:23:42 | INFO  | [LLM] Diagnosis received (1842 chars).
-10:23:42 | INFO  | [JIRA] ✅ Ticket created | Key=GENOMICS-4821
-10:23:42 | INFO  | [SLACK] ✅ Message delivered | Channel=#oncology-alerts
-10:23:42 | INFO  | [EMAIL] ✅ Email queued | To=oncology-team@hospital.local
-10:23:42 | INFO  | [TELEGRAM] Message sent successfully.
-10:23:42 | INFO  | [PIPELINE] Analysis complete for DEMO-PX-001 in 4.31 seconds.
+01:17:01 | INFO | [GUARDRAILS] Input cleared. Proceeding to analysis.
+01:17:01 | INFO | [DB] Loaded 54 gene expression values.
+01:17:01 | INFO | [PANEL] SNT vs TCGA-BRCA: 19/50 pairs deviate, cut-off 8, 2 missing → above the healthy cut-off
+01:17:01 | INFO | [LEVEL-1] chr8 | Disease=Breast_Cancer_Basal_TNBC            Hub=MYC      Sat=CDK4       Z=+0.965   tentative
+01:17:01 | INFO | [LEVEL-1] chr10 | Disease=Glioblastoma_GBM                    Hub=PTEN     Sat=MTOR       Z=+7.670 ✓ CONFIRMED
+01:17:01 | INFO | [LEVEL-1] Triage complete. 8/25 signatures confirmed.
+01:17:01 | INFO | [LEVEL-2] ✓ Block chr8 complete. 10 pairs scanned, 5 anomalies.
+01:17:01 | INFO | [LEVEL-2] Deep scan complete. 51 total pairs, 12 orphan anomalies detected.
+01:17:01 | INFO | [LLM] Sending request to OpenCode · nvidia/minimaxai/minimax-m3.1-flash.
+01:18:41 | INFO | [LLM] Diagnosis received (3900 chars).
+01:18:45 | INFO | [TELEGRAM] Message sent successfully.
+01:18:45 | INFO | [PIPELINE] Analysis complete for PID-46b45fd1 in 103.67 seconds.
 ```
 
 ### Viewing Logs
@@ -180,7 +176,7 @@ docker compose logs -f agent_core
 docker compose logs -f mock_services
 
 # Inside the UI
-# Navigate to the "System Logs" tab in Streamlit
+# Navigate to the "📋 Logs" tab in Streamlit
 ```
 
 ---
@@ -242,7 +238,7 @@ significa |Z| > 4.
 
 **5-Event Wall:** la hipótesis buscaba 5 o más hubs colapsados a la vez. Lo medido en 2,746 muestras
 TCGA (≈2,364 pacientes) son combinaciones de 5 genes **sobreexpresados**, sin modelo nulo; sus 19
-firmas están retiradas del oráculo (`active = 0`). Se ve en la pestaña "🧬 5-Event Wall" y en
+firmas están retiradas del oráculo (`active = 0`). Se ve en la pestaña "🧪 5-Event Wall" y en
 `GET /tcga/wall_summary`.
 
 ### Uso CLI

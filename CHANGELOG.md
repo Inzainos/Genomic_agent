@@ -23,6 +23,11 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 ### Fixed
 - El «absorbedor» de ACO-A contaba como ganancia un gen que faltaba en la primera muestra.
 
+- Al cambiar de archivo, la pantalla heredaba el día y la segunda muestra podía pisar la primera; también
+  podía perder el tejido y el laboratorio elegidos.
+- Registros de ejemplo, tiempos y nombres que no correspondían al programa. Detalle en
+  `docs/audits/2026-12-15-documentos-contra-codigo.md`; `tests/test_documentos.py` lo vigila.
+
 ### Límite
 - No se ha medido cuánto varía el conteo entre dos muestras de una misma persona sana. Sin ese dato, un
   cambio entre fechas no demuestra mejoría ni empeoramiento.

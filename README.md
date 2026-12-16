@@ -133,11 +133,11 @@ Output: other deviating pairs. They are not validated biomarkers.
 
 ## Three Anomaly Types
 
-| Type | Biological Meaning | Z-Score Direction |
+| Type | What it describes | Z-Score Direction |
 |---|---|---|
-| **LEAPFROG** | Satellite decouples upward — activates independent pathways | Z >> +2.5 |
-| **SATELLITE_CAPTURE** | Free gene drawn into hub dependency abnormally | Z << -2.5 |
-| **HUB_COLLAPSE** | Master regulator loses control of its entire regulon | Either sign, \|Z\| > 2.5 |
+| **LEAPFROG** | The satellite is high relative to its hub | Z >> +2.5 |
+| **SATELLITE_CAPTURE** | The satellite is low relative to its hub | Z << -2.5 |
+| **HUB_COLLAPSE** | Signature where the hub is expected to lose control (hypothesis) | Either sign, \|Z\| > 2.5 |
 
 ---
 
@@ -275,14 +275,13 @@ See [AGENTS_USE.md](AGENTS_USE.md) for the full security model.
 All services log to both stdout (Docker logs) and shared `/data/*.log` files:
 
 ```
-2025-01-15 10:23:41 | INFO     | SNT.AgentLogic | [LEVEL-1] ✓ CONFIRMED | chr8 | Breast_Cancer_Basal_TNBC | Hub=MYC     Sat=CDK4     Z=+4.821
-2025-01-15 10:23:41 | WARNING  | SNT.AgentLogic | [LEVEL-2] ORPHAN ANOMALY | chr12 | KRAS→ERK1 | Z=+3.104 | Type=LEAPFROG
-2025-01-15 10:23:42 | INFO     | SNT.AgentLogic | [LLM] Diagnosis received (1842 chars).
-2025-01-15 10:23:42 | INFO     | SNT.AgentLogic | [JIRA] ✅ Ticket created | Key=GENOMICS-4821
-2025-01-15 10:23:42 | INFO     | SNT.AgentLogic | [TELEGRAM] Message sent successfully.
+2026-12-16 01:17:01 | INFO | [PANEL] SNT vs TCGA-BRCA: 19/50 pairs deviate, cut-off 8, 2 missing → above the healthy cut-off
+2026-12-16 01:17:01 | INFO | [LEVEL-1] chr10 | Disease=Glioblastoma_GBM                    Hub=PTEN     Sat=MTOR       Z=+7.670 ✓ CONFIRMED
+2026-12-16 01:18:41 | INFO | [LLM] Diagnosis received (3900 chars).
+2026-12-16 01:18:45 | INFO | [PIPELINE] Analysis complete for PID-46b45fd1 in 103.67 seconds.
 ```
 
-Live logs are also visible in the **System Logs** tab of the Streamlit UI.
+Live logs are also visible in the **📋 Logs** tab of the Streamlit UI.
 
 ---
 
@@ -317,6 +316,7 @@ snt-genomic-analyzer/
 │   ├── app.py                  # Streamlit multimodal UI
 │   ├── data_sanitizer.py       # ETL heuristic sanitizer for raw RNA-seq (gene IDs, duplicates, TPM ranges)
 │   └── run_ingesta.py          # Batch ingestion & load-test automation
+├── docs/audits/                # Documentos contra código: qué se revisó y qué se corrigió
 ├── tests/                      # Regresión: motor log2, CSV, LLM, ACO-A, UI, secretos en logs
 ├── paper/                      # Borrador del paper: texto, figuras y script que lo arma
 ├── requirements-dev.txt
