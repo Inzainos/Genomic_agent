@@ -37,7 +37,7 @@ Input (text + optional CSV + healthy reference: tissue and laboratory)
 2. Reports how many SNT pairs deviate against the healthy cut-off, with the known detection rate
    (TCGA-BRCA: 96% of 100 cases; 4.4% of 113 healthy controls also exceed the cut-off)
 3. Lists the matched literature signatures, which do **not** identify the disease
-4. Writes the AI report (2 to 4 minutes) and sends the notifications: Jira, Slack and email are
+4. Shows those tables at once, then writes the AI report (2 to 4 minutes) and sends the notifications: Jira, Slack and email are
    simulated; Telegram is real if configured
 
 **Limit**: below the cut-off does not rule out disease, and above it does not say which one.

@@ -17,7 +17,6 @@ License : MIT
 import logging
 import os
 import sys
-import time
 from typing import Any
 
 import pandas as pd
@@ -31,12 +30,13 @@ from agent_logic import (
     LLM_MODEL,
     PANELS,
     Z_THRESHOLD,
+    analyze_sample,
     list_references,
     llm_status,
     load_performance,
     load_samples,
-    run_full_analysis,
     verify_guardrails,
+    write_report_and_notify,
     AnalysisReport,
     ACOAResult,
 )
@@ -98,7 +98,8 @@ st.markdown("""
 
 
 # ── Session state ─────────────────────────────────────────────────────────────
-for key in ("last_report", "last_threshold", "last_san_report", "last_clean_df"):
+for key in ("last_report", "last_threshold", "last_san_report", "last_clean_df",
+            "pending_notes", "etl_note"):
     if key not in st.session_state:
         st.session_state[key] = None
 
@@ -147,7 +148,7 @@ with st.sidebar:
         st.markdown("ETL Rules: ⚠️  Error")
 
     st.markdown("---")
-    st.caption("SNT Genomic Analyzer v2.5.0 · Corpus v5 · MIT License")
+    st.caption("SNT Genomic Analyzer · theory SNT v2.7.1 · MIT License")
 
 
 # ── Header ────────────────────────────────────────────────────────────────────
@@ -155,7 +156,7 @@ st.markdown("""
 <div class="snt-header">
     <h1 style="margin:0; font-size:2rem;">🧬 SNT Genomic Topologic Analyzer</h1>
     <p style="margin:0.4rem 0 0; opacity:0.8; font-size:1rem;">
-        Shadow Node Theory · Two-Level Scanning · ETL Auto-Healing · SNT v2.5.0
+        Shadow Node Theory · Two-Level Scanning · ETL Auto-Healing · SNT v2.7.1
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -173,7 +174,7 @@ tab_analysis, tab_etl, tab_wall, tab_about, tab_logs = st.tabs(
 
 def run_analysis() -> None:
     """Valida, analiza y guarda el reporte. Si algo falla avisa y no deja reporte."""
-    st.session_state.last_report = None
+    st.session_state.last_report = st.session_state.pending_notes = st.session_state.etl_note = None
     # ── Validation ────────────────────────────────────────────────────
     if not clinical_notes.strip():
         st.error("Please enter clinical notes before running the analysis.")
@@ -214,7 +215,7 @@ def run_analysis() -> None:
         logger.info("[UI] Sanitized CSV: %d genes ready.", len(clean_df))
 
         if san_report.repairs_made or san_report.rows_dropped:
-            st.warning(
+            st.session_state.etl_note = (
                 f"🧹 ETL repaired **{san_report.repairs_made}** cells, "
                 f"dropped **{san_report.rows_dropped}** rows. "
                 "See **ETL Sanitizer** tab for details."
@@ -222,11 +223,7 @@ def run_analysis() -> None:
 
     # ── Run pipeline ──────────────────────────────────────────────────
     with st.spinner("Running SNT Two-Level Analysis..."):
-        progress = st.progress(0, text="Initialising pipeline...")
-        time.sleep(0.2)
-        progress.progress(15, text="⚡ Analysing and writing the AI report (it can take a few minutes)...")
-
-        report: AnalysisReport = run_full_analysis(
+        report: AnalysisReport = analyze_sample(
             patient_id=active_patient,
             clinical_notes=clinical_notes,
             csv_content=csv_content,
@@ -235,17 +232,12 @@ def run_analysis() -> None:
             sample_day=sample_day,
         )
 
-        progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
-        time.sleep(0.3)
-        progress.progress(88, text="🤖 AI report...")
-        time.sleep(0.3)
-        progress.progress(100, text="✅ Complete!")
-
     if report.error:
         st.error(f"Analysis error: {report.error}")
         return
     st.session_state.last_report = report
     st.session_state.last_threshold = z_threshold
+    st.session_state.pending_notes = clinical_notes   # el reporte de IA se escribe al final de la página
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -342,6 +334,8 @@ with tab_analysis:
         report: AnalysisReport | None = st.session_state.last_report
 
         if report:
+            if st.session_state.etl_note:
+                st.warning(st.session_state.etl_note)
             st.caption(
                 f"Patient **{report.patient_id}** · |Z| > {st.session_state.last_threshold:g}"
             )
@@ -413,7 +407,9 @@ with tab_analysis:
             m2.metric("⚪ Not Matched", len(tentative))
             m3.metric("🧬 Orphan Anomalies",   len(report.orphan_anomalies))
             sent = [i for i in report.notification_ids.values() if not i.startswith("MOCK_ERROR")]
-            m4.metric("📨 Notifications Sent", f"{len(sent)}/{len(report.notification_ids)}")
+            pending = st.session_state.pending_notes is not None
+            m4.metric("📨 Notifications Sent",
+                      "Pending" if pending else f"{len(sent)}/{len(report.notification_ids)}")
             st.markdown("---")
 
             # ── Level 1 ───────────────────────────────────────────────────────
@@ -512,13 +508,21 @@ with tab_analysis:
 
             # ── LLM ──────────────────────────────────────────────────────────
             with st.expander(f"🤖 AI Report ({LLM_MODEL})", expanded=True):
-                if report.llm_diagnosis.startswith("⚠️"):
+                ai_slot = st.empty()
+                if pending:
+                    ai_slot.info("The tables above are complete. The AI report is being written.")
+                elif not report.llm_diagnosis:
+                    st.warning("The AI report was not completed. The tables are still valid; run the "
+                               "analysis again to get it.")
+                elif report.llm_diagnosis.startswith("⚠️"):
                     st.warning(report.llm_diagnosis)
                 else:
                     st.markdown(report.llm_diagnosis)
 
             # ── Notifications ─────────────────────────────────────────────────
             with st.expander("📨 Notification Log"):
+                if pending:
+                    st.caption("They are sent when the AI report is ready.")
                 icons = {"jira": "🎫", "slack": "💬", "email": "📧"}
                 for svc, nid in report.notification_ids.items():
                     st.markdown(f"{icons.get(svc, '📌')} **{svc.upper()}** — `{nid}`")
@@ -820,3 +824,16 @@ with tab_logs:
             st.rerun()
     else:
         st.info("No log file yet. Run an analysis to populate logs.")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# AI REPORT — al final, con todas las tablas y pestañas ya en pantalla
+# ─────────────────────────────────────────────────────────────────────────────
+if st.session_state.pending_notes is not None:
+    with ai_slot.container():
+        st.info("The tables above are complete. The AI report is being written: it can take a few minutes.")
+        with st.spinner("🤖 Writing the AI report..."):
+            # Se quita de pendientes justo antes: si algo falla, los avisos no salen dos veces.
+            notes, st.session_state.pending_notes = st.session_state.pending_notes, None
+            write_report_and_notify(report, notes, st.session_state.last_threshold)
+    st.rerun()

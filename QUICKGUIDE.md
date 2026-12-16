@@ -98,7 +98,7 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 > la interfaz, no como evidencia. Se compara con mama sana de TCGA (113 controles). "Matched" significa que el par hub-satélite se
 > desvió en la dirección de la firma, **no** que el paciente tenga esa enfermedad.
 
-**Resultado** (el cálculo tarda menos de 1 segundo, pero la pantalla espera el reporte de IA):
+**Resultado** (las tablas salen en unos segundos; el reporte de IA y los avisos llegan después, sin tapar las tablas):
 - SNT pairs: **19 of 50**, arriba del corte sano de mama (8 pares)
 - Data-selected pairs: **Not evaluated** (el demo no trae esos genes)
 - Signature Pairs Matched: **8** de 25

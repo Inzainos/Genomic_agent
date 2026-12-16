@@ -11,7 +11,7 @@ terminal, archivos, enlaces, rutas, pestañas, cifras de la base, tiempos y regi
 | La IA cambia sola entre un modelo rápido y uno completo | Un solo modelo | Implementado con dos modos del mismo modelo y revisión del texto |
 | Diagnóstico y descubrimiento de biomarcadores | Cuenta pares desviados; nada de eso está demostrado | Texto corregido |
 | LEAPFROG «activa vías», CAPTURE y COLLAPSE como hechos | Solo la dirección del cociente | Texto corregido |
-| Resultados en unos 3 segundos | La pantalla espera el reporte de IA, de 22 a 192 s | Texto corregido |
+| Resultados en unos 3 segundos | La pantalla esperaba el reporte de IA, de 22 a 192 s | Texto corregido |
 | Registros de ejemplo con Z inventados | — | Sustituidos por una corrida real del demo |
 | Subidas simultáneas corrompen los datos | Cada subida es una transacción | Texto corregido |
 | Pasar a PostgreSQL son dos líneas | Hay disparadores y sintaxis de SQLite que portar | Texto corregido |
@@ -21,7 +21,7 @@ terminal, archivos, enlaces, rutas, pestañas, cifras de la base, tiempos y regi
 
 ## Lo que queda
 
-- La pantalla no muestra las tablas hasta que termina el reporte de IA.
+- Resuelto después (CHANGELOG 18): la pantalla ya muestra las tablas sin esperar el reporte de IA.
 - La revisión del reporte de IA cubre alfabeto y cifras decimales, no el sentido del texto.
 - No se ha medido cuánto varía el conteo entre dos muestras de una misma persona sana.
 - SCALING es una propuesta: nada de PostgreSQL, colas ni varios servidores está construido.

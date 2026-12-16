@@ -1,7 +1,7 @@
 """
 agent_logic.py — SNT Genomic Topologic Analyzer Core Engine
 ============================================================
-Genomic implementation of the Shadow Node Theory (SNT) v2.5.0.
+Genomic implementation of the Shadow Node Theory (SNT) v2.7.1.
 
 Base theory  : Shadow Node Theory · https://github.com/Inzainos/The-shadow-Node-Theory
 SSRN preprint: https://ssrn.com/abstract=6418778
@@ -1143,7 +1143,7 @@ def _ask_openrouter(prompt: str) -> str:
             "Authorization":  f"Bearer {OPENROUTER_KEY}",
             "Content-Type":   "application/json",
             "HTTP-Referer":   "https://snt-genomic-agent.local",
-            "X-Title":        "SNT Genomic Topologic Analyzer v2.5.0",
+            "X-Title":        "SNT Genomic Topologic Analyzer",
         },
         json={
             "model": LLM_MODEL,
@@ -1578,7 +1578,7 @@ def run_aco_analysis(
 
 # ── Master Orchestrator ───────────────────────────────────────────────────────
 
-def run_full_analysis(
+def analyze_sample(
     patient_id: str,
     clinical_notes: str,
     csv_content: Optional[str] = None,
@@ -1587,23 +1587,20 @@ def run_full_analysis(
     sample_day: Optional[float] = None,
 ) -> AnalysisReport:
     """
-    Main entry point for the SNT Two-Level Analysis pipeline.
+    Everything that does not need the AI; it takes less than a second.
 
     1. Guardrails check
     2. Healthy reference of the sample's tissue and laboratory, then expression data
     3. Panel score against that reference's cut-off; Level 1 — Clinical Triage
-    4. Level 2 — Deep Block Scanner
-    5. LLM Diagnosis
-    6. Notifications (Jira, Slack, Email, Telegram)
+    4. Level 2 — Deep Block Scanner, and ACO-A
 
     reference_id is mandatory except for the demo patient (breast): assuming a tissue
     would flag healthy samples of any other one.
     sample_day: days since the patient's first sample. With two or more dated samples the
     report compares them, and ACO-A uses them as its time series.
-    Returns a populated AnalysisReport.
+    Returns the report without its AI text: write_report_and_notify adds it.
     """
     report = AnalysisReport(patient_id=patient_id)
-    t_start = time.time()
 
     logger.info("=" * 70)
     logger.info("[PIPELINE] Starting SNT Analysis | Patient: %s", _log_pid(patient_id))
@@ -1660,15 +1657,12 @@ def run_full_analysis(
 
     logger.info("[PIPELINE] ── PANEL SCORE ────────────────────────────")
     report.panel_scores = score_panels(expression, reference)
-    headline = summarize_scores(reference, report.panel_scores)
     if sample_day is not None:
         dated = load_samples(patient_id)
         if len(dated) > 1:
             logger.info("[PIPELINE] ── FOLLOW-UP: %d dated samples ─────────────", len(dated))
             report.samples = [DatedSample(day, score_panels(load_sample_expression(patient_id, day), reference))
                               for day, _ in dated]
-            headline += " | SNT pairs by day: " + ", ".join(
-                f"day {s.day:g}: {s.scores[0].deviated}" for s in report.samples)
 
     # Step 2: Level 1 Triage
     logger.info("[PIPELINE] ── LEVEL 1 TRIAGE ──────────────────────────")
@@ -1699,12 +1693,25 @@ def run_full_analysis(
     logger.info("[PIPELINE] ACO-A complete. %d hubs analyzed, modes: %s",
                 len(aco_results),
                 [r.collapse_mode for r in aco_results])
+    return report
+
+
+def write_report_and_notify(
+    report: AnalysisReport, clinical_notes: str, z_threshold: Optional[float] = None,
+) -> None:
+    """Add the AI text to an analyzed report and send the notifications. It can take minutes."""
+    patient_id = report.patient_id
+    confirmed = [m for m in report.triage_matches if m.confirmed]
+    headline = summarize_scores(report.reference, report.panel_scores)
+    if report.samples:
+        headline += " | SNT pairs by day: " + ", ".join(
+            f"day {s.day:g}: {s.scores[0].deviated}" for s in report.samples)
 
     # Step 4: LLM Diagnosis
     logger.info("[PIPELINE] ── LLM DIAGNOSIS ──────────────────────────")
     diagnosis = call_llm_for_diagnosis(
-        patient_id, clinical_notes, triage_matches, orphans, aco_results, z_threshold,
-        reference=reference, panel_scores=report.panel_scores, samples=report.samples,
+        patient_id, clinical_notes, report.triage_matches, report.orphan_anomalies, report.aco_results,
+        z_threshold, reference=report.reference, panel_scores=report.panel_scores, samples=report.samples,
     )
     report.llm_diagnosis = diagnosis
 
@@ -1712,7 +1719,7 @@ def run_full_analysis(
     logger.info("[PIPELINE] ── NOTIFICATIONS ─────────────────────────")
     jira_id  = notify_jira(patient_id, headline, diagnosis[:300],
                            any(s.above_cut for s in report.panel_scores))
-    slack_id = notify_slack(patient_id, headline, len(confirmed), len(orphans))
+    slack_id = notify_slack(patient_id, headline, len(confirmed), len(report.orphan_anomalies))
     email_id = notify_email(patient_id, diagnosis)
 
     telegram_msg = (
@@ -1720,7 +1727,7 @@ def run_full_analysis(
         f"Patient: `{patient_id}`\n"
         f"📊 `{headline}`\n"
         f"⚠️ Deviating signature pairs (not a diagnosis): *{len(confirmed)}*\n"
-        f"🔍 Orphan anomalies: *{len(orphans)}*\n"
+        f"🔍 Orphan anomalies: *{len(report.orphan_anomalies)}*\n"
         f"🏷 Jira: `{jira_id}`"
     )
     notify_telegram(telegram_msg)
@@ -1730,6 +1737,22 @@ def run_full_analysis(
         "slack": slack_id,
         "email": email_id,
     }
+
+
+def run_full_analysis(
+    patient_id: str,
+    clinical_notes: str,
+    csv_content: Optional[str] = None,
+    z_threshold: Optional[float] = None,
+    reference_id: Optional[str] = None,
+    sample_day: Optional[float] = None,
+) -> AnalysisReport:
+    """Analysis, AI report and notifications in one call. Arguments: see analyze_sample."""
+    t_start = time.time()
+    report = analyze_sample(patient_id, clinical_notes, csv_content, z_threshold, reference_id, sample_day)
+    if report.error:
+        return report
+    write_report_and_notify(report, clinical_notes, z_threshold)
 
     elapsed = time.time() - t_start
     logger.info("=" * 70)

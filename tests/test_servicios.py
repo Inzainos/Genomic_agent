@@ -62,6 +62,30 @@ def test_ui_demo_y_wall_con_json_real(http):
     assert metricas["📨 Notifications Sent"] == "3/3"
 
 
+def test_ui_muestra_las_tablas_antes_que_la_ia(monkeypatch):
+    """La IA falla a medias: lo que ya estaba en pantalla es lo que no tuvo que esperarla."""
+    llamadas = []
+
+    def ia_rota(report, notas, umbral):
+        llamadas.append((report.patient_id, notas, umbral))
+        raise RuntimeError("se cortó")
+
+    monkeypatch.setattr(A, "write_report_and_notify", ia_rota)
+    at = _app()
+    at.text_area[0].set_value("52F, TNBC")
+    next(b for b in at.button if "Run SNT" in b.label).click()
+    at.run()
+    assert [e.message for e in at.exception] == ["se cortó"]
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas["⚠️ Signature Pairs Matched"] == "8" and metricas["📨 Notifications Sent"] == "Pending"
+    assert any("The AI report is being written" in i.value for i in at.info)
+    assert any(b.label == "🔄 Refresh" for b in at.button)          # las demás pestañas tampoco esperan
+
+    at.run()                                                        # otro clic no repite los avisos
+    assert not at.exception and llamadas == [("DEMO-PX-001", "52F, TNBC", 2.5)]
+    assert any("was not completed" in w.value for w in at.warning)
+
+
 def test_ui_slider_de_umbral_cambia_el_resultado(http):
     at = _app()
     at.slider[0].set_value(4.0)

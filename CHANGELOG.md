@@ -4,6 +4,18 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (18) — Las tablas ya no esperan a la IA
+
+### Changed
+- La pantalla muestra el resultado completo en cuanto termina el cálculo; el reporte de IA se escribe
+  después y los avisos salen al final, una sola vez. El motor se divide en `analyze_sample` y
+  `write_report_and_notify`; `run_full_analysis` hace las dos cosas y la consola no cambia.
+- Se quitó la barra de avance, que marcaba pasos ya terminados.
+
+### Fixed
+- El aviso de celdas reparadas por la limpieza se conserva junto al resultado.
+- La pantalla decía SNT v2.5.0 y el reporte de IA v2.7.1; el motor usa el marco 2.7.1 y ahora coinciden.
+
 ## 2026-12-15 (17) — Lo que los documentos prometían: seguimiento, modos de IA y ACO-A honesto
 
 ### Added
