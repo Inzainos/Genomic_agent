@@ -178,9 +178,9 @@ The lesson goes beyond this score. A network-based method can detect well for re
 
 **Use of artificial intelligence.** The analysis code, the search for studies and the draft of this text were produced with the help of an artificial intelligence assistant (Claude, by Anthropic). The author is responsible for the content.
 
-**Competing interests.** The author proposed the theory whose application is evaluated here. [The author must confirm whether there are others.]
+**Competing interests.** The author proposed the theory whose application is evaluated here. The author declares no other competing interests.
 
-**Funding.** [To be declared by the author.]
+**Funding.** This work received no external funding. It was carried out with the author's own resources.
 
 ## References
 

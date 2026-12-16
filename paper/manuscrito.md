@@ -178,9 +178,9 @@ La lección va más allá de este puntaje. Un método basado en redes puede dete
 
 **Uso de inteligencia artificial.** El código de análisis, la búsqueda de estudios y el borrador de este texto se hicieron con ayuda de un asistente de inteligencia artificial (Claude, de Anthropic). El autor es responsable del contenido.
 
-**Conflictos de interés.** El autor propuso la teoría cuya aplicación se evalúa aquí. [El autor debe confirmar si hay otros.]
+**Conflictos de interés.** El autor propuso la teoría cuya aplicación se evalúa aquí. Declara no tener ningún otro conflicto de interés.
 
-**Financiamiento.** [Por declarar por el autor.]
+**Financiamiento.** Este trabajo no recibió financiamiento externo. Se hizo con recursos propios.
 
 ## Referencias
 
