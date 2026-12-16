@@ -64,14 +64,9 @@ Each Kafka partition maps to one chromosome. The 22 autosomes + sex chromosomes 
 
 **Problem**: 10,000 × LLM calls/day = significant cost and latency.
 
-**Solution**: Two-tier LLM strategy.
-
-| Tier | Condition | Model |
-|---|---|---|
-| Fast Triage | Level 1 returns ≥1 confirmed match | `claude-haiku-3-5` (fast, cheap) |
-| Deep Diagnosis | Novel orphan anomalies OR complex presentation | `claude-3.5-sonnet` (full capability) |
-
-The routing logic lives in `agent_logic.py::call_llm_for_diagnosis()`. A simple conditional on `len(orphan_anomalies) > 0 or len(confirmed) == 0` selects the model.
+**Solution (proposed, not implemented)**: write the AI report on request instead of for every sample,
+or use a faster model for part of them after comparing its errors. Today there is a single model for
+every report (`OPENCODE_MODEL`) and no automatic routing.
 
 ---
 
@@ -118,7 +113,7 @@ The log format used in the current stack (`%(asctime)s | %(levelname)-8s | %(nam
 
 ## SNT-Specific Scaling Property
 
-Unlike conventional diagnostic pipelines that scale linearly with genome size, the SNT Two-Level Architecture has a key **sub-linear scaling property**:
+Unlike pipelines that scale linearly with genome size, the SNT Two-Level Architecture has a key **sub-linear scaling property**:
 
 - Level 1 complexity is **O(K)** — it does not grow with genome size, only with the number of known diseases (currently 25 active signatures across 9 disease entries; 19 retired, a set that grows slowly)
 - Level 2 complexity is **O(chromosomes × avg_pairs_per_chromosome)** — it is bounded and predictable; each chromosome block is processed independently and discarded

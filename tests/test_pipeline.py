@@ -111,7 +111,7 @@ def _cli(monkeypatch, *args):
 
 def test_umbral_por_cli(http, monkeypatch, capsys):
     _cli(monkeypatch, "--z-threshold", "1000")
-    assert "CONFIRMED SIGNATURES (0)" in capsys.readouterr().out
+    assert "MATCHED SIGNATURES (0)" in capsys.readouterr().out
 
 
 def test_mode_gene_falla_explicito(http, monkeypatch):

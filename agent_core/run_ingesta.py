@@ -151,14 +151,14 @@ def _print_report(report: AnalysisReport) -> None:
             print(f"         known: detects {p['detected_pct']:g}% of {p['disease']} (n={p['n_cases']}, AUC {p['auc']:g})")
     print("     Below the cut-off does not rule out disease; above it does not say which one.")
 
-    print(f"\n  ⚡ LEVEL 1 — CONFIRMED SIGNATURES ({len(confirmed)}) — deviating pairs, not a diagnosis")
+    print(f"\n  ⚡ LEVEL 1 — MATCHED SIGNATURES ({len(confirmed)}) — deviating pairs, not a diagnosis")
     for m in sorted(confirmed, key=lambda x: abs(x.detected_z_score), reverse=True):
         print(f"     • {m.disease_name:<35} Hub={m.hub_gene:<8} Sat={m.satellite_gene:<10} "
               f"Z={m.detected_z_score:+.3f}  [{m.expected_anomaly}]")
 
     tentative = [m for m in report.triage_matches if not m.confirmed]
     if tentative:
-        print(f"\n  ⚪ LEVEL 1 — TENTATIVE ({len(tentative)})")
+        print(f"\n  ⚪ LEVEL 1 — NOT MATCHED ({len(tentative)})")
         for m in tentative[:5]:
             print(f"     • {m.disease_name:<35} Z={m.detected_z_score:+.3f}")
 
@@ -174,7 +174,7 @@ def _print_report(report: AnalysisReport) -> None:
     for svc, nid in report.notification_ids.items():
         print(f"     • {svc.upper():<6} → {nid}")
 
-    print(f"\n  🤖 AI DIAGNOSIS (first 400 chars)")
+    print(f"\n  🤖 AI REPORT (first 400 chars)")
     snippet = report.llm_diagnosis[:400].replace("\n", " ")
     print(f"     {snippet}{'...' if len(report.llm_diagnosis) > 400 else ''}")
     print("=" * 70 + "\n")
@@ -299,7 +299,7 @@ def run_bulk(
 
         confirmed_count = sum(1 for m in report.triage_matches if m.confirmed)
         status = "✅" if not report.error else "❌"
-        print(f"  {status} {patient_id} | Confirmed={confirmed_count} | "
+        print(f"  {status} {patient_id} | Matched={confirmed_count} | "
               f"Orphans={len(report.orphan_anomalies)} | {elapsed:.2f}s")
 
     avg  = sum(timings) / len(timings)

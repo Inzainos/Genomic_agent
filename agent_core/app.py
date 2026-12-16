@@ -26,6 +26,7 @@ import streamlit as st
 from agent_logic import (
     _DATA_DIR,
     DB_PATH,
+    DEMO_PATIENT,
     DEMO_REFERENCE,
     LLM_MODEL,
     PANELS,
@@ -234,7 +235,7 @@ def run_analysis() -> None:
 
         progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
         time.sleep(0.3)
-        progress.progress(88, text="🤖 LLM Diagnosis generation...")
+        progress.progress(88, text="🤖 AI report...")
         time.sleep(0.3)
         progress.progress(100, text="✅ Complete!")
 
@@ -440,45 +441,41 @@ with tab_analysis:
                     )
 
             # ── ACO-A Frame ───────────────────────────────────────────────────
-            with st.expander("🌀 ACO-A — Orbital Collapse Analysis (b⊥Δ)", expanded=True):
+            with st.expander("🌀 ACO-A model — exploratory, not calibrated", expanded=False):
                 if not report.aco_results:
-                    st.info("No HUB_COLLAPSE events confirmed — ACO-A analysis not triggered.")
+                    st.info("Not applied: no matched signature of the HUB_COLLAPSE type.")
                 else:
-                    st.markdown(
-                        "**Marco ortogonal (b, Δ):** cada hub colapsado se ubica en el "
-                        "espacio de satelización × absorción de la ACO-A. "
-                        "La fricción biológica determina el modo de colapso."
+                    st.caption(
+                        "Theoretical model, not a finding: its thresholds were set by design and have not been "
+                        "calibrated or tested with patients. It does not count in the main result. "
+                        "Without at least three time points, neither a trajectory nor its speed can be measured, "
+                        "and the label comes only from those thresholds."
+                        + (" The demo's time series is synthetic." if report.patient_id == DEMO_PATIENT else "")
                     )
-                    st.caption("Marco teórico: sus umbrales son de diseño y no están calibrados con pacientes.")
-                    MODE_ICONS = {
-                        "Regulated_Orbital_Decay": "🟢",
-                        "Cracquelure_Decay":        "🟡",
-                        "Floor_Arrested":           "🟠",
-                        "Catastrophic_Cliff":       "🔴",
-                        "Logistic_Sweep":           "🔵",
-                    }
                     aco_rows = []
                     for a in report.aco_results:
-                        icon = MODE_ICONS.get(a.collapse_mode, "⚪")
-                        delta_str = f"{a.delta:.3f} (R²={a.delta_r2:.2f})" if a.delta == a.delta else "N/A"
-                        aco_rows.append({
-                            "Hub":           a.hub_gene,
-                            "Modo":          f"{icon} {a.collapse_mode.replace('_',' ')}",
-                            "Δ (absorción)": delta_str,
-                            "F (fricción, proxy)":  f"{a.friction_index:.2f}",
-                            "Trigger":       a.trigger,
-                            "Piso":          "✅" if a.has_floor else "❌",
-                            "Absorbedor":    a.absorber_gene,
-                            "ΔTPM abs":      f"+{a.absorber_delta_tpm:.1f}",
-                        })
-                    st.dataframe(pd.DataFrame(aco_rows), use_container_width=True)
-                    f_val   = report.aco_results[0].friction_index
-                    f_label = "🟢 Alta — Decaimiento Regulado probable" if f_val > 0.5                               else "🔴 Baja — Acantilado Catastrófico en riesgo"
-                    st.metric("Índice de Fricción Biológica (F)", f"{f_val:.3f}")
-                    st.markdown(f_label)
-                    st.caption(
-                        "Ref: SNT v2.5.0 · ACO-A · ssrn.com/abstract=6418778"
-                    )
+                        if a.delta != a.delta:
+                            delta_str = "not measurable"
+                        elif a.fit_is_informative:
+                            delta_str = f"{a.delta:.3f} (R²={a.delta_r2:.2f}, {a.n_fit_points} points)"
+                        else:
+                            delta_str = f"{a.delta:.3f} ({a.n_fit_points} points: fit not informative)"
+                        row = {
+                            "Hub":                a.hub_gene,
+                            "Model label":        a.collapse_mode.replace("_", " "),
+                            "Time points":        len(a.tau_points),
+                            "Δ":                  delta_str,
+                            "F (proxy)":          f"{a.friction_index:.2f}",
+                            "Trigger":            a.trigger,
+                            "Residual floor":     "yes" if a.has_floor else "no",
+                            "Absorber":           "none identified" if a.absorber_gene == "unknown"
+                                                  else f"{a.absorber_gene} (+{a.absorber_delta_tpm:.1f} TPM)",
+                        }
+                        if row not in aco_rows:   # un hub puede venir de varias firmas
+                            aco_rows.append(row)
+                    st.dataframe(pd.DataFrame(aco_rows), use_container_width=True, hide_index=True)
+                    st.caption("F = mean TPM of 10 guardian genes / 100; design threshold 0.5. "
+                               "Theory: [SSRN 6418778](https://ssrn.com/abstract=6418778)")
 
             # ── LLM ──────────────────────────────────────────────────────────
             with st.expander(f"🤖 AI Report ({LLM_MODEL})", expanded=True):

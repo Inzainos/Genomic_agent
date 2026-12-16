@@ -2,7 +2,7 @@
 
 ## What This Agent Does
 
-The SNT Genomic Topologic Analyzer Agent is an **autonomous multi-step reasoning pipeline** that converts raw RNA-seq expression data into a clinical genomic report without human intervention in the analysis loop.
+The SNT Genomic Topologic Analyzer Agent is an **autonomous multi-step reasoning pipeline** that compares RNA-seq expression data with healthy tissue and writes a research report; a person must review it, and it is not a diagnosis.
 
 The agent does not rely on a chat-loop. It executes a deterministic pipeline:
 
@@ -13,7 +13,7 @@ Input (text + optional CSV + healthy reference: tissue and laboratory)
   → Panel Score                     (deviating pairs vs the healthy cut-off: main result)
   → Level 1 Clinical Triage         (fast O(K) oracle cross-reference)
   → Level 2 Deep Block Scanner      (chromosome-by-chromosome Z-sweep)
-  → LLM Diagnosis Generation        (MiniMax M3.1 Flash via OpenCode; no tools, no session)
+  → AI Report Generation            (MiniMax M3.1 Flash via OpenCode; no tools, no session)
   → Notification Dispatch           (Jira + Slack + Email + Telegram)
   → Structured Report Output
 ```
@@ -29,40 +29,35 @@ Input (text + optional CSV + healthy reference: tissue and laboratory)
 
 ## Agent Use Cases
 
-### Use Case 1 — Hospital Oncology Triage
+### Use Case 1 — Breast sample from a listed laboratory
 
-**Scenario**: A patient presents with a suspicious breast mass. The pathology lab has produced an RNA-seq panel. The oncologist uploads the CSV and describes the clinical presentation.
-
-**Agent behaviour**:
-1. Level 1 cross-references against all 9 known disease signatures in milliseconds
-2. Detects `MYC→CDK4 Z=+4.82` (LEAPFROG), `TP53→CDKN1A Z=-3.91` (HUB_COLLAPSE) — confirming TNBC signature
-3. Dispatches Jira ticket to the genomics operations board
-4. Sends Slack alert to `#oncology-alerts`
-5. Delivers full LLM-generated medical report to the oncologist's email
-6. Pushes a real Telegram push notification to the senior oncologist's mobile
-
-**Value**: Turnaround from upload to report: under 60 seconds vs. days for manual genomic interpretation.
-
-### Use Case 2 — Research Lab Biomarker Discovery
-
-**Scenario**: A research lab has sequenced 50 patient tumors with no known diagnosis. They want to discover novel transcriptomic patterns.
+**Scenario**: A research team has the RNA-seq of a breast sample processed like TCGA and uploads the CSV.
 
 **Agent behaviour**:
-1. Level 1 returns no strong confirmed matches (or partial matches)
-2. Level 2 scans all 10 chromosome blocks
-3. Detects 6 orphan anomalies — hub-satellite decouplings with Z > 2.5 that do not match any known disease signature
-4. LLM interprets these as potential novel biomarkers with suggested follow-up experiments
+1. Compares the sample with the healthy reference of that tissue and laboratory
+2. Reports how many SNT pairs deviate against the healthy cut-off, with the known detection rate
+   (TCGA-BRCA: 96% of 100 cases; 4.4% of 113 healthy controls also exceed the cut-off)
+3. Lists the matched literature signatures, which do **not** identify the disease
+4. Writes the AI report (2 to 4 minutes) and sends the notifications: Jira, Slack and email are
+   simulated; Telegram is real if configured
 
-**Value**: The agent discovers what existing databases cannot tell you.
+**Limit**: below the cut-off does not rule out disease, and above it does not say which one.
 
-### Use Case 3 — Longitudinal Patient Monitoring
+### Use Case 2 — Exploring a research cohort
 
-**Scenario**: The same patient's RNA-seq is analysed at 3-month intervals to track treatment response.
+**Scenario**: A laboratory wants to see which pairs deviate in its tumours.
 
 **Agent behaviour**:
-- Each analysis run produces a new report with a new patient_id (e.g., `PX-001-T0`, `PX-001-T3`, `PX-001-T6`)
-- The Z-Score trajectories across runs indicate whether anomalous hubs are normalising (treatment working) or worsening
-- Each run dispatches an automated Jira ticket with the delta summary
+1. Level 2 scans every chromosome block and lists the deviating pairs outside the matched signatures
+2. The AI report describes them as deviating pairs, without calling them biomarkers
+
+**Limit**: they are leads to test in other samples with correction for multiple comparisons. If the
+laboratory is not in the list, it first needs its own healthy controls.
+
+### Not supported — Treatment follow-up
+
+Samples can be analysed at several dates under different IDs, but the agent does not compare them,
+and it has not been studied whether the number of deviating pairs changes with treatment.
 
 ---
 
@@ -213,38 +208,32 @@ CDK4,280.1
 
 ---
 
-## ACO-A & 5-Event Wall (SNT v30)
+## ACO-A y 5-Event Wall: exploratorios
 
-El agente integra el framework de **Colapso Orbital Acoplado (ACO-A)**:
+**ACO-A (Colapso Orbital Acoplado) es un modelo teórico, sin calibrar ni probar con pacientes.** No
+cuenta en el resultado principal. Se aplica a los hubs de firmas HUB_COLLAPSE que coinciden.
 
-### Ejes ortogonales (b ⊥ Δ)
-- **Eje b** (satelización): `R(t) = a·t^b` — dominancia hub vs satélite mientras corre el acoplamiento
-- **Eje Δ** (absorción): `A(τ) = c·τ^Δ` — velocidad de absorción post-colapso del hub
+- **Eje Δ:** `A(τ) = c·τ^Δ`, ajustado sobre la serie de tiempo del hub. Con menos de tres puntos el
+  ajuste no informa nada; con una sola muestra Δ no se puede medir.
+- **F (proxy):** promedio de TPM de 10 genes guardianes / 100 (TP53, BRCA1, BRCA2, MLH1, ATM, CHEK2,
+  RAD51, FANCD2, RB1, PTEN). El umbral 0.5 es de diseño.
+- La serie de tiempo del demo es simulada.
 
-### Fricción biológica F_bio
-```
-F_bio = mean(TPM_guardian_genes) / 100
-Guardian genes: TP53, BRCA1, BRCA2, MLH1, ATM, CHEK2, RAD51, FANCD2, RB1, PTEN
-F > 0.5  → alta fricción → Regulated_Orbital_Decay
-F ≤ 0.5  → baja fricción → Catastrophic_Cliff / Cracquelure_Decay / Floor_Arrested
-```
+| Etiqueta del modelo | Regla que la asigna |
+|------|-----------|
+| Regulated_Orbital_Decay | F > 0.5 |
+| Logistic_Sweep | F ≤ 0.5 y cambio menor de 30 % en la serie |
+| Cracquelure_Decay | F ≤ 0.5, gradual |
+| Floor_Arrested | F ≤ 0.5, abrupto, con piso residual |
+| Catastrophic_Cliff | F ≤ 0.5, abrupto, sin piso residual |
 
-### Modos de colapso
-| Modo | Condición | Descripción |
-|------|-----------|-------------|
-| Regulated_Orbital_Decay | F > 0.5 | Absorción suave, guardada por fricción |
-| Cracquelure_Decay | F ≈ 0, gradual | Fragmentación progresiva |
-| Floor_Arrested | F ≈ 0, abrupto, piso | Colapso abrupto con piso estable |
-| Catastrophic_Cliff | F ≈ 0, abrupto, sin piso | Caída libre sin recuperación |
-| Logistic_Sweep | magnitud acotada | Barrido logístico (ej. variante viral) |
+Son nombres de la teoría, no estados observados en el paciente. Sin serie de tiempo, «abrupto» solo
+significa |Z| > 4.
 
-### 5-Event Wall
-Objetivo: firma de ≥5 hubs colapsados simultáneos. Lo medido en 2,746 muestras TCGA
-(≈2,364 pacientes) son combinaciones de 5 genes **sobreexpresados**; sus 19 firmas están
-retiradas del oráculo (`active = 0`).
-- Conecta con la Ley de Inevitabilidad: cuando ≥5 hubs colapsan, h(τ) → máximo
-- Ver tab "🧬 5-Event Wall" en la UI Streamlit
-- Endpoint REST: `GET /tcga/wall_summary`
+**5-Event Wall:** la hipótesis buscaba 5 o más hubs colapsados a la vez. Lo medido en 2,746 muestras
+TCGA (≈2,364 pacientes) son combinaciones de 5 genes **sobreexpresados**, sin modelo nulo; sus 19
+firmas están retiradas del oráculo (`active = 0`). Se ve en la pestaña "🧬 5-Event Wall" y en
+`GET /tcga/wall_summary`.
 
 ### Uso CLI
 ```bash
@@ -255,6 +244,6 @@ python run_ingesta.py --patient PX-001 --csv paciente.csv --reference TCGA-KIRC 
 # CLI y sale con error; usa el pipeline por cohortes
 TCGA_DATA_DIR=/ruta/tcga python ../analysis/snt_pipeline.py
 
-# Export JSON con resultados ACO-A incluidos
+# Export JSON (no incluye ACO-A, que es exploratorio)
 python run_ingesta.py --patient PX-001 --notes "LUAD suspected" --json-out report.json
 ```

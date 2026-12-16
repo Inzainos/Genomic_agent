@@ -1,6 +1,6 @@
 # 🧬 SNT Genomic Topologic Analyzer Agent
 
-> **Functional genomic diagnosis through hub-satellite network topology — not sequence.**
+> **Hub-satellite expression ratios compared with healthy tissue — research use, not a diagnosis.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker)](docker-compose.yml)
@@ -20,7 +20,7 @@ The hypothesis: when a master regulator (hub) loses control of its downstream ge
 | Unit of analysis | Individual mutations (SNPs, CNVs) | Hub-satellite regulatory relationships |
 | Signal type | Structural ("wrong letter") | Behavioural ("wrong control pattern") |
 | Complexity | O(genome) per variant | O(K) for triage, O(chromosome) for scan |
-| Novel discovery | Constrained to known variants | Orphan anomaly detection for new biomarkers |
+| Novel discovery | Constrained to known variants | Lists deviating pairs outside known signatures; not validated as biomarkers |
 | RAM footprint | Scales with genome width | Constant per chromosome block |
 
 ---

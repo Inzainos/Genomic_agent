@@ -146,11 +146,11 @@ FRICTION_GENES: list[str] = [
 
 # ACO-A collapse modes (friction × trigger × floor)
 COLLAPSE_MODES = {
-    "Regulated_Orbital_Decay":  "Friction alta — caída suave ley de potencias (R²≥0.85)",
-    "Cracquelure_Decay":        "Fricción≈0 + gradual — fragmentación errática",
-    "Floor_Arrested":           "Fricción≈0 + abrupto + piso residual — power law a piso",
-    "Catastrophic_Cliff":       "Fricción≈0 + abrupto + sin piso — super-exponencial",
-    "Logistic_Sweep":           "Magnitud acotada — curva S (reemplazo de variante)",
+    "Regulated_Orbital_Decay":  "F > 0.5 — caída suave",
+    "Cracquelure_Decay":        "F ≤ 0.5, gradual",
+    "Floor_Arrested":           "F ≤ 0.5, abrupto, con piso residual",
+    "Catastrophic_Cliff":       "F ≤ 0.5, abrupto, sin piso residual",
+    "Logistic_Sweep":           "F ≤ 0.5, cambio menor de 30 % en la serie",
 }
 
 # Listas de pares que se puntúan por separado; el nombre es el que ve el usuario.
@@ -245,6 +245,16 @@ class ACOAResult:
     absorber_gene:   str                # gen que absorbe la masa del hub (mayor ganancia TPM)
     absorber_delta_tpm: float           # ganancia TPM del absorbedor en τ_final - τ_0
     mode_description: str              # descripción del modo
+
+    @property
+    def n_fit_points(self) -> int:
+        """Puntos que entran al ajuste de Δ."""
+        return sum(1 for t, v in zip(self.tau_points, self.tpm_values) if t > 0 and v > 0)
+
+    @property
+    def fit_is_informative(self) -> bool:
+        """Con 2 parámetros y 2 puntos, R²=1 por construcción: no es evidencia."""
+        return self.delta == self.delta and self.n_fit_points >= 3
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -856,11 +866,10 @@ def _build_llm_prompt(
     if aco_results:
         lines = []
         for a in aco_results:
-            n_post = sum(1 for t, v in zip(a.tau_points, a.tpm_values) if t > 0 and v > 0)
+            n_post = a.n_fit_points
             if a.delta != a.delta:
                 delta_str = "N/A"
-            elif n_post < 3:
-                # 2 parámetros sobre 2 puntos: R²=1 por construcción, no es evidencia.
+            elif not a.fit_is_informative:
                 delta_str = f"{a.delta:.3f} (R² no informativo: {n_post} puntos, 2 parámetros)"
             else:
                 delta_str = f"{a.delta:.3f} (R²={a.delta_r2:.2f}, n={n_post})"
@@ -1416,10 +1425,11 @@ def run_aco_analysis(
         )
         results.append(result)
 
-        delta_str = f"{delta:.3f}" if delta == delta else "N/A (snapshot)"
+        delta_str = f"{delta:.3f}" if delta == delta else "N/A"
+        r2_str = f"{delta_r2:.2f}" if result.fit_is_informative else "not informative"
         logger.info(
-            "[ACO-A] Hub=%-8s Mode=%-28s F=%.2f Δ=%s R²=%.2f Absorber=%s (+%.1f TPM)",
-            hub, mode, friction_index, delta_str, delta_r2, absorber, absorber_dtpm,
+            "[ACO-A] Hub=%-8s Mode=%-28s F=%.2f Δ=%s R²=%s Absorber=%s (+%.1f TPM)",
+            hub, mode, friction_index, delta_str, r2_str, absorber, absorber_dtpm,
         )
 
     logger.info("[ACO-A] ACO-A analysis complete. %d hubs processed.", len(results))

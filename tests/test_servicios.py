@@ -40,6 +40,20 @@ def _analizar(at, referencia=None):
     return {m.label: m.value for m in at.metric}
 
 
+def test_ui_presenta_aco_como_exploratorio(http):
+    at = _app()
+    _analizar(at)
+    panel = next(e for e in at.expander if e.label.startswith("🌀"))
+    assert "exploratory, not calibrated" in panel.label
+    tabla = panel.dataframe[0].value
+    assert list(tabla["Hub"]) == ["PTEN", "VHL", "BRCA1"]   # sin repetir hubs
+    assert tabla["Δ"].tolist() == ["-2.807 (2 points: fit not informative)", "not measurable",
+                                   "-1.062 (2 points: fit not informative)"]
+    visto = " ".join(e.value for tipo in (at.markdown, at.caption, at.metric) for e in tipo)
+    assert "en riesgo" not in visto and "R²=1.00" not in tabla.to_string()
+    assert "time series is synthetic" in visto
+
+
 def test_ui_demo_y_wall_con_json_real(http):
     at = _app()
     assert any("combinaciones de 5 eventos" in m.value for m in at.markdown)
@@ -153,7 +167,7 @@ def test_cli_respeta_el_nivel_de_log(tmp_path):
     res = _script(ROOT / "agent_core/run_ingesta.py", "--patient", "DEMO-PX-001",
                   "--notes", "nota", **entorno)
     assert res.returncode == 0, res.stderr
-    assert "CONFIRMED SIGNATURES (8)" in res.stdout
+    assert "MATCHED SIGNATURES (8)" in res.stdout
     assert "| INFO" not in res.stdout
 
 
