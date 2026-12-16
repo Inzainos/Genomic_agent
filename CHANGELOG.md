@@ -4,6 +4,17 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-16 (21) — Protocolo del segundo estudio: proteína del hub
+
+### Added
+- `analysis/protein_link/PROTOCOL.md`: si la proteína del hub explica el ARN de sus satélites, en 10
+  cánceres de CPTAC (1,073 tumores) y 2 cohortes de confirmación con otros pacientes (210). **Fijado sin
+  calcular ninguna correlación; todavía no se corre.**
+- `prepare_cohorts.py` deja fijos pacientes, archivos y cobertura (`cohorts.json`, `coverage.json`): 442 de
+  794 hubs de TRRUST son evaluables; en las listas propias, 40 (SNT) y 35 (elegida) de 50 pares.
+- `tests/test_protein_link.py`: las cifras del protocolo salen de esos archivos y ningún paciente de
+  confirmación está en el descubrimiento.
+
 ## 2026-12-15 (20) — Paper replanteado: señal amplia, no diagnóstico
 
 ### Changed

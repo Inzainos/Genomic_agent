@@ -331,6 +331,7 @@ snt-genomic-analyzer/
     ├── external_validation/    # CPTAC-3 y REBC-THYR: 1,452 pacientes fuera de TCGA
     ├── ibd_validation/         # Enfermedad intestinal y banco de tejido sano de varios laboratorios
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
+    ├── protein_link/           # Protocolo: proteína del hub contra ARN del satélite (CPTAC); sin correr
     ├── prostate_validation/    # Próstata en tres estudios de GEO: punto débil confirmado
     ├── tissue_references/      # Arma tissue_references.json con los controles sanos de los estudios
     ├── pan_cancer/             # Protocolo y estudio en 12 cánceres, cada uno contra su tejido sano
