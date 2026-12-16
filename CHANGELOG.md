@@ -4,6 +4,23 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (19) — Paper verificado contra resultados y en inglés
+
+### Added
+- `paper/manuscrito_en.md` y su PDF y DOCX en inglés. Las cifras de los dos idiomas salen de
+  `analysis/` al armar el documento: una clave sin valor, un valor sin usar o una cita fuera de orden
+  detienen el armado. `tests/test_paper.py` impide escribir resultados a mano.
+- Resultados que faltaban en el texto: la comparación con genes al azar (p = 0.20) y con blancos al azar
+  (p = 0.26), la ventaja sobre un solo gen de proliferación y la prueba sin VHL→HIF1A.
+
+### Fixed
+- El texto atribuía a la SNT publicada una hipótesis sobre genes que el preprint no contiene. Ahora se
+  presenta como una aplicación genómica, y se cita el preprint.
+- AMACR citaba un artículo que no halló diferencia clara entre tumor y tejido benigno vecino; se cita Rubin 2002. CPTAC-3 no tenía cita.
+- Se aclara que la fórmula en logaritmo se adoptó tras explorar mama, que el corte de 5 % es optimista,
+  que en páncreas no se respetó el emparejamiento y qué análisis son *post hoc*.
+- El código se declaraba ya publicado: se publicará al enviar el artículo.
+
 ## 2026-12-15 (18) — Las tablas ya no esperan a la IA
 
 ### Changed
