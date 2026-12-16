@@ -170,6 +170,18 @@ def connection(review, net, pools, decile, rng):
     return ok, percentile, value
 
 
+def stands_out(review, net, real, pools, decile, rng):
+    """Posterior a los resultados: p de tener tantos cambios confirmados como el par, con satélites al azar."""
+    p = {"K2": [], "K3": []}
+    for j, (h, s) in enumerate(net.tolist()):
+        options = pools[decile[s]]
+        fake = rng.choice(options[(options != s) & (options != h)], min(NULL_SATELLITES, len(options) - 2), replace=False)
+        f = review.rules(np.column_stack([np.full(len(fake), h), fake]))
+        p["K2"].append((1 + (f["K2"].sum(0) >= real["K2"][:, j].sum()).sum()) / (1 + len(fake)))
+        p["K3"].append(float(f["K3"].mean()))
+    return np.array(p["K2"]), np.array(p["K3"])
+
+
 def decide(pair, k1, k2, measured):
     if measured < MIN_DISEASES:
         return "no evaluable"
@@ -212,6 +224,8 @@ def main():
     for label, net in nets.items():
         r = review.rules(net)
         k1, percentile, value = connection(review, net, pools, decile, rng)
+        p_more, random_k3 = stands_out(review, net, r, pools, decile, np.random.default_rng([SEED, len(net), 1]))
+        q_more = bh(p_more)
         null = []
         for _ in range(NULL_LISTS):
             fake = np.array([[h, rng.choice(pools[decile[s]][pools[decile[s]] != h])] for h, s in net.tolist()])
@@ -232,7 +246,9 @@ def main():
                          "rho_healthy_discovery": number(np.tanh(value[0][j])),
                          "rho_healthy_confirmation": number(np.tanh(value[1][j])),
                          "percentile_discovery": number(percentile[0][j], 1),
-                         "percentile_confirmation": number(percentile[1][j], 1), "changes": " ".join(hit)})
+                         "percentile_confirmation": number(percentile[1][j], 1), "p_more_changes_than_random": number(p_more[j], 4), "q_more_changes_than_random": number(q_more[j], 4),
+                         "random_satellites_with_K3_pct": number(100 * random_k3[j], 1),
+                         "changes": " ".join(hit)})
         print(label, out["lists"][label], flush=True)
     out["by_study"] = {p: {s: {k: number(np.tanh(review.cells(s, k, nets[lb][[j]])[0])) for k in ("healthy", "test")}
                            for s in z} for lb in nets for j, p in enumerate(lists[lb])}

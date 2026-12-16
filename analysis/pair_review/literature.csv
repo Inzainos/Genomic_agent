@@ -1,0 +1,93 @@
+list,pair,disease,result,n,measure,note,reading,year,pmid,url
+SNT,MYC→CCND1,Tumor suprarrenal,positiva,195,proteína,,resumen,2018,28801349,https://doi.org/10.1136/jclinpath-2017-204503
+SNT,MYC→PCNA,Retinoblastoma,positiva,31,proteína,,resumen,1999,11835814,https://pubmed.ncbi.nlm.nih.gov/11835814/
+SNT,MYC→PLK1,Linfoma difuso de células grandes,positiva,152,proteína,,resumen,2019,30912195,https://doi.org/10.1111/iep.12307
+SNT,MYC→PLK1,Linfoma de doble golpe,positiva,,proteína,,resumen,2018,30260324,https://doi.org/10.1172/JCI122533
+SNT,MYC→PLK1,Ovario seroso de alto grado,positiva,,,Preprint,resumen,2024,38915574,https://doi.org/10.1101/2024.06.11.598486
+SNT,TP53→CDKN1A,"Hígado, tumor",positiva,181,proteína,R 0.195,completo,2009,20025780,https://doi.org/10.1186/1479-5876-7-110
+SNT,TP53→CDKN1A,"Hígado, tejido vecino",positiva,175,proteína,R 0.380,completo,2009,20025780,https://doi.org/10.1186/1479-5876-7-110
+SNT,TP53→CDKN1A,Mielodisplasia y leucemias infantiles,positiva,33,proteína,,resumen,2014,24761810,https://doi.org/10.3109/08880018.2014.898723
+SNT,TP53→CDKN1A,"Varios cánceres, TP53 sin mutar",positiva,,proteína,119 tumores en total,resumen,2005,16161005,https://doi.org/10.1002/path.1838
+SNT,TP53→CDKN1A,"Varios cánceres, TP53 mutado",ninguna,,proteína,119 tumores en total,resumen,2005,16161005,https://doi.org/10.1002/path.1838
+SNT,TP53→CDKN1A,Mama,inversa,56,proteína,,resumen,1997,9275025,https://doi.org/10.1038/bjc.1997.413
+SNT,TP53→CDKN1A,Ovario,inversa,103,proteína,p 0.041,resumen,2001,11550148,https://doi.org/10.1002/1097-0142(20010815)92:4<781::aid-cncr1383>3.0.co;2-p
+SNT,TP53→CDKN1A,Endometrio,ninguna,16,proteína,,resumen,1999,10469214,https://doi.org/10.1046/j.1365-2559.1999.00703.x
+SNT,TP53→CDKN1A,Pulmón de células no pequeñas,ninguna,54,proteína,,resumen,2000,10641749,https://doi.org/10.1007/pl00008464
+SNT,TP53→MDM2,Laringe,positiva,50,proteína,p 0.001,resumen,2019,31366498,https://doi.org/10.21873/anticanres.13572
+SNT,TP53→MDM2,"Endometrio, tipo endometrioide",positiva,27,proteína,p 0.01,resumen,1996,8972476,https://pubmed.ncbi.nlm.nih.gov/8972476/
+SNT,TP53→MDM2,"Endometrio, tipo seroso",ninguna,25,proteína,,resumen,1996,8972476,https://pubmed.ncbi.nlm.nih.gov/8972476/
+SNT,TP53→MDM2,"Hígado, tumor",positiva,107,proteína,p < 0.03,resumen,2000,10902970,https://doi.org/10.1034/j.1600-0676.2000.020003209.x
+SNT,TP53→MDM2,"Hígado, tumor",ninguna,181,proteína,p 0.058,completo,2009,20025780,https://doi.org/10.1186/1479-5876-7-110
+SNT,TP53→MDM2,"Hígado, tejido vecino",positiva,175,proteína,R 0.299,completo,2009,20025780,https://doi.org/10.1186/1479-5876-7-110
+SNT,TP53→MDM2,Glioblastoma,positiva,36,proteína,,resumen,2015,26200049,https://doi.org/10.1590/0004-282X20150059
+SNT,TP53→MDM2,Liposarcoma,positiva,48,proteína,p 0.02,resumen,2013,24061453,https://doi.org/10.4103/0019-509X.118717
+SNT,TP53→MDM2,"Varios cánceres, TP53 sin mutar",positiva,,proteína,119 tumores en total,resumen,2005,16161005,https://doi.org/10.1002/path.1838
+SNT,TP53→MDM2,"Varios cánceres, TP53 mutado",ninguna,,proteína,119 tumores en total,resumen,2005,16161005,https://doi.org/10.1002/path.1838
+SNT,TP53→BAX,"Colon y recto, pacientes jóvenes",positiva,,proteína,113 pacientes en total,resumen,2007,17558861,https://doi.org/10.1080/00313020701329765
+SNT,TP53→BAX,"Colon y recto, los demás",ninguna,,proteína,113 pacientes en total,resumen,2007,17558861,https://doi.org/10.1080/00313020701329765
+SNT,TP53→PUMA,Mielodisplasia,positiva,76,proteína,,resumen,2015,25846496,https://doi.org/10.1111/apm.12369
+SNT,TP53→PUMA,Mielodisplasia ya transformada,ninguna,19,proteína,,resumen,2015,25846496,https://doi.org/10.1111/apm.12369
+SNT,TP53→GADD45A,Esófago,ninguna,62,proteína,,resumen,2016,26870203,https://doi.org/10.3892/ol.2015.3882
+SNT,TP53→TIGAR,Estómago,inversa,110,proteína,p 0.032,resumen,2016,27499152,https://doi.org/10.1016/j.prp.2016.07.014
+SNT,BRCA1→RAD51,Estómago,positiva,48,ARN,p < 0.001,resumen,2024,38293680,https://doi.org/10.1177/11772719231225206
+SNT,BRCA1→FANCD2,Ovario,positiva,186,proteína,,completo,2012,22253870,https://doi.org/10.1371/journal.pone.0030042
+SNT,EGFR→GRB2,Hígado,positiva,,ARN,,completo,2018,29575431,https://doi.org/10.1111/jcmm.13447
+SNT,EGFR→AKT1,Estómago,positiva,202,proteína activada,p 0.013,resumen,2016,26847684,https://doi.org/10.1245/s10434-016-5097-3
+SNT,EGFR→AKT1,Esófago,positiva,83,proteína activada,r 0.674,completo,2017,28927043,https://doi.org/10.3892/ol.2017.6526
+SNT,EGFR→AKT1,Mama triple negativo,ninguna,84,proteína activada,,resumen,2014,22481575,https://doi.org/10.1007/s12282-012-0354-1
+SNT,EGFR→AKT1,"Pulmón, adenocarcinoma",ninguna,96,proteína activada,,resumen,2014,25763322,https://doi.org/10.1155/2014/352925
+SNT,EGFR→STAT3,"Pulmón, adenocarcinoma",ninguna,96,proteína,,resumen,2014,25763322,https://doi.org/10.1155/2014/352925
+SNT,EGFR→ERK2,Pulmón de células pequeñas,positiva,107,proteína activada,p 0.02,resumen,2010,20683448,https://doi.org/10.1038/sj.bjc.6605761
+SNT,EGFR→ERK2,"Pulmón, adenocarcinoma",ninguna,96,proteína activada,,resumen,2014,25763322,https://doi.org/10.1155/2014/352925
+SNT,PTEN→AKT1,Endometrio,inversa,103,proteína activada,r −0.796,resumen,2001,11309338,https://pubmed.ncbi.nlm.nih.gov/11309338/
+SNT,PTEN→AKT1,Mama basal,inversa,,proteína activada,,completo,2008,19055754,https://doi.org/10.1186/bcr2204
+SNT,PTEN→AKT1,Mama,ninguna,285,proteína activada,,resumen,2006,16341149,https://doi.org/10.1038/modpathol.3800525
+SNT,PTEN→AKT1,Vías biliares,ninguna,101,proteína activada,,resumen,2012,21874010,https://doi.org/10.1038/modpathol.2011.133
+SNT,PTEN→MTOR,Estómago,inversa,33,proteína,,resumen,2012,23205120,https://doi.org/10.3892/ol.2012.930
+SNT,RB1→E2F1,Pulmón de células no pequeñas,positiva,,proteína activada,RB1 fosforilada,resumen,2004,14997382,https://doi.org/10.1007/s00432-003-0538-3
+SNT,RB1→CCND1,Bocio (benigno),positiva,17,proteína,Rs 0.567,resumen,2005,15921011,https://pubmed.ncbi.nlm.nih.gov/15921011/
+SNT,RB1→CCND1,Adenoma de tiroides,ninguna,57,proteína,Rs 0.217; p 0.105,resumen,2005,15921011,https://pubmed.ncbi.nlm.nih.gov/15921011/
+SNT,RB1→CCND1,Carcinoma de tiroides,ninguna,12,proteína,Rs 0.437; p 0.072,resumen,2005,15921011,https://pubmed.ncbi.nlm.nih.gov/15921011/
+SNT,VHL→HIF1A,Riñón de células claras,positiva,100,proteína,p 0.031,resumen,2010,20709525,https://doi.org/10.1016/j.ejca.2010.07.018
+SNT,VHL→HIF1A,Colon y recto,positiva,55,proteína,p < 0.001,resumen,2009,19540709,https://doi.org/10.1016/j.ejso.2009.05.008
+SNT,VHL→HIF1A,Cérvix,positiva,30,ARN,rho 0.515,resumen,2011,21887475,https://doi.org/10.3892/or.2011.1397
+SNT,VHL→HIF1A,Pulmón,inversa,80,proteína,p < 0.01,resumen,2009,19411751,https://pubmed.ncbi.nlm.nih.gov/19411751/
+SNT,VHL→HIF1A,Cabeza y cuello,inversa,34,proteína,,resumen,2008,18956515,https://doi.org/10.1007/s00066-008-1813-7
+SNT,VHL→HIF1A,Saco endolinfático,inversa,24,proteína,,resumen,2021,34719159,https://doi.org/10.3760/cma.j.cn112151-20210324-00231
+SNT,VHL→HIF1A,Mama,ninguna,,proteína,"HIF1A total p 0.067; sin hidroxilar sí, p 0.030",completo,2014,24563687,https://doi.org/10.1371/journal.pone.0088955
+SNT,VHL→VEGFA,Saco endolinfático,inversa,24,proteína,,resumen,2021,34719159,https://doi.org/10.3760/cma.j.cn112151-20210324-00231
+SNT,VHL→VEGFA,Riñón,inversa,29,ARN,En un subgrupo de células claras,resumen,1999,10475065,https://doi.org/10.1007/s001099900022
+SNT,VHL→VEGFA,Tiroides,ninguna,,proteína,,resumen,2000,12114820,https://doi.org/10.1385/ep:11:2:145
+SNT,CDKN2A→CDK4,Leucemia linfoblástica infantil,positiva,58,proteína,,resumen,1999,10025891,https://doi.org/10.1038/sj.leu.2401303
+SNT,APC→CTNNB1,Mama,inversa,70,proteína,p < 0.05,resumen,2002,11793365,https://doi.org/10.1002/path.1035
+SNT,APC→CTNNB1,Colon y recto,positiva,62,proteína,r 0.343,resumen,2012,23159080,https://doi.org/10.3760/cma.j.issn.0253-3766.2012.09.007
+SNT,SMAD4→TGFb1,Vejiga,positiva,42,proteína,,resumen,2006,16859125,https://pubmed.ncbi.nlm.nih.gov/16859125/
+SNT,SMAD4→TGFb1,Estrechez de esófago (no es cáncer),positiva,,proteína,r 0.63,resumen,2015,26322089,https://doi.org/10.5114/aoms.2015.48147
+elegidaECTED,EPAS1→CA9,"Colon y recto, tejido de soporte",positiva,133,proteína,,resumen,2007,17452775,https://doi.org/10.1155/2007/945802
+elegidaECTED,EPAS1→CA9,"Colon y recto, células del tumor",ninguna,133,proteína,,resumen,2007,17452775,https://doi.org/10.1155/2007/945802
+elegidaECTED,PTTG1→FGF2,Hígado,positiva,,proteína,"Dice que hay correlación, p < 0.05",resumen,2011,21099350,https://doi.org/10.4161/cbt.11.3.14102
+elegidaECTED,CBX7→CCNE1,Pulmón,inversa,,proteína,,resumen,2012,22214847,https://doi.org/10.1172/JCI58620
+elegidaECTED,KAT2B→RB1,Estómago,sin dirección,406,proteína,p < 0.001; no dicen la dirección,resumen,2010,20026908,https://doi.org/10.4161/cbt.9.4.10748
+SNT,MYC→AURKB,"Hígado, tumor",positiva,370,ARN,"Grupos de MYC alto y bajo, TCGA",resumen,2023,36716957,https://doi.org/10.1016/j.jare.2023.01.010
+SNT,MYC→PCNA,Hipertensión portal (no es cáncer),positiva,28,ARN y proteína,p < 0.01,resumen,2004,15196368,https://pubmed.ncbi.nlm.nih.gov/15196368/
+SNT,TP53→CDKN1A,"Páncreas, lesiones previas al cáncer",positiva,70,proteína,,resumen,2018,29388054,https://doi.org/10.1007/s11845-018-1751-z
+SNT,TP53→CDKN1A,Endometrio,ninguna,95,proteína,p 0.28,resumen,1997,9421076,https://doi.org/10.1097/00004347-199710000-00011
+SNT,TP53→CDKN1A,Vejiga y vías urinarias,ninguna,60,proteína,,resumen,2002,12372883,https://doi.org/10.1159/000063949
+SNT,TP53→CDKN1A,"Hígado, tumor",ninguna,97,proteína,,resumen,1998,9699537,https://doi.org/10.1002/(sici)1097-0215(19980821)79:4<424::aid-ijc19>3.0.co;2-4
+SNT,TP53→CDKN1A,Colon y recto,ninguna,211,proteína,,resumen,2007,17873613,https://doi.org/10.1097/MEG.0b013e3282e1c5f3
+SNT,TP53→MDM2,Colon y recto,positiva,109,proteína,,resumen,1995,16695968,https://doi.org/10.1136/mp.48.1.m12
+SNT,TP53→GADD45A,Páncreas,ninguna,72,proteína,,resumen,2002,12171884,https://pubmed.ncbi.nlm.nih.gov/12171884/
+SNT,TP53→TIGAR,Mama,inversa,113,proteína,p 0.007,resumen,2012,21820150,https://doi.org/10.1016/j.humpath.2011.04.021
+SNT,BRCA1→FANCD2,Mama familiar,positiva,141,proteína,,resumen,2019,30881493,https://doi.org/10.3892/ol.2019.10046
+SNT,EGFR→AKT1,"Pulmón, adenocarcinoma",positiva,189,proteína activada,p ≤ 0.05,resumen,2009,19046792,https://doi.org/10.1016/j.lungcan.2008.10.009
+SNT,EGFR→AKT1,Mama temprana,positiva,997,proteína activada,,resumen,2014,24658605,https://doi.org/10.1007/s00066-014-0620-6
+SNT,EGFR→STAT3,"Pulmón, escamoso",positiva,56,proteína activada,p 0.024,resumen,2009,19046792,https://doi.org/10.1016/j.lungcan.2008.10.009
+SNT,EGFR→STAT3,Laringe,positiva,24,proteína y ARN,,resumen,2009,19148533,https://pubmed.ncbi.nlm.nih.gov/19148533/
+SNT,EGFR→STAT3,Mama,positiva,,proteína activada,,resumen,2020,32099467,https://doi.org/10.2147/CMAR.S225376
+SNT,PIK3CA→AKT1,Nasofaringe,ninguna,51,proteína activada,,resumen,2016,26581613,https://doi.org/10.1007/s12253-015-0007-8
+SNT,PTEN→MTOR,Mama temprana,positiva,997,proteína activada,,resumen,2014,24658605,https://doi.org/10.1007/s00066-014-0620-6
+SNT,PTEN→MTOR,Vías biliares,ninguna,101,proteína activada,,resumen,2012,21874010,https://doi.org/10.1038/modpathol.2011.133
+SNT,RB1→CCND1,"Mama, carcinoma in situ",positiva,36,proteína,rS 0.49; p 0.001,resumen,1998,9664905,https://doi.org/10.1002/(SICI)1096-9896(199804)184:4<396::AID-PATH1259>3.0.CO;2-G
+SNT,RB1→CCND1,Pulmón de células no pequeñas,positiva,57,proteína,,resumen,1998,9462706,https://doi.org/10.1002/(sici)1097-0215(19980119)75:2<187::aid-ijc4>3.0.co;2-q
+SNT,VHL→HIF1A,Vesícula biliar,inversa,108,proteína,p < 0.01,resumen,2011,21415706,https://doi.org/10.1097/PAI.0b013e318212f001
+SNT,APC→CTNNB1,"Colon, recto y endometrio hereditarios",inversa,50,proteína,β-catenina en el núcleo,resumen,2005,15951972,https://doi.org/10.1007/s10689-004-6130-4

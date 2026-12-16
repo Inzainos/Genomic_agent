@@ -4,6 +4,20 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-16 (22) — Revisión de los 100 pares: literatura y casos propios
+
+### Added
+- `analysis/pair_review/LITERATURE.md` y `literature.csv`: correlación hub-satélite publicada en pacientes, con
+  enlace a cada estudio. 24 de los 50 pares SNT y 4 de los 50 elegidos. `literature_reviewed.csv` guarda los 467
+  casos revisados y por qué se excluyó cada uno.
+- `analysis/pair_review/`: protocolo fijado antes de correr y resultados en 8,040 muestras. Tres pares cumplen
+  las reglas; ninguno supera por sí solo a satélites al azar tras corregir (mejor q = 0.075).
+- `tests/test_pair_review.py`: las cifras salen de los archivos y toda exclusión tiene motivo.
+
+### Notes
+- La regla "sigue en estudio" fue muy permisiva: la cumplen 80 de 100 pares, y al azar cambian unos 67. Se anotó como
+  desviación, con una comparación por par posterior a los resultados.
+
 ## 2026-12-16 (21) — Protocolo del segundo estudio: proteína del hub
 
 ### Added

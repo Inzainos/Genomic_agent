@@ -73,4 +73,8 @@ confirmación. La pureza del tumor y la mezcla de células mueven la correlació
 
 ## Desviaciones
 
-Ninguna.
+- 2026-12-16, **después de ver los resultados**: la regla de "sigue en estudio" resultó muy permisiva. 80 de
+  100 pares la cumplen, pero también la cumplen unos 33 a 35 de cada 50 con satélites al azar. Se agregó una
+  comparación por par: cuántos satélites al azar del mismo hub y decil (hasta 1,000) tienen al menos los
+  mismos cambios confirmados, con FDR dentro de cada lista. Es exploratoria y no cambia la decisión fijada
+  arriba; se informan las dos.
