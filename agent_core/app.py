@@ -34,6 +34,7 @@ from agent_logic import (
     list_references,
     llm_status,
     load_performance,
+    load_samples,
     run_full_analysis,
     verify_guardrails,
     AnalysisReport,
@@ -286,7 +287,11 @@ with tab_analysis:
             placeholder="Days since the first sample; 0 = the first",
             help="Keeps the sample and compares it with the same patient's other days. "
                  "All of them must use the same healthy reference.",
+            key=f"day_{uploaded_file.file_id}",   # otro archivo, otro día: no heredar el anterior
         ) if uploaded_file else None
+        if sample_day is not None and sample_day in {d for d, _ in load_samples(patient_id.strip())}:
+            st.warning(f"This patient already has a sample on day {sample_day:g}. Running the analysis "
+                       "replaces it.")
 
         # Con un CSV cargado se analiza el CSV: nunca el paciente demo en su lugar.
         use_demo = st.checkbox(
@@ -299,18 +304,21 @@ with tab_analysis:
         # ── Healthy reference ─────────────────────────────────────────────────
         # Sin valor por defecto: suponer un tejido marca muestras sanas de otro.
         st.markdown("#### 🧪 Healthy Reference")
+        # Al cambiar de archivo estos campos desaparecen un momento y Streamlit los borraría.
+        for key in [k for k in st.session_state if k == "tissue" or str(k).startswith("laboratory_")]:
+            st.session_state[key] = st.session_state[key]
         if use_demo:
             reference_id = DEMO_REFERENCE
             st.caption(f"The demo is a breast sample: it uses {DEMO_REFERENCE}.")
         else:
             tissue = st.selectbox(
                 "Tissue of the sample", sorted({r["tissue"] for r in references}),
-                index=None, placeholder="Choose the tissue",
+                index=None, placeholder="Choose the tissue", key="tissue",
             )
             options = {r["reference_id"]: r for r in references if r["tissue"] == tissue}
             reference_id = st.selectbox(
                 "Laboratory that measured it", list(options), index=None,
-                placeholder="Choose the laboratory", disabled=not options,
+                placeholder="Choose the laboratory", disabled=not options, key=f"laboratory_{tissue}",
                 format_func=lambda i: f"{i} · {options[i]['n_healthy']} healthy",
             )
             if reference_id:

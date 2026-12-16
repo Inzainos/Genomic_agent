@@ -226,7 +226,7 @@ docker compose down -v
 |---|---|
 | `References: ❌ Missing` en sidebar | La BD es de una versión anterior: reconstruye con `docker compose up --build` |
 | `Database: ❌ Missing` en sidebar | Espera 10s a que `db_builder` complete, luego refresh |
-| `LLM diagnosis unavailable` u `OpenCode error` en el reporte | El mensaje dice qué revisar en `.env` (`NVIDIA_API_KEY`, `OPENCODE_SERVER_PASSWORD` u `OPENCODE_MODEL`); reinicia con `docker compose down && docker compose up` |
+| `AI report unavailable` u `OpenCode error` en el reporte | El mensaje dice qué revisar en `.env` (`NVIDIA_API_KEY`, `OPENCODE_SERVER_PASSWORD` u `OPENCODE_MODEL`); reinicia con `docker compose down && docker compose up` |
 | `LLM request timed out` | El modelo tardó más de 5 minutos; el análisis SNT sigue siendo válido. Reintenta |
 | Puerto 8501 en uso | Cambia el host port en `docker-compose.yml`: `"8502:8501"` |
 | `Connection refused` en mock services | Espera que pase el healthcheck de `snt_mock_services` (~10s) |

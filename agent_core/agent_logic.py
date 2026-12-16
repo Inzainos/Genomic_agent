@@ -1179,7 +1179,7 @@ def call_llm_for_diagnosis(
         missing = "OPENCODE_SERVER_PASSWORD" if OPENCODE_URL else "OPENCODE_URL or OPENROUTER_API_KEY"
         logger.warning("[LLM] %s not set. Returning stub diagnosis.", missing)
         return (
-            f"⚠️  LLM diagnosis unavailable: {missing} not configured.\n"
+            f"⚠️  AI report unavailable: {missing} not configured.\n"
             "Set the environment variable and restart the stack to enable AI-powered reports."
         )
 

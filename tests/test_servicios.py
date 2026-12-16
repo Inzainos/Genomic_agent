@@ -73,8 +73,37 @@ def test_ui_no_cuenta_notificaciones_fallidas(monkeypatch):
     assert _analizar(_app())["📨 Notifications Sent"] == "0/3"
 
 
+class _Archivo(io.BytesIO):
+    """Como el de Streamlit: cada archivo subido trae su identificador."""
+
+    def __init__(self, csv):
+        super().__init__(csv.encode())
+        self.file_id = f"archivo-{csv}"
+
+
 def _subir(monkeypatch, csv):
-    monkeypatch.setattr("streamlit.file_uploader", lambda *a, **k: io.BytesIO(csv.encode()))
+    monkeypatch.setattr("streamlit.file_uploader", lambda *a, **k: csv and _Archivo(csv))
+
+
+def test_ui_otro_archivo_vacia_el_dia_y_conserva_el_tejido(http, monkeypatch):
+    _subir(monkeypatch, "gene_id,tpm_value\nMYC,50\nCDK4,17\n")
+    at = _app()
+    at.text_input[0].set_value("PX-FECHAS")
+    at.number_input[0].set_value(0)
+    _analizar(at, ("kidney", "TCGA-KIRC"))
+    assert A.load_samples("PX-FECHAS") == [(0, "TCGA-KIRC")]
+    _subir(monkeypatch, None)                       # un instante sin archivo, como en el navegador
+    at.run()
+    _subir(monkeypatch, "gene_id,tpm_value\nMYC,90\nCDK4,17\n")
+    at.run()
+    assert at.number_input[0].value is None         # si heredara el 0, pisaría la primera muestra
+    assert [s.value for s in at.selectbox[:2]] == ["kidney", "TCGA-KIRC"]
+    at.number_input[0].set_value(0).run()
+    assert any("already has a sample on day 0" in w.value for w in at.warning)
+    at.number_input[0].set_value(90)
+    _analizar(at)
+    assert [x.day for x in at.session_state["last_report"].samples] == [0, 90]
+    assert any("Samples over time" in m.value for m in at.markdown)
 
 
 def test_ui_el_csv_cargado_manda_sobre_el_demo(http, monkeypatch):
