@@ -231,6 +231,7 @@ def run_analysis() -> None:
             csv_content=csv_content,
             z_threshold=z_threshold,
             reference_id=reference_id,
+            sample_day=sample_day,
         )
 
         progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
@@ -279,6 +280,13 @@ with tab_analysis:
                 uploaded_file.seek(0)
             except Exception as exc:
                 st.error(f"Preview error: {exc}")
+
+        sample_day = st.number_input(
+            "Day of this sample (optional)", min_value=0, value=None, step=1,
+            placeholder="Days since the first sample; 0 = the first",
+            help="Keeps the sample and compares it with the same patient's other days. "
+                 "All of them must use the same healthy reference.",
+        ) if uploaded_file else None
 
         # Con un CSV cargado se analiza el CSV: nunca el paciente demo en su lugar.
         use_demo = st.checkbox(
@@ -371,6 +379,23 @@ with tab_analysis:
                    " The data-selected list was chosen using these same tumours, so it has no unbiased "
                    "detection rate here.")
             )
+
+            # ── Follow-up ─────────────────────────────────────────────────────
+            if report.samples:
+                st.markdown("#### Samples over time")
+                st.dataframe(pd.DataFrame([
+                    {"Day": f"{s.day:g}", **{
+                        PANELS[p.panel]: "not evaluated" if p.missing == p.evaluable else
+                        f"{p.deviated} of {p.evaluable}" + (f" ({p.missing} missing)" if p.missing else "")
+                        + f" · {p.verdict}" for p in s.scores}}
+                    for s in report.samples
+                ]), use_container_width=True, hide_index=True)
+                st.caption("Same person and same reference. How much the count varies between two samples of "
+                           "one healthy person has not been measured: a change is not proof of improvement, "
+                           "worsening or response to treatment.")
+            elif report.sample_day is not None:
+                st.caption(f"Saved as day {report.sample_day:g}. Upload another day of this same patient to "
+                           "compare them.")
 
             # ── Metrics ───────────────────────────────────────────────────────
             confirmed = [m for m in report.triage_matches if m.confirmed]

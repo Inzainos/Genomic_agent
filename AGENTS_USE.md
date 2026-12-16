@@ -54,10 +54,19 @@ Input (text + optional CSV + healthy reference: tissue and laboratory)
 **Limit**: they are leads to test in other samples with correction for multiple comparisons. If the
 laboratory is not in the list, it first needs its own healthy controls.
 
-### Not supported — Treatment follow-up
+### Use Case 3 — Follow-up of one person
 
-Samples can be analysed at several dates under different IDs, but the agent does not compare them,
-and it has not been studied whether the number of deviating pairs changes with treatment.
+**Scenario**: The same person is sampled on several days, always by the same laboratory.
+
+**Agent behaviour**:
+1. Each CSV is uploaded under the same patient ID with its day (`--day 0`, `--day 90`; also in the UI)
+2. The report compares the deviating pairs of every day, and the notifications carry the counts
+3. ACO-A uses those samples as its time series. It only fits Δ if a hub falls below 10% of its healthy
+   mean and there are three or more later samples
+
+**Limits**: samples compared with different references are rejected. How much the count varies between
+two samples of one healthy person has not been measured, so a change is not proof of improvement,
+worsening or response to treatment.
 
 ---
 
@@ -226,6 +235,7 @@ cuenta en el resultado principal. Se aplica a los hubs de firmas HUB_COLLAPSE qu
 | Cracquelure_Decay | F ≤ 0.5, gradual |
 | Floor_Arrested | F ≤ 0.5, abrupto, con piso residual |
 | Catastrophic_Cliff | F ≤ 0.5, abrupto, sin piso residual |
+| Not_Collapsed | Con muestras por fecha, el hub nunca bajó de 10 % de su media sana |
 
 Son nombres de la teoría, no estados observados en el paciente. Sin serie de tiempo, «abrupto» solo
 significa |Z| > 4.
@@ -244,6 +254,9 @@ python run_ingesta.py --patient PX-001 --csv paciente.csv --reference TCGA-KIRC 
 # CLI y sale con error; usa el pipeline por cohortes
 TCGA_DATA_DIR=/ruta/tcga python ../analysis/snt_pipeline.py
 
-# Export JSON (no incluye ACO-A, que es exploratorio)
+# Seguimiento: la misma persona en otra fecha, con la misma referencia
+python run_ingesta.py --patient PX-001 --csv dia90.csv --day 90 --reference TCGA-KIRC
+
+# Export JSON (ACO-A va en `aco_exploratory`; null = no se puede medir)
 python run_ingesta.py --patient PX-001 --notes "LUAD suspected" --json-out report.json
 ```

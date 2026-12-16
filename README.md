@@ -213,6 +213,13 @@ Detalle y método en [`VALIDITY_AUDIT.md`](analysis/validity_audit/VALIDITY_AUDI
 
 ---
 
+## Follow-up of One Person
+
+Upload each sample under the same patient ID with its day (UI: "Day of this sample"; CLI: `--day 0`,
+`--day 90`). The report shows the deviating pairs of every day, always against the same reference. How
+much that count varies between two samples of one healthy person has **not** been measured, so a change is
+not proof of improvement, worsening or response to treatment.
+
 ## Tests
 
 ```bash

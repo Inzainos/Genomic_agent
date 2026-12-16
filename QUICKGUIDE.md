@@ -126,7 +126,7 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 | BRCA | BRCA2↑\|BUB1↑\|FANCD2↑\|PLK1↑\|RAD51↑ | 4 |
 | GBM | BRCA1↑\|BUB1↑\|CHEK2↑\|E2F1↑\|TOP2A↑ | 2 |
 
-**AI Report**: Reporte escrito por MiniMax M3.1 Flash vía OpenCode; tarda de 2 a 4 minutos. No es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Functional Interpretation, Next Steps, ACO-A y Disclaimer. Es texto de una IA: compáralo con las tablas.
+**AI Report**: Reporte escrito por MiniMax M3.1 Flash vía OpenCode; tarda de 2 a 4 minutos (menos de 1 si no hay pares sueltos que explicar). No es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Functional Interpretation, Next Steps, ACO-A y Disclaimer. El programa revisa que sus cifras decimales salgan del análisis y avisa si no; no revisa el sentido del texto, así que compáralo con las tablas.
 
 **Notification Log**: Jira ticket ID, Slack message ID, Email message ID.
 
@@ -262,5 +262,5 @@ Dependencia de red externa: NVIDIA (reporte de IA, vía OpenCode) + opcionalment
 | SNT Framework | v30 |
 | TCGA Corpus | 2,746 muestras, ≈2,364 pacientes (BRCA/LUAD/GBM/COAD) |
 | 5-Event Wall | v2 (exploratorio) |
-| ACO-A Output | run_ingesta.py --mode ratio/gene |
+| ACO-A (exploratorio) | Pantalla y `--json-out`; usa las muestras por fecha (`--day`) |
 | Firmas de enfermedad | 25 activas (literatura) + 19 5EW retiradas |

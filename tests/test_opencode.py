@@ -109,3 +109,34 @@ def test_el_texto_lleva_los_pares_mas_desviados_y_el_total():
     texto = A._build_llm_prompt("DEMO", "", [], huerfanos, reference=A.load_reference("TCGA-BRCA"), panel_scores=[])
     assert "Z=-9.500" in texto and "12 in total, the 10 with the largest |Z| listed" in texto
     assert "under 600 words" in texto
+
+
+TEXTO = "Z=+7.670 y 4.4% de los sanos; corte 8"
+
+
+def test_resultado_simple_usa_el_modo_rapido(opencode):
+    servidor = opencode((200, {"data": {"text": "Z = 7,67 y 4,4 %"}}))
+    assert A._write_report(TEXTO, simple=True) == "Z = 7,67 y 4,4 %"
+    assert [k["json"]["model"].get("variant") for _, k in servidor.llamadas] == ["none"]
+
+
+@pytest.mark.parametrize("rapido", [
+    (200, {"data": {"text": "no distingue推進 de enfermedad"}}),
+    (200, {"data": {"text": "detecta 99.9 %"}}),
+    (200, {"data": {"text": " "}}),
+    (400, {"_tag": "InvalidRequestError"}),
+])
+def test_un_reporte_rapido_malo_se_reescribe_en_modo_completo(opencode, rapido):
+    servidor = opencode(rapido, (200, {"data": {"text": "Z=+7.670"}}))
+    assert A._write_report(TEXTO, simple=True) == "Z=+7.670"
+    assert [k["json"]["model"].get("variant") for _, k in servidor.llamadas] == ["none", None]
+
+
+def test_un_reporte_completo_malo_se_muestra_con_aviso(opencode):
+    servidor = opencode((200, {"data": {"text": "detecta 99.9 %"}}))
+    texto = A._write_report(TEXTO, simple=False)
+    assert "review before using" in texto and "99.9" in texto.split("\n")[0] and len(servidor.llamadas) == 1
+
+
+def test_la_revision_acepta_redondeos_versiones_y_letras_griegas():
+    assert A.check_report("SNT v2.7.1: Δ=−7.7, Π_θ, 4,40 %, año 2026, 1.ª, TPM µ", TEXTO) == []

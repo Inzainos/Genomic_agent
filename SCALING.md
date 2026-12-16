@@ -64,9 +64,16 @@ Each Kafka partition maps to one chromosome. The 22 autosomes + sex chromosomes 
 
 **Problem**: 10,000 × LLM calls/day = significant cost and latency.
 
-**Solution (proposed, not implemented)**: write the AI report on request instead of for every sample,
-or use a faster model for part of them after comparing its errors. Today there is a single model for
-every report (`OPENCODE_MODEL`) and no automatic routing.
+**Solution (implemented)**: two modes of the same model, chosen in `agent_logic.py::_write_report()`.
+
+| Mode | Condition | Time measured |
+|---|---|---|
+| Fast (no reasoning) | No orphan anomalies and no follow-up | 22–33 s |
+| Full (with reasoning) | Everything else | 100–192 s |
+
+Every report is checked: no characters of another script, and no decimal figure that is missing from the
+results. A fast report that fails is written again in full mode; a full one is shown with a note. The
+check does not verify the meaning of the text. With OpenRouter there is a single mode.
 
 ---
 

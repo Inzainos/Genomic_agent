@@ -597,13 +597,25 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
 
+    # Muestras reales de una persona por fecha. Su timepoint son días desde la primera muestra;
+    # las series sin fila aquí (el demo) ya vienen con τ = 0 en la extinción del hub.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS patient_samples (
+            patient_id   TEXT NOT NULL,
+            day          REAL NOT NULL CHECK(day >= 0),
+            reference_id TEXT NOT NULL,
+            loaded_at    TEXT DEFAULT (datetime('now')),
+            PRIMARY KEY(patient_id, day)
+        ) WITHOUT ROWID
+    """)
+
     # Solo las consultas que el UNIQUE de su tabla no cubre. No correr ANALYZE aquí: con un
     # único paciente demo, SQLite cree que patient_id no filtra y recorre la tabla completa.
     cursor.execute("CREATE INDEX IF NOT EXISTS ix_timeseries_patient_timepoint "
                    "ON patient_expression_timeseries(patient_id, timepoint)")
     conn.commit()
     conn.executescript("BEGIN;" + NORMALIZED_SCHEMA + REFERENCE_SCHEMA + "COMMIT;")
-    logger.info("Schema created successfully (12 tables).")
+    logger.info("Schema created successfully (13 tables).")
 
 
 
@@ -808,7 +820,7 @@ def verify_database(conn: sqlite3.Connection) -> None:
     cursor = conn.cursor()
 
     tables = ["baseline_network_reference", "patient_expression", "disease_snt_signatures", "auto_healing_patterns", "patient_expression_timeseries", "diseases", "genes", "patients",
-              "tissue_references", "reference_pairs", "reference_cutoffs", "reference_performance"]
+              "tissue_references", "reference_pairs", "reference_cutoffs", "reference_performance", "patient_samples"]
     for table in tables:
         cursor.execute(f"SELECT COUNT(*) FROM {table}")
         count = cursor.fetchone()[0]

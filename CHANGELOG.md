@@ -4,6 +4,31 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (17) — Lo que los documentos prometían: seguimiento, modos de IA y ACO-A honesto
+
+### Added
+- Seguimiento de una persona por fechas (`--day` y pantalla): compara los pares desviados de cada día con
+  la misma referencia y rechaza mezclar laboratorios. Tabla nueva `patient_samples`.
+- ACO-A usa esas muestras como serie de tiempo: τ = 0 es la primera fecha en que el hub baja de 10 % de
+  su media sana. Si nunca baja, dice `Not_Collapsed` y no ajusta Δ.
+- Modo rápido y completo de la IA, elegidos solos, con revisión del texto: caracteres de otro alfabeto y
+  cifras decimales que no salen del análisis.
+- El JSON incluye ACO-A (`aco_exploratory`) y el seguimiento (`samples_over_time`).
+
+### Changed
+- ACO-A se presenta como modelo exploratorio sin calibrar: sin alarmas, sin R² de dos puntos y sin
+  hubs repetidos.
+- README, AGENTS_USE y SCALING ya no prometen diagnóstico ni biomarcadores nuevos.
+
+### Fixed
+- El «absorbedor» de ACO-A contaba como ganancia un gen que faltaba en la primera muestra.
+
+### Límite
+- No se ha medido cuánto varía el conteo entre dos muestras de una misma persona sana. Sin ese dato, un
+  cambio entre fechas no demuestra mejoría ni empeoramiento.
+
+---
+
 ## 2026-12-15 (16) — Reporte de IA con OpenCode y MiniMax M3.1 Flash
 
 ### Added

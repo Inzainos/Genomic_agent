@@ -35,6 +35,7 @@ import re
 import sqlite3
 import sys
 import time
+import unicodedata
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 from typing import Any, Optional
@@ -145,11 +146,13 @@ FRICTION_GENES: list[str] = [
 ]
 
 # ACO-A collapse modes (friction × trigger × floor)
+EXTINCTION_FRACTION = 0.10   # de diseño, sin calibrar
 COLLAPSE_MODES = {
     "Regulated_Orbital_Decay":  "F > 0.5 — caída suave",
     "Cracquelure_Decay":        "F ≤ 0.5, gradual",
     "Floor_Arrested":           "F ≤ 0.5, abrupto, con piso residual",
     "Catastrophic_Cliff":       "F ≤ 0.5, abrupto, sin piso residual",
+    "Not_Collapsed":            "el hub no bajó de 10 % de su media sana en ninguna fecha",
     "Logistic_Sweep":           "F ≤ 0.5, cambio menor de 30 % en la serie",
 }
 
@@ -161,6 +164,7 @@ DEMO_PATIENT, DEMO_REFERENCE = "DEMO-PX-001", "TCGA-BRCA"
 OPENCODE_URL      = os.getenv("OPENCODE_URL", "").rstrip("/")
 OPENCODE_PASSWORD = os.getenv("OPENCODE_SERVER_PASSWORD", "")
 OPENCODE_ATTEMPTS, OPENCODE_TIMEOUT = 4, 300  # segundos; medido: un reporte tarda minutos
+OPENCODE_FAST_VARIANT = "none"   # nombre de OpenCode para MiniMax sin razonamiento
 LLM_MODEL = (os.getenv("OPENCODE_MODEL") or "nvidia/minimaxai/minimax-m3.1-flash") if OPENCODE_URL else (
     os.getenv("LLM_MODEL") or "anthropic/claude-3.5-sonnet")
 
@@ -298,6 +302,13 @@ class PanelScore:
 
 
 @dataclass
+class DatedSample:
+    """One sample of a follow-up, scored against the same reference as the others."""
+    day:    float
+    scores: list[PanelScore]
+
+
+@dataclass
 class AnalysisReport:
     """Full output of the SNT Two-Level Analysis."""
     patient_id:       str
@@ -306,6 +317,8 @@ class AnalysisReport:
     triage_matches:   list[TriageMatch]     = field(default_factory=list)
     orphan_anomalies: list[SNTAnomaly]      = field(default_factory=list)
     aco_results:      list[ACOAResult]      = field(default_factory=list)
+    sample_day:       Optional[float]       = None
+    samples:          list[DatedSample]     = field(default_factory=list)   # two or more dates
     llm_diagnosis:    str                   = ""
     notification_ids: dict[str, str]        = field(default_factory=dict)
     error:            Optional[str]         = None
@@ -371,12 +384,16 @@ def load_patient_expression(patient_id: str) -> dict[str, float]:
         conn.close()
 
 
-def ingest_csv_expression(patient_id: str, csv_data: str) -> int:
+def ingest_csv_expression(
+    patient_id: str, csv_data: str, sample: tuple[float, str] | None = None,
+) -> int:
     """
     Parse a CSV string (gene_id,tpm_value per line) and REPLACE the patient's
     expression profile with it, in a single transaction. Genes from a previous
     upload are removed: mixing two samples would produce ratios nobody measured.
     If no row is valid the stored profile is left untouched.
+    sample: (day since the first sample, reference_id) also keeps it as one of the
+    patient's dated samples; the same day uploaded again replaces that day.
     Returns the number of genes stored.
     """
     logger.info("[DB] Ingesting CSV expression data for patient %s.", _log_pid(patient_id))
@@ -411,11 +428,43 @@ def ingest_csv_expression(patient_id: str, csv_data: str) -> int:
                 # En el orden del índice: leer el perfil cuesta casi la mitad.
                 [(patient_id, gene, tpm) for gene, tpm in sorted(profile.items())],
             )
+            if sample:
+                day, reference_id = sample
+                conn.execute("DELETE FROM patient_expression_timeseries WHERE patient_id = ? AND timepoint = ?",
+                             (patient_id, day))
+                conn.executemany(
+                    "INSERT INTO patient_expression_timeseries (patient_id, gene_id, timepoint, tpm_value) "
+                    "VALUES (?, ?, ?, ?)",
+                    [(patient_id, gene, day, tpm) for gene, tpm in sorted(profile.items())],
+                )
+                conn.execute("INSERT OR REPLACE INTO patient_samples (patient_id, day, reference_id) "
+                             "VALUES (?, ?, ?)", (patient_id, day, reference_id))
         logger.info(
             "[DB] CSV ingestion complete. %d genes loaded, %d previous replaced.",
             len(profile), removed,
         )
         return len(profile)
+    finally:
+        conn.close()
+
+
+def load_samples(patient_id: str) -> list[tuple[float, str]]:
+    """(day, reference_id) of every dated sample of the patient, oldest first."""
+    conn = _get_connection()
+    try:
+        return [tuple(r) for r in conn.execute(
+            "SELECT day, reference_id FROM patient_samples WHERE patient_id = ? ORDER BY day", (patient_id,))]
+    finally:
+        conn.close()
+
+
+def load_sample_expression(patient_id: str, day: float) -> dict[str, float]:
+    """{gene: TPM} of one dated sample."""
+    conn = _get_connection()
+    try:
+        return dict(tuple(r) for r in conn.execute(
+            "SELECT gene_id, tpm_value FROM patient_expression_timeseries "
+            "WHERE patient_id = ? AND timepoint = ?", (patient_id, day)))
     finally:
         conn.close()
 
@@ -830,6 +879,7 @@ def _build_llm_prompt(
     *,
     reference: Reference,
     panel_scores: list[PanelScore],
+    samples: list[DatedSample] | None = None,
 ) -> str:
     """Construct the structured medical prompt for Claude — includes ACO-A frame.
 
@@ -897,6 +947,16 @@ def _build_llm_prompt(
         ] or ["      No unbiased performance available for this list in this reference."]
     panel_text = "\n".join(panel_lines)
 
+    followup = ""
+    if samples:
+        followup = "\n=== SAMPLES OVER TIME (same person, same reference) ===\n" + "\n".join(
+            f"  - Day {s.day:g}: " + "; ".join(
+                f"{PANELS[p.panel]} {p.deviated} of {p.evaluable} deviate, {p.missing} missing, {p.verdict}"
+                for p in s.scores) for s in samples
+        ) + ("\nHow much this count varies between two samples of one healthy person has NOT been measured."
+             "\nReport the counts by day in the summary; do not call a change improvement, worsening or"
+             "\nresponse to treatment.\n")
+
     return f"""You are a senior clinical geneticist specialising in functional genomics and 
 topological network analysis. Your task is to generate a clear, structured medical report 
 based on the SNT (Shadow Node Theory) analysis results below.
@@ -908,8 +968,8 @@ CLINICAL NOTES: {clinical_notes}
 - B (base): L = log2(R), R = TPM(satélite)/TPM(hub) por par hub-satélite
 - V (variables/proxy): m = R, proxy declarado; u = NULL por diseño (no se
   inventa un tercer eje)
-- ρ (resolución): 1 sección transversal por paciente
-- W (ventana): un punto temporal — sin trayectoria longitudinal
+- ρ (resolución): {f"{len(samples)} muestras por fecha" if samples else "1 sección transversal por paciente"}
+- W (ventana): {f"día {samples[0].day:g} a día {samples[-1].day:g}" if samples else "un punto temporal — sin trayectoria longitudinal"}
 - λ (umbral): |Z| > {_threshold(z_threshold):g} contra {reference.n_healthy} controles sanos de
   {reference.tissue} medidos por {reference.source} (referencia {reference.reference_id}: {reference.control};
   {reference.processing}). Solo vale si la muestra es de ese tejido y ese laboratorio.
@@ -928,7 +988,7 @@ que pares armados al azar con los mismos genes. No afirmes causalidad entre ello
 {panel_text}
 Above the cut-off = more altered than 95% of that laboratory's healthy controls; it does
 not say which disease. Below the cut-off does NOT rule out disease: see the detection rates.
-
+{followup}
 === SNT TWO-LEVEL ANALYSIS RESULTS ===
 
 LEVEL 1 — CONFIRMED DISEASE SIGNATURES (|Z| > {_threshold(z_threshold):g}):
@@ -961,7 +1021,7 @@ Generate a professional medical report with the following sections:
 5. NEXT STEPS (verify the sample and its reference; clinical decisions follow standard care.
    Do not recommend genetic tests, treatments or referrals because of these pairs)
 6. ACO-A ORBITAL COLLAPSE (only if data present; 2-3 sentences): exploratory and uncalibrated.
-   List each hub once with its mode and Δ. One sample has no trajectory: do not present it as
+   List each hub once with its mode and Δ. Do not present it as
    a finding, do not infer speed, friction or protective mechanisms, and if the absorber is
    "unknown" say only that none was identified
 7. DISCLAIMER
@@ -979,18 +1039,20 @@ def llm_status() -> tuple[bool, str]:
     return bool(OPENROUTER_KEY), f"OpenRouter · {LLM_MODEL}"
 
 
-def _ask_opencode(prompt: str) -> str:
+def _ask_opencode(prompt: str, fast: bool = False) -> str:
     """
     One stateless text generation in OpenCode: no session, no tools, nothing stored.
     Never use its session routes here: those run an agent that can execute commands,
     and the prompt carries free text written by the user.
+    fast: the model's variant without reasoning.
     """
     provider, _, model = LLM_MODEL.partition("/")
+    choice = {"providerID": provider, "id": model, **({"variant": OPENCODE_FAST_VARIANT} if fast else {})}
     for attempt in range(OPENCODE_ATTEMPTS):
         resp = requests.post(
             f"{OPENCODE_URL}/api/experimental/generate/text",
             auth=("opencode", OPENCODE_PASSWORD),
-            json={"model": {"providerID": provider, "id": model}, "prompt": prompt},
+            json={"model": choice, "prompt": prompt},
             timeout=OPENCODE_TIMEOUT,
         )
         # Recién arrancado responde 404 mientras carga su catálogo de modelos.
@@ -1000,6 +1062,63 @@ def _ask_opencode(prompt: str) -> str:
         time.sleep(3)
     resp.raise_for_status()
     return resp.json()["data"]["text"]
+
+
+_NUMBER = re.compile(r"(?<![\w.,])\d+[.,]\d+(?![.,]?\d)")
+
+
+def _foreign_letters(text: str) -> set[str]:
+    """Letters outside the Latin and Greek scripts (the model sometimes drops them in)."""
+    return {c for c in text if c.isalpha()
+            and not unicodedata.name(c, "").startswith(("LATIN", "GREEK", "MICRO", "FEMININE", "MASCULINE", "MODIFIER"))}
+
+
+def check_report(text: str, prompt: str) -> list[str]:
+    """
+    What in the AI report does not come from the analysis: letters of another script and
+    decimal figures that are not in the text sent, even rounded. It does not check meaning.
+    """
+    problems = []
+    foreign = _foreign_letters(text) - set(prompt)
+    if foreign:
+        problems.append("characters of another script: " + " ".join(sorted(foreign)))
+    sent = {float(n.replace(",", ".")) for n in _NUMBER.findall(prompt)}
+    unknown = []
+    for n in dict.fromkeys(_NUMBER.findall(text)):
+        value, decimals = float(n.replace(",", ".")), len(re.split("[.,]", n)[1])
+        if not any(abs(value - s) <= 0.5 * 10 ** -decimals + 1e-9 for s in sent):
+            unknown.append(n)
+    if unknown:
+        problems.append("figures not found in the results: " + "; ".join(unknown))
+    return problems
+
+
+def _write_report(prompt: str, simple: bool) -> str:
+    """
+    AI report, checked. A simple result goes to the fast mode; if that fails the check, or
+    the model has no such mode, it is written again with reasoning. A slow report that
+    fails the check is shown with a note, not hidden.
+    """
+    if not OPENCODE_URL:
+        text = _ask_openrouter(prompt)
+    else:
+        text = ""
+        if simple:
+            try:
+                text = _ask_opencode(prompt, fast=True)
+            except requests.exceptions.HTTPError as exc:
+                if exc.response.status_code != 400:
+                    raise
+                logger.info("[LLM] The model has no fast mode. Using the full one.")
+        if not text.strip() or check_report(text, prompt):
+            if text:
+                logger.warning("[LLM] The fast report failed the check. Writing it again in full mode.")
+            text = _ask_opencode(prompt)
+    problems = check_report(text, prompt)
+    if problems:
+        logger.warning("[LLM] The report has %d point(s) to review.", len(problems))
+        text = "> 🔎 **Automatic check — review before using:** " + ". ".join(problems) + ".\n\n" + text
+    return text
 
 
 def _opencode_reason(resp: requests.Response) -> str:
@@ -1047,6 +1166,7 @@ def call_llm_for_diagnosis(
     *,
     reference: Reference,
     panel_scores: list[PanelScore],
+    samples: list[DatedSample] | None = None,
 ) -> str:
     """
     Send the genomic analysis context to the configured AI provider.
@@ -1065,13 +1185,14 @@ def call_llm_for_diagnosis(
 
     prompt = _build_llm_prompt(
         patient_id, clinical_notes, triage_matches, orphan_anomalies, aco_results, z_threshold,
-        reference=reference, panel_scores=panel_scores,
+        reference=reference, panel_scores=panel_scores, samples=samples,
     )
     logger.debug("[LLM] Prompt length: %d characters.", len(prompt))
 
     logger.info("[LLM] Sending request to %s.", label)
     try:
-        diagnosis = _ask_opencode(prompt) if OPENCODE_URL else _ask_openrouter(prompt)
+        # Sin pares sueltos ni seguimiento hay poco que explicar: basta el modo rápido.
+        diagnosis = _write_report(prompt, simple=not orphan_anomalies and not samples)
         logger.info("[LLM] Diagnosis received (%d chars).", len(diagnosis))
         if not diagnosis.strip():
             return "⚠️  The LLM returned an empty report. Please retry."
@@ -1201,6 +1322,19 @@ def load_timeseries(patient_id: str, gene_id: str) -> tuple[list[float], list[fl
         conn.close()
 
 
+def anchor_series(
+    days: list[float], tpms: list[float], healthy_tpm: float,
+) -> tuple[list[float], bool]:
+    """
+    Days since the first sample → τ, with τ = 0 at the first sample where the hub is below
+    10% of its healthy mean (functional extinction). (days, False) if that never happens.
+    """
+    for day, tpm in zip(days, tpms):
+        if tpm < EXTINCTION_FRACTION * healthy_tpm:
+            return [d - day for d in days], True
+    return days, False
+
+
 def compute_friction_index(expression: dict[str, float]) -> float:
     """
     F = mean(TPM_friction_genes) / 100.0, clamped [0, 1].
@@ -1318,10 +1452,9 @@ def find_absorber(
     finally:
         conn.close()
 
-    for gene in satellites:
-        t0_val = expression_t0.get(gene, 0.0)
-        tf_val = expression_tfinal.get(gene, 0.0)
-        delta  = tf_val - t0_val
+    # Un gen que falta en una muestra no es un cero: no se compara.
+    for gene in satellites & expression_t0.keys() & expression_tfinal.keys():
+        delta = expression_tfinal[gene] - expression_t0[gene]
         if delta > best_delta:
             best_delta = delta
             best_gene  = gene
@@ -1334,6 +1467,7 @@ def run_aco_analysis(
     confirmed_collapses: list[TriageMatch],
     expression: dict[str, float],
     baseline: dict[tuple[str, str], sqlite3.Row],
+    dated: bool = False,
 ) -> list[ACOAResult]:
     """
     For each confirmed HUB_COLLAPSE, compute ACO-A frame:
@@ -1343,11 +1477,14 @@ def run_aco_analysis(
       - Identify absorber gene
 
     Falls back to qualitative mode if only snapshot available.
+    dated: this sample belongs to the patient's follow-up, so its dated samples are the series.
     """
     logger.info("[ACO-A] Starting ACO-A analysis for %d collapsed hubs...",
                 len(confirmed_collapses))
     results: list[ACOAResult] = []
 
+    stored_days = [day for day, _ in load_samples(patient_id)]
+    sample_days = stored_days if dated and len(stored_days) > 1 else []
     friction_index = compute_friction_index(expression)
     logger.info("[ACO-A] Friction index F=%.3f (%s)",
                 friction_index,
@@ -1360,52 +1497,56 @@ def run_aco_analysis(
         hub = match.hub_gene
         logger.info("[ACO-A] Analyzing hub: %s (Disease: %s)", hub, match.disease_name)
 
-        # Load timeseries
+        healthy_tpm = next((r["hub_mean_tpm"] for (h, _), r in baseline.items()
+                            if h == hub and r["hub_mean_tpm"] is not None), None)
+
+        # Load timeseries. Dated samples count days from the first one: they need τ = 0 first
         taus, tpms = load_timeseries(patient_id, hub)
+        collapsed = True
+        if sample_days:
+            if healthy_tpm is None:
+                taus, tpms = [], []
+            else:
+                taus, collapsed = anchor_series(taus, tpms, healthy_tpm)
+        elif stored_days:   # una muestra suelta no se mezcla con un seguimiento guardado
+            taus, tpms = [], []
         has_timeseries = len(taus) >= 2
 
-        # Determine trigger: abrupt if TPM drop > 70% between first two timepoints
+        # Determine trigger: abrupt if TPM drop > 50% between two consecutive samples
+        # (the first two, or the ones around the extinction in dated samples)
         trigger = "gradual"
-        if has_timeseries and len(tpms) >= 2:
-            drop_pct = (tpms[0] - tpms[1]) / tpms[0] if tpms[0] > 0 else 0
+        if has_timeseries and not collapsed:
+            trigger = "none"
+        elif has_timeseries:
+            step = max(1, taus.index(0)) if sample_days else 1
+            drop_pct = (tpms[step - 1] - tpms[step]) / tpms[step - 1] if tpms[step - 1] > 0 else 0
             trigger  = "abrupt" if drop_pct > 0.5 else "gradual"
-        elif not has_timeseries:
+        else:
             # Infer from Z-score magnitude
             trigger = "abrupt" if abs(match.detected_z_score) > 4.0 else "gradual"
 
         # Floor: final TPM > 5% of initial?
         has_floor = False
-        if has_timeseries and tpms:
-            has_floor = tpms[-1] > 0.05 * tpms[0]
-        else:
-            # Snapshot proxy: current TPM > 5% of the hub's healthy mean in this tissue
-            healthy_tpm = next((r["hub_mean_tpm"] for (h, _), r in baseline.items()
-                                if h == hub and r["hub_mean_tpm"] is not None), None)
-            if healthy_tpm is not None:
-                has_floor = expression.get(hub, 0.0) > 0.05 * healthy_tpm
-
-        # Fit Δ
-        delta, delta_r2 = fit_delta(taus, tpms) if has_timeseries else (float("nan"), 0.0)
-
-        # Classify mode
-        mode = classify_collapse_mode(friction_index, trigger, has_floor, taus, tpms)
-
-        # Find absorber — use snapshot for now (τ=0 vs τ_final proxy)
-        expr_t0     = expression
-        expr_tfinal = expression  # same snapshot; timeseries extends this
         if has_timeseries:
-            # Build expression dict at τ_final from all timeseries genes
-            conn = _get_connection()
-            rows = conn.execute(
-                """SELECT gene_id, tpm_value FROM patient_expression_timeseries
-                   WHERE patient_id = ? AND timepoint = (
-                       SELECT MAX(timepoint) FROM patient_expression_timeseries
-                       WHERE patient_id = ?
-                   )""",
-                (patient_id, patient_id),
-            ).fetchall()
-            conn.close()
-            expr_tfinal = {r["gene_id"]: r["tpm_value"] for r in rows} or expression
+            has_floor = tpms[-1] > 0.05 * tpms[0]
+        elif healthy_tpm is not None:
+            # Snapshot proxy: current TPM > 5% of the hub's healthy mean in this tissue
+            has_floor = expression.get(hub, 0.0) > 0.05 * healthy_tpm
+
+        # Fit Δ and classify: without collapse there is nothing to fit
+        if has_timeseries and not collapsed:
+            delta, delta_r2, mode = float("nan"), 0.0, "Not_Collapsed"
+        else:
+            delta, delta_r2 = fit_delta(taus, tpms) if has_timeseries else (float("nan"), 0.0)
+            mode = classify_collapse_mode(friction_index, trigger, has_floor, taus, tpms)
+
+        # Find absorber: first vs last sample, or the demo's snapshot vs the end of its series
+        expr_t0 = expr_tfinal = expression
+        if sample_days:
+            expr_t0 = load_sample_expression(patient_id, sample_days[0])
+            expr_tfinal = load_sample_expression(patient_id, sample_days[-1])
+        elif has_timeseries:
+            expr_tfinal = load_sample_expression(patient_id, max(taus)) or expression
 
         absorber, absorber_dtpm = find_absorber(hub, expr_t0, expr_tfinal)
 
@@ -1443,6 +1584,7 @@ def run_full_analysis(
     csv_content: Optional[str] = None,
     z_threshold: Optional[float] = None,
     reference_id: Optional[str] = None,
+    sample_day: Optional[float] = None,
 ) -> AnalysisReport:
     """
     Main entry point for the SNT Two-Level Analysis pipeline.
@@ -1456,6 +1598,8 @@ def run_full_analysis(
 
     reference_id is mandatory except for the demo patient (breast): assuming a tissue
     would flag healthy samples of any other one.
+    sample_day: days since the patient's first sample. With two or more dated samples the
+    report compares them, and ACO-A uses them as its time series.
     Returns a populated AnalysisReport.
     """
     report = AnalysisReport(patient_id=patient_id)
@@ -1486,9 +1630,24 @@ def run_full_analysis(
     baseline = reference.pairs["SNT"]
 
     # Step 1: Load expression
+    if sample_day is not None:
+        others = {r for _, r in load_samples(patient_id)} - {reference.reference_id}
+        if not csv_content or patient_id == DEMO_PATIENT:
+            report.error = "The day of the sample needs the CSV of that sample, under the patient's own ID."
+        elif not 0 <= sample_day < float("inf"):
+            report.error = "The day of the sample must be 0 or more: days since the first sample."
+        elif others:
+            # Con dos laboratorios, el cambio entre fechas sería del laboratorio y no de la persona.
+            report.error = (f"This patient's earlier samples use the reference {', '.join(sorted(others))}. "
+                            "Samples can only be compared over time with one same reference.")
+        if report.error:
+            logger.error("[PIPELINE] Dated sample rejected.")
+            return report
     if csv_content:
         logger.info("[PIPELINE] CSV provided. Ingesting %d chars of RNA-seq data.", len(csv_content))
-        ingest_csv_expression(patient_id, csv_content)
+        ingest_csv_expression(patient_id, csv_content,
+                              (sample_day, reference.reference_id) if sample_day is not None else None)
+    report.sample_day = sample_day
 
     expression = load_patient_expression(patient_id)
     if not expression:
@@ -1502,6 +1661,14 @@ def run_full_analysis(
     logger.info("[PIPELINE] ── PANEL SCORE ────────────────────────────")
     report.panel_scores = score_panels(expression, reference)
     headline = summarize_scores(reference, report.panel_scores)
+    if sample_day is not None:
+        dated = load_samples(patient_id)
+        if len(dated) > 1:
+            logger.info("[PIPELINE] ── FOLLOW-UP: %d dated samples ─────────────", len(dated))
+            report.samples = [DatedSample(day, score_panels(load_sample_expression(patient_id, day), reference))
+                              for day, _ in dated]
+            headline += " | SNT pairs by day: " + ", ".join(
+                f"day {s.day:g}: {s.scores[0].deviated}" for s in report.samples)
 
     # Step 2: Level 1 Triage
     logger.info("[PIPELINE] ── LEVEL 1 TRIAGE ──────────────────────────")
@@ -1526,7 +1693,8 @@ def run_full_analysis(
     # Step 3b: ACO-A Analysis
     logger.info("[PIPELINE] ── ACO-A ORBITAL COLLAPSE ANALYSIS ────────")
     collapsed_hubs = [m for m in triage_matches if m.confirmed and m.expected_anomaly == "HUB_COLLAPSE"]
-    aco_results = run_aco_analysis(patient_id, collapsed_hubs, expression, baseline)
+    aco_results = run_aco_analysis(patient_id, collapsed_hubs, expression, baseline,
+                                   dated=sample_day is not None)
     report.aco_results = aco_results
     logger.info("[PIPELINE] ACO-A complete. %d hubs analyzed, modes: %s",
                 len(aco_results),
@@ -1536,7 +1704,7 @@ def run_full_analysis(
     logger.info("[PIPELINE] ── LLM DIAGNOSIS ──────────────────────────")
     diagnosis = call_llm_for_diagnosis(
         patient_id, clinical_notes, triage_matches, orphans, aco_results, z_threshold,
-        reference=reference, panel_scores=report.panel_scores,
+        reference=reference, panel_scores=report.panel_scores, samples=report.samples,
     )
     report.llm_diagnosis = diagnosis
 

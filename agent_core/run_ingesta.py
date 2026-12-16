@@ -18,6 +18,10 @@ Usage examples:
   python3 run_ingesta.py --patient PX-OMEGA-001 --csv paciente_omega_rnaseq.csv \
                          --reference TCGA-BRCA --notes "MYC amplification, TP53 loss"
 
+  # Follow-up: samples of one person on several days, with one same reference
+  python3 run_ingesta.py --patient PX-7 --csv first.csv  --day 0  --reference TCGA-BRCA
+  python3 run_ingesta.py --patient PX-7 --csv second.csv --day 90 --reference TCGA-BRCA
+
   # Bulk load test (10 synthetic patients)
   python3 run_ingesta.py --bulk 10 --notes "Load test run"
 
@@ -151,6 +155,14 @@ def _print_report(report: AnalysisReport) -> None:
             print(f"         known: detects {p['detected_pct']:g}% of {p['disease']} (n={p['n_cases']}, AUC {p['auc']:g})")
     print("     Below the cut-off does not rule out disease; above it does not say which one.")
 
+    if report.samples:
+        print("\n  📅 SAMPLES OVER TIME — same reference")
+        for s in report.samples:
+            print(f"     • Day {s.day:g}: " + "; ".join(
+                f"{PANELS[p.panel]} {p.deviated}/{p.evaluable} ({p.missing} missing, {p.verdict})" for p in s.scores))
+        print("     Variation between two samples of one healthy person has not been measured: "
+              "a change is not proof of improvement or worsening.")
+
     print(f"\n  ⚡ LEVEL 1 — MATCHED SIGNATURES ({len(confirmed)}) — deviating pairs, not a diagnosis")
     for m in sorted(confirmed, key=lambda x: abs(x.detected_z_score), reverse=True):
         print(f"     • {m.disease_name:<35} Hub={m.hub_gene:<8} Sat={m.satellite_gene:<10} "
@@ -212,10 +224,21 @@ def _export_json(report: AnalysisReport, out_path: Path) -> None:
             }
             for a in report.orphan_anomalies
         ],
+        # Modelo teórico sin calibrar: no es un hallazgo. null = no se puede medir.
+        "aco_exploratory": [
+            {**a.to_dict(), "delta": None if a.delta != a.delta else a.delta,
+             "delta_r2": a.delta_r2 if a.fit_is_informative else None}
+            for a in report.aco_results
+        ],
+        "sample_day": report.sample_day,
+        "samples_over_time": [
+            {"day": s.day, "panel_scores": [{**asdict(p), "verdict": p.verdict} for p in s.scores]}
+            for s in report.samples
+        ],
         "llm_diagnosis":    report.llm_diagnosis,
         "notification_ids": report.notification_ids,
     }
-    out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
     logger.info("[INGESTA] JSON report saved → %s", out_path)
     print(f"  ✅ JSON report exported: {out_path}")
 
@@ -229,6 +252,7 @@ def run_single(
     json_out: Optional[Path] = None,
     z_threshold: Optional[float] = None,
     reference_id: Optional[str] = None,
+    sample_day: Optional[float] = None,
 ) -> AnalysisReport:
     """Run one complete SNT analysis and print the result."""
     logger.info("[INGESTA] ═══ START: single analysis | patient=%s ═══", _log_pid(patient_id))
@@ -255,6 +279,7 @@ def run_single(
             csv_content=csv_content,
             z_threshold=z_threshold,
             reference_id=reference_id,
+            sample_day=sample_day,
         )
 
     elapsed = time.time() - t0
@@ -408,6 +433,9 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--reference", metavar="ID",
                         help="Healthy reference: tissue and laboratory of the sample (see --list-references). "
                              "Required except for the demo patient.")
+    parser.add_argument("--day", type=float, metavar="N",
+                        help="Days since the patient's first sample (0 = the first). Keeps the sample and "
+                             "compares it with that patient's other days. Needs --csv.")
     parser.add_argument("--list-references", action="store_true",
                         help="Show the healthy references available and exit")
     parser.add_argument("--notes",   type=str,
@@ -455,6 +483,9 @@ def main() -> None:
         parser.error("--reference is required: the tissue of the sample and the laboratory that "
                      "measured it. Use --list-references.")
 
+    if args.day is not None and (not args.csv or args.bulk or args.watch or not 0 <= args.day < float("inf")):
+        parser.error("--day needs --csv and a number of days of 0 or more.")
+
     if args.csv and args.patient == DEMO_PATIENT:
         parser.error(f"write the patient's ID with --patient: {DEMO_PATIENT} is reserved for the demo.")
 
@@ -490,6 +521,7 @@ def main() -> None:
             json_out=args.json_out,
             z_threshold=args.z_threshold,
             reference_id=args.reference,
+            sample_day=args.day,
         )
         if report.error:
             sys.exit(1)
