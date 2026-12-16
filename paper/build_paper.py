@@ -46,6 +46,7 @@ TCGA, PAN = read("pair_discovery/pair_discovery_summary.json"), read("pan_cancer
 CPTAC, PROST = read("external_validation/external_validation_summary.json"), read("prostate_validation/prostate_summary.json")
 IBD, DIS = read("ibd_validation/ibd_summary.json"), read("disease_validation/disease_summary.json")
 IBD_LINK, CPTAC_LINK = read("ibd_validation/link_check.json"), read("external_validation/link_precision.json")
+SIGNATURES = read("validity_audit/engine_comparison.json")["v2_log2"]
 MARKERS = read("prostate_validation/marker_check.json")
 
 NAMES_ES = {
@@ -279,6 +280,9 @@ def values():
             PROST["p_holm"]["S2_new_minus_snt"], IBD["p_holm"]["I2_new_minus_snt"], DIS["p_holm"]["D2"]]
     without = IBD_LINK["other_49_pairs"]
     single = PAN["H3_mean_auc_difference"]
+    signs, kind = SIGNATURES["specificity"], PAN["E1_cancer_type"]
+    others = low_high(v["positive_in_other_cancers_pct"] for v in signs.values())
+    caught = dict(zip(("tcga", "cptac", "prost", "panc", "ibd"), (row[1] for row in groups()[0])))
     out = {
         "tcga_snt": f3(TCGA["P4_snt_link"]["real"]), "tcga_new": f3(TCGA["P1_link"]["real"]),
         "cptac_snt": f3(CPTAC["V1_mean_auc"]["snt"]), "cptac_new": f3(CPTAC["V1_mean_auc"]["new"]),
@@ -323,6 +327,12 @@ def values():
         "propia_enf": IBD["bank"]["rectum_colon"]["snt"]["own_reference"]["sick_detected_pct"]["mean"],
         "sin_degradadas": f3(PROST["without_degraded_samples"]["GSE183019"]["snt"]),
     }
+    out |= {f"det_{k}": v for k, v in caught.items()}
+    out |= {"firma_pulmon": signs["Lung_Adenocarcinoma"]["sensitivity_pct"],
+            "firma_pulmon_otros": signs["Lung_Adenocarcinoma"]["positive_in_other_cancers_pct"],
+            "firma_otros_min": others[0], "firma_otros_max": others[1],
+            "firma_sanos": pct(SIGNATURES["pct_with_any_confirmed_signature_wilson95"]["NORMAL_HELDOUT"][0]),
+            "tipo_acierto": kind["accuracy_pct"], "tipo_azar": kind["chance_pct"]}
     for (who, where), v in uniform.items():
         out[f"{who}_{where}_sanos"] = pct(v["healthy_flagged_pct"]["mean"])
         out[f"{who}_{where}_enf"] = pct(v["sick_detected_pct"]["mean"])
@@ -429,7 +439,46 @@ def blocks():
                 "por ejemplo, MEK1 es MAP2K1, ERK1 es MAPK3 y PUMA es BBC3.",
                 "**Table S1.** The two lists of 50 pairs (hub→satellite). The SNT list keeps the names of the original panel: "
                 "for example, MEK1 is MAP2K1, ERK1 is MAPK3 and PUMA is BBC3."))
-    return {"TOTAL": num(total), "TABLA1": table1, "TABLA2": table2, "TABLA3": detection, "TABLA4": table4,
+    v = values()
+    table5 = grid(t(["Pregunta", "Respuesta", "En qué se basa"], ["Question", "Answer", "Basis"]), [
+        (t("¿Separa tumor de tejido sin tumor?", "Does it separate tumour from non-tumour tissue?"),
+         t("Sí, en la mayoría de los cánceres", "Yes, in most cancers"),
+         t(f"AUC medio {v['tcga_snt']} en TCGA y {v['cptac_snt']} fuera",
+           f"Mean AUC {v['tcga_snt']} in TCGA and {v['cptac_snt']} outside")),
+        (t("¿Sirve en próstata y páncreas?", "Does it work in prostate and pancreas?"), t("Poco", "Poorly"),
+         t(f"AUC medio {v['prost_snt']} y {v['panc_snt']} en GEO", f"Mean AUC {v['prost_snt']} and {v['panc_snt']} in GEO")),
+        (t("¿Detecta enfermedades que no son cáncer?", "Does it detect non-cancer diseases?"),
+         t("En parte: bien en piel, poco en las demás", "Partly: well in skin, poorly in the rest"),
+         t(f"AUC medio {v['piel']} en piel, {v['resto_snt']} en pulmón, corazón y articulación, {v['ibd_snt']} en intestino",
+           f"Mean AUC {v['piel']} in skin, {v['resto_snt']} in lung, heart and joint, {v['ibd_snt']} in bowel")),
+        (t("¿Dice qué enfermedad es?", "Does it tell which disease it is?"),
+         t("No con las firmas probadas", "Not with the signatures tested"),
+         t(f"Cada firma salió en {v['firma_otros_min']} % a {v['firma_otros_max']} % de los otros cánceres (exploratorio)",
+           f"Each signature appeared in {v['firma_otros_min']}% to {v['firma_otros_max']}% of the other cancers (exploratory)")),
+        (t("¿Se debe a la conexión hub-satélite?", "Is it due to the hub–satellite connection?"),
+         t("No se demostró", "Not shown"),
+         t("Las redes revueltas rinden casi igual; la excepción no se repitió",
+           "Shuffled networks perform almost equally; the exception was not replicated")),
+        (t("¿Sirve la referencia de otro laboratorio?", "Can another laboratory's reference be used?"), "No",
+         t(f"Con la de TCGA se marcó de {v['traslado_min']} % a {v['traslado_max']} % del tejido sin tumor en CPTAC",
+           f"With that of TCGA, {v['traslado_min']}% to {v['traslado_max']}% of non-tumour tissue in CPTAC was flagged")),
+        (t("¿Sirve para diagnosticar o detectar a tiempo?", "Is it useful for diagnosis or early detection?"),
+         t("No se probó", "Not tested"), t("Estudio retrospectivo, con tejido ya clasificado",
+                                           "Retrospective study, with tissue already classified"))],
+        t("**Tabla 5.** Qué permiten decir los datos del puntaje con la lista SNT.",
+          "**Table 5.** What the data allow us to say about the score with the SNT list."), [4, 4, 6])
+    cancers = {"LUAD": ("Pulmón, adenocarcinoma", "Lung, adenocarcinoma"), "COAD": ("Colon", "Colon"),
+               "GBM": ("Glioblastoma", "Glioblastoma"), "KIRC": ("Riñón, células claras", "Kidney, clear cell"),
+               "SKCM": ("Melanoma", "Melanoma"), "PAAD": ("Páncreas", "Pancreas")}
+    s3 = grid(t(["Firma", "Positiva en su cáncer", "Positiva en los otros cánceres"],
+                ["Signature", "Positive in its own cancer", "Positive in the other cancers"]),
+              [(t(*cancers[r["own"]]), percent(r["sensitivity_pct"]), percent(r["positive_in_other_cancers_pct"]))
+               for r in SIGNATURES["specificity"].values()],
+              t("**Tabla S3.** Firmas por enfermedad en 280 tumores de TCGA: 100 de mama y 30 de cada uno de estos seis "
+                "cánceres. Análisis exploratorio, con referencia de mama para todos.",
+                "**Table S3.** Disease signatures in 280 TCGA tumours: 100 breast and 30 of each of these six cancers. "
+                "Exploratory analysis, with a breast reference for all."))
+    return {"TABLA5": table5, "TABLAS3": s3, "TOTAL": num(total), "TABLA1": table1, "TABLA2": table2, "TABLA3": detection, "TABLA4": table4,
             "TABLAS1": s1, "TABLAS2": s2}
 
 

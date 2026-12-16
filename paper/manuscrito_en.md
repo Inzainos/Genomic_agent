@@ -1,5 +1,5 @@
 ---
-title: "Counting deviating gene pairs separates many tumours from non-tumour tissue, but the regulator–target connection does not explain it"
+title: "A broad signal, not a diagnosis: counting deviating gene pairs separates many tumours but does not demonstrate the regulatory mechanism"
 subtitle: "Evaluation of a genomic application of Shadow Node Theory in {{TOTAL}} human tissue samples"
 author: "Elán Zainos Corona · Fractal Core Research, Tlaxcala, Mexico · ORCID 0009-0009-9125-253X"
 date: "Draft for author review, 15 December 2026"
@@ -8,13 +8,13 @@ lang: en
 
 ## Abstract
 
-**Background.** Shadow Node Theory (SNT) is a general model of how a dominant node subordinates others. Its application to genes proposes that disease appears when a regulator gene (hub) loses control of its target genes (satellites). This yields a simple score: how many hub–satellite pairs, out of 50, have an expression ratio outside the normal range. We asked whether the score detects disease and whether the hub–satellite connection is what makes it work.
+**Background.** Several methods read disease in the relationship between genes and attribute the result to the network that links them. That attribution should be tested against the same network wrongly connected. Here we do so with a genomic application of Shadow Node Theory (SNT), which proposes that disease appears when a regulator gene (hub) loses control of its target genes (satellites). The score is simple: how many hub–satellite pairs, out of 50, have an expression ratio outside the normal range.
 
-**Methods.** We analysed {{TOTAL}} public tissue samples from five sources: TCGA, CPTAC-3 with REBC-THYR, and GEO studies of prostate, of inflammatory bowel disease and of other diseases, including pancreatic cancer. Each sample was compared with control tissue from its own study, with cross-validation. We tested two lists of 50 pairs, one curated (SNT) and one selected with TCGA data, against 1,000 versions with shuffled connections. The main criteria were written before each result was computed.
+**Methods.** We analysed {{TOTAL}} public tissue samples from five sources, covering 12 TCGA cancers, 9 external cancer groups, prostate and pancreas studies, and 18 non-cancer disease groups. Each sample was compared with controls from its own study, with cross-validation. We tested a curated list (SNT) and one selected with TCGA data, each against 1,000 shuffled networks. The main criteria were written before each result was computed.
 
-**Results.** The SNT score separated tumour from non-tumour tissue in 12 TCGA tissues (mean AUC {{tcga_snt}}) and in 9 external cancers ({{cptac_snt}}). It was weak in prostate ({{prost_snt}}) and pancreas ({{panc_snt}}), and partial in bowel disease ({{ibd_snt}}) and in nine other non-cancer groups ({{dis_snt}}, with skin at {{piel}} and the rest at {{resto_snt}}). Shuffling the connections of the SNT pairs made no difference in four of five sources. The exception, bowel (p = {{ibd_p}}), was not replicated in the nine new groups (p = {{dis_p}}). The data-selected list outperformed the curated one in every source, by {{ganancia_min}} to {{ganancia_max}}. A healthy reference from other laboratories did not work, not even with uniformly reprocessed data.
+**Results.** The SNT list separated tumour from non-tumour tissue in TCGA (mean AUC {{tcga_snt}}) and outside TCGA ({{cptac_snt}}). It was weak in prostate ({{prost_snt}}) and pancreas ({{panc_snt}}), and partial in bowel disease ({{ibd_snt}}) and in nine other groups ({{dis_snt}}; {{piel}} in skin and {{resto_snt}} in the rest). With a cut-off that leaves at most 5% of controls above it, it detected on average {{det_tcga}} of tumours in TCGA and {{det_cptac}} outside, but only {{det_ibd}} of cases in bowel, {{det_prost}} in prostate and {{det_panc}} in pancreas. Shuffling the connections gave almost the same result in four of five sources; the exception, bowel (p = {{ibd_p}}), was not replicated in nine new groups (p = {{dis_p}}). The data-selected list outperformed the curated one in every source, by {{ganancia_min}} to {{ganancia_max}} of AUC. A reference from other laboratories did not work.
 
-**Conclusions.** Counting deviating pairs separates many tumours from non-tumour tissue, but it does not demonstrate loss of regulatory control: it is compatible with a broad disturbance of expression. The method needs controls from the same laboratory, detects little at a strict cut-off outside the clearest cancers, and is not yet usable as a diagnostic.
+**Conclusions.** Counting deviating pairs gives a broad signal of tissue disturbance: strong in many cancers and partial in other diseases. It does not demonstrate loss of regulatory control, it requires controls from the same laboratory, and it is not yet usable as a diagnostic. Good detection is not enough to prove the mechanism that inspired the method.
 
 **Keywords:** gene expression; regulatory networks; cancer; inflammatory bowel disease; negative controls; reproducibility.
 
@@ -29,7 +29,13 @@ Shadow Node Theory (SNT) is a general model, proposed by the author of this arti
 
 The first can hold without the second. Venet and colleagues showed that most randomly chosen gene signatures are also associated with breast cancer outcome [4]. A tumour alters thousands of genes, so almost any list may look informative. The relevant test is therefore not only whether the score separates, but whether it separates better than the same genes wrongly connected.
 
-Here we evaluate both parts in five data sources, with shuffled-network controls and criteria written in advance, and we also report what did not work.
+Here we evaluate both parts in five data sources, with criteria written in advance. We contribute three things:
+
+- **A map of scope:** where the score separates and where it does not, in cancer and in other diseases, with mean, minimum and maximum.
+- **A test of the mechanism:** the same network with shuffled connections, and replication in other diseases of the only result that favoured it.
+- **A test of use:** what happens with a strict cut-off and with a reference from another laboratory.
+
+The result fits in one sentence: it is a broad signal of tissue disturbance, not a diagnosis nor proof that the hub lost control.
 
 ## Methods
 
@@ -52,6 +58,10 @@ Controls were split into five groups, and each was scored with a reference that 
 ### Pair lists
 
 The **SNT** list has 50 pairs curated before this study. The **selected** list comes from TRRUST v2 [26], a database of regulator–target connections drawn from the literature, with {{pares_trrust}} usable pairs. We took the 50 pairs with the largest difference between tumours and controls in TCGA, with at most four satellites per hub. When testing it within TCGA, pairs were always selected without seeing the tissue under evaluation or its closest relative. For the other sources a single list was frozen. Both are in Table S1.
+
+### Disease signatures
+
+The original panel includes three-pair signatures for several cancers. A signature is positive if at least one of its pairs deviates in the expected direction. Before writing the protocols we tested them in 280 TCGA tumours: 100 breast and 30 of each of six other cancers. All were compared with 40 non-tumour breast samples, because that was the only reference at the time. Separately, in the first 1,200 tumours of the 12 cancers, we tested whether the Z values of the 50 pairs allow the type to be recognised, with the nearest centroid and cross-validation. Both analyses are exploratory. The samples of the first are not added to the total in Table 1.
 
 ### Does the connection matter?
 
@@ -93,6 +103,12 @@ The AUC summarises all possible cut-offs. With one that leaves at most 5% of con
 
 {{TABLA3}}
 
+### The disease signatures do not identify the cancer
+
+The disease signatures were confused with one another (Table S3). The lung signature was positive in {{firma_pulmon}}% of lung tumours, but also in {{firma_pulmon_otros}}% of the other cancers. Across the six signatures, positives in other cancers ranged from {{firma_otros_min}}% to {{firma_otros_max}}%. In addition, {{firma_sanos}}% of 73 non-tumour breast samples, not used in the reference, were positive for at least one. Part of the confusion may come from using the breast reference in other organs.
+
+The 50 pairs as a whole do hold information about the type: they were right in {{tipo_acierto}}% of cases among 12 cancers, when chance gives {{tipo_azar}}%. But each tumour was compared with controls from its own organ, which may give the tissue away. We do not take this as proof that it distinguishes cancers.
+
 ### The hub–satellite connection does not explain detection
 
 With the SNT list, the real connections did not outperform the shuffled ones in TCGA, CPTAC, prostate or the new diseases (Figure 2, Table 4). In bowel they did: {{ibd_snt}} against {{ibd_nula}} (p = {{ibd_p}}; Holm p = {{ibd_holm}}). The advantage did not depend on a single study, but it fell from {{vhl_antes}} to {{vhl_despues}} when the VHL→HIF1A pair was removed (p = {{vhl_p}}, *post hoc*).
@@ -121,13 +137,19 @@ Data reprocessed by NCBI with a single method did not help. In the same samples 
 
 ## Discussion
 
-The data partly support detection and do not support the mechanism. Counting deviating pairs separates many tumours from non-tumour tissue, inside and outside TCGA. But the same genes with shuffled connections do it equally well in almost every test. The simplest reading is that the score measures a broad disturbance of expression, in line with what has been described for random signatures [4]. That could also explain why it performs worse in prostate, in pancreas and in several non-cancer diseases, although here we did not measure how much each tissue changes.
+The score works as a broad signal that a tissue is disturbed, with clear limits (Table 5). It separates many tumours from non-tumour tissue, inside and outside TCGA. In other diseases the signal is partial, and in prostate and pancreas it is weak.
+
+{{TABLA5}}
+
+What does not hold is the explanation. The same genes with shuffled connections separate equally well in almost every test. The simplest reading is that the score measures a broad disturbance of expression, in line with what has been described for random signatures [4]. That could also explain why it performs worse in prostate, in pancreas and in several non-cancer diseases, although here we did not measure how much each tissue changes. It also helps to understand why the disease signatures are confused: if the change is broad, many pairs deviate in many cancers.
 
 The bowel result shows why replication is worthwhile. In isolation, with p = {{ibd_p}} and correction for multiple comparisons, it seemed to support the hypothesis. The next test, with the criterion already written, did not confirm it.
 
 This does not rule out every form of the hypothesis, nor does it say anything about SNT outside genes. We measured RNA in whole tissue, which mixes cell types and does not measure the activity of the regulatory protein. Regulation also depends on the tissue, and TRRUST does not distinguish it. Protein data, single-cell data or hub perturbation would be a more direct test. What can be said is that detection alone is not evidence of the mechanism.
 
 In practice, the score requires controls from the same tissue and the same laboratory, which agrees with what is known about batch effects [29]. Moreover, in prostate, in bowel and in most of the other diseases, a single known gene worked better. The comparison is not even, because those genes are specific to each disease and the pairs are meant to be general, but it indicates how much signal was left uncaptured.
+
+The useful next step is not to tune the list until it performs better, but to test it under conditions of use: new samples from a single laboratory, with the cut-off fixed beforehand and separate controls. Similar diseases should also be compared with one another, not only with control tissue.
 
 ### Limitations
 
@@ -138,12 +160,15 @@ In practice, the score requires controls from the same tissue and the same labor
 - The 5% cut-off was set on the same controls that are evaluated, and the intervals do not include the uncertainty of the reference.
 - Some groups share controls or people, and in pancreas the pairing of samples was not respected, so some intervals may be too narrow.
 - Several studies do not measure all the pairs: in fibrosis and pneumonitis, {{medidos_pulmon}} of 50 in both lists; in the largest pancreas study, {{medidos_panc_snt}} of the SNT pairs and {{medidos_panc_new}} of the selected ones; in GSE101794, {{medidos_ileon}} of the selected ones.
+- The disease signatures were tested with few tumours per cancer and with a breast reference for all. This should be repeated with a reference for each organ.
 - CPTAC and REBC share the GDC processing with TCGA.
 - This is a retrospective study. It does not measure early detection or clinical utility.
 
 ## Conclusions
 
-The number of deviating gene pairs separates many tumours from non-tumour tissue and captures part of the signal of other diseases. We found no consistent evidence that the hub–satellite connection explains it. Network-based proposals should be compared with their own shuffled networks, and replicated in another disease, before detection is attributed to a mechanism.
+Counting deviating gene pairs gives a broad signal of tissue disturbance: strong in many cancers, partial in other diseases and weak in prostate and pancreas. We found no consistent evidence that the hub–satellite connection explains it, and the signatures tested did not identify the disease. It is not yet a diagnostic.
+
+The lesson goes beyond this score. A network-based method can detect well for reasons unrelated to its network. Before detection is attributed to a mechanism, the method should be compared with its own shuffled networks and replicated in another disease.
 
 ## Declarations
 
@@ -195,3 +220,5 @@ The number of deviating gene pairs separates many tumours from non-tumour tissue
 {{TABLAS1}}
 
 {{TABLAS2}}
+
+{{TABLAS3}}

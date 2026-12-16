@@ -1,5 +1,5 @@
 ---
-title: "Contar pares de genes desviados separa muchos tumores del tejido sin tumor, pero la conexión entre regulador y blanco no lo explica"
+title: "Una señal amplia, no un diagnóstico: contar pares de genes desviados separa muchos tumores, pero no demuestra el mecanismo regulatorio"
 subtitle: "Evaluación de una aplicación genómica de la *Shadow Node Theory* en {{TOTAL}} muestras de tejido humano"
 author: "Elán Zainos Corona · Fractal Core Research, Tlaxcala, México · ORCID 0009-0009-9125-253X"
 date: "Borrador para revisión del autor, 15 de diciembre de 2026"
@@ -8,13 +8,13 @@ lang: es
 
 ## Resumen
 
-**Antecedentes.** La *Shadow Node Theory* (SNT) es un modelo general de cómo un nodo dominante subordina a otros. Su aplicación a genes propone que la enfermedad aparece cuando un gen regulador (hub) pierde el control de sus genes blanco (satélites). De ahí sale un puntaje simple: cuántos pares hub-satélite, de 50, tienen una razón de expresión fuera de lo normal. Preguntamos si ese puntaje detecta enfermedad y si la conexión entre hub y satélite es lo que lo hace funcionar.
+**Antecedentes.** Varios métodos leen la enfermedad en la relación entre genes y atribuyen el resultado a la red que los une. Esa atribución debe probarse contra la misma red mal conectada. Aquí lo hacemos con una aplicación genómica de la *Shadow Node Theory* (SNT), que propone que la enfermedad aparece cuando un gen regulador (hub) pierde el control de sus genes blanco (satélites). El puntaje es simple: cuántos pares hub-satélite, de 50, tienen una razón de expresión fuera de lo normal.
 
-**Métodos.** Analizamos {{TOTAL}} muestras públicas de tejido en cinco fuentes: TCGA, CPTAC-3 con REBC-THYR, y estudios de GEO de próstata, de enfermedad inflamatoria intestinal y de otras enfermedades, incluido cáncer de páncreas. Cada muestra se comparó con tejido de control de su mismo estudio, con validación cruzada. Probamos dos listas de 50 pares, una curada (SNT) y otra elegida con datos de TCGA, contra 1,000 versiones con las conexiones revueltas. Los criterios principales se escribieron antes de calcular cada resultado.
+**Métodos.** Analizamos {{TOTAL}} muestras públicas de tejido en cinco fuentes, con 12 cánceres de TCGA, 9 grupos externos de cáncer, estudios de próstata y páncreas, y 18 grupos de enfermedades que no son cáncer. Cada muestra se comparó con controles de su mismo estudio, con validación cruzada. Probamos una lista curada (SNT) y otra elegida con datos de TCGA, cada una contra 1,000 redes revueltas. Los criterios principales se escribieron antes de calcular cada resultado.
 
-**Resultados.** El puntaje SNT separó tumor de tejido sin tumor en 12 tejidos de TCGA (AUC medio {{tcga_snt}}) y en 9 cánceres externos ({{cptac_snt}}). Fue débil en próstata ({{prost_snt}}) y páncreas ({{panc_snt}}), y parcial en enfermedad intestinal ({{ibd_snt}}) y en otros nueve grupos que no son cáncer ({{dis_snt}}, con la piel en {{piel}} y los demás en {{resto_snt}}). Revolver las conexiones de los pares SNT dio lo mismo en cuatro de cinco fuentes. La excepción, intestino (p = {{ibd_p}}), no se repitió en los nueve grupos nuevos (p = {{dis_p}}). La lista elegida con datos superó a la curada en todas las fuentes, con una ventaja de {{ganancia_min}} a {{ganancia_max}}. Una referencia sana de otros laboratorios no funcionó, ni siquiera con datos reprocesados por igual.
+**Resultados.** La lista SNT separó tumor de tejido sin tumor en TCGA (AUC medio {{tcga_snt}}) y fuera de TCGA ({{cptac_snt}}). Fue débil en próstata ({{prost_snt}}) y páncreas ({{panc_snt}}), y parcial en enfermedad intestinal ({{ibd_snt}}) y en otros nueve grupos ({{dis_snt}}; {{piel}} en piel y {{resto_snt}} en los demás). Con un corte que deja a lo más 5 % de los controles por encima, detectó en promedio {{det_tcga}} de los tumores en TCGA y {{det_cptac}} fuera, pero solo {{det_ibd}} de los casos en intestino, {{det_prost}} en próstata y {{det_panc}} en páncreas. Revolver las conexiones dio casi lo mismo en cuatro de cinco fuentes; la excepción, intestino (p = {{ibd_p}}), no se repitió en nueve grupos nuevos (p = {{dis_p}}). La lista elegida con datos superó a la curada en todas las fuentes, por {{ganancia_min}} a {{ganancia_max}} de AUC. Una referencia de otros laboratorios no funcionó.
 
-**Conclusiones.** Contar pares desviados separa muchos tumores del tejido sin tumor, pero no demuestra pérdida de control regulatorio: es compatible con una alteración amplia de la expresión. El método necesita controles del mismo laboratorio, detecta poco con un corte estricto fuera de los cánceres más claros y no sirve todavía como diagnóstico.
+**Conclusiones.** Contar pares desviados da una señal amplia de alteración del tejido: fuerte en muchos cánceres y parcial en otras enfermedades. No demuestra pérdida de control regulatorio, exige controles del mismo laboratorio y no sirve todavía como diagnóstico. Detectar bien no basta para probar el mecanismo que inspiró el método.
 
 **Palabras clave:** expresión génica; redes de regulación; cáncer; enfermedad inflamatoria intestinal; controles negativos; reproducibilidad.
 
@@ -29,7 +29,13 @@ La *Shadow Node Theory* (SNT) es un modelo general, propuesto por el autor de es
 
 La primera puede cumplirse sin la segunda. Venet y colaboradores mostraron que la mayoría de las firmas de genes tomadas al azar también se asocian con la evolución del cáncer de mama [4]. Un tumor altera miles de genes, así que casi cualquier lista puede parecer informativa. Por eso la prueba relevante no es solo si el puntaje separa, sino si separa mejor que los mismos genes mal conectados.
 
-Aquí evaluamos ambas partes en cinco fuentes de datos, con controles de red revuelta y criterios escritos de antemano, e informamos también lo que no funcionó.
+Aquí evaluamos ambas partes en cinco fuentes de datos, con criterios escritos de antemano. Aportamos tres cosas:
+
+- **Un mapa de alcance:** dónde separa el puntaje y dónde no, en cáncer y en otras enfermedades, con media, mínimo y máximo.
+- **Una prueba del mecanismo:** la misma red con las conexiones revueltas, y la repetición en otras enfermedades del único resultado que la favoreció.
+- **Una prueba de uso:** qué pasa con un corte estricto y con la referencia de otro laboratorio.
+
+El resultado se resume en una frase: es una señal amplia de alteración del tejido, no un diagnóstico ni una prueba de que el hub perdió el control.
 
 ## Métodos
 
@@ -52,6 +58,10 @@ Los controles se repartieron en cinco grupos, y cada uno se puntuó con una refe
 ### Listas de pares
 
 La lista **SNT** tiene 50 pares curados antes de este estudio. La lista **elegida** sale de TRRUST v2 [26], una base de conexiones regulador-blanco tomadas de la literatura, con {{pares_trrust}} pares utilizables. Tomamos los 50 pares con mayor diferencia entre tumores y controles en TCGA, con máximo cuatro satélites por hub. Al probarla dentro de TCGA, los pares se eligieron siempre sin ver el tejido evaluado ni su pariente más cercano. Para las demás fuentes se congeló una sola lista. Ambas están en la Tabla S1.
+
+### Firmas por enfermedad
+
+El panel original incluye firmas de tres pares para varios cánceres. Una firma es positiva si al menos uno de sus pares se desvía en la dirección esperada. Antes de escribir los protocolos las probamos en 280 tumores de TCGA: 100 de mama y 30 de cada uno de otros seis cánceres. Todos se compararon con 40 muestras de mama sin tumor, porque esa era la única referencia de entonces. Aparte, en los primeros 1,200 tumores de los 12 cánceres, probamos si los Z de los 50 pares permiten reconocer el tipo, con el centroide más cercano y validación cruzada. Ambos análisis son exploratorios. Las muestras del primero no se suman al total de la Tabla 1.
 
 ### ¿Importa la conexión?
 
@@ -93,6 +103,12 @@ El AUC resume todos los cortes posibles. Con uno que deje a lo más 5 % de los c
 
 {{TABLA3}}
 
+### Las firmas por enfermedad no identifican el cáncer
+
+Las firmas por enfermedad se confundieron entre sí (Tabla S3). La de pulmón fue positiva en {{firma_pulmon}} % de los tumores de pulmón, pero también en {{firma_pulmon_otros}} % de los otros cánceres. En las seis firmas, los positivos en cánceres ajenos fueron de {{firma_otros_min}} % a {{firma_otros_max}} %. Además, {{firma_sanos}} % de 73 muestras de mama sin tumor, no usadas en la referencia, dieron positivo a alguna. Parte de la confusión puede venir de usar la referencia de mama en otros órganos.
+
+El conjunto de los 50 pares sí guarda información sobre el tipo: acertó {{tipo_acierto}} % entre 12 cánceres, cuando el azar da {{tipo_azar}} %. Pero cada tumor se comparó con controles de su propio órgano, y eso puede delatar el tejido. No lo tomamos como prueba de que distinga cánceres.
+
 ### La conexión entre hub y satélite no explica la detección
 
 Con la lista SNT, las conexiones reales no superaron a las revueltas en TCGA, CPTAC, próstata ni las enfermedades nuevas (Figura 2, Tabla 4). En intestino sí: {{ibd_snt}} contra {{ibd_nula}} (p = {{ibd_p}}; Holm p = {{ibd_holm}}). La ventaja no dependía de un solo estudio, pero bajó de {{vhl_antes}} a {{vhl_despues}} al quitar el par VHL→HIF1A (p = {{vhl_p}}, *post hoc*).
@@ -121,13 +137,19 @@ Los datos reprocesados por NCBI con un mismo método tampoco ayudaron. En las mi
 
 ## Discusión
 
-Los datos apoyan en parte la detección y no el mecanismo. Contar pares desviados separa muchos tumores del tejido sin tumor, dentro y fuera de TCGA. Pero los mismos genes con las conexiones revueltas lo hacen igual de bien en casi todas las pruebas. Lo más sencillo es pensar que el puntaje mide una alteración amplia de la expresión, en línea con lo descrito para firmas al azar [4]. Eso podría explicar también por qué rinde menos en próstata, en páncreas y en varias enfermedades que no son cáncer, aunque aquí no medimos cuánto cambia cada tejido.
+El puntaje sirve como señal amplia de que un tejido está alterado, con límites claros (Tabla 5). Separa muchos tumores del tejido sin tumor, dentro y fuera de TCGA. En otras enfermedades la señal es parcial, y en próstata y páncreas es débil.
+
+{{TABLA5}}
+
+Lo que no se sostiene es la explicación. Los mismos genes con las conexiones revueltas separan igual de bien en casi todas las pruebas. Lo más sencillo es pensar que el puntaje mide una alteración amplia de la expresión, en línea con lo descrito para firmas al azar [4]. Eso podría explicar también por qué rinde menos en próstata, en páncreas y en varias enfermedades que no son cáncer, aunque aquí no medimos cuánto cambia cada tejido. Y ayuda a entender por qué las firmas por enfermedad se confunden: si el cambio es amplio, muchos pares se desvían en muchos cánceres.
 
 El resultado de intestino muestra por qué conviene repetir. Aislado, con p = {{ibd_p}} y corrección por comparaciones múltiples, parecía apoyar la hipótesis. La prueba siguiente, con el criterio ya escrito, no lo confirmó.
 
 Esto no descarta toda forma de la hipótesis, ni dice nada de la SNT fuera de los genes. Medimos RNA en tejido completo, que mezcla tipos de célula y no mide la actividad de la proteína reguladora. La regulación también depende del tejido, y TRRUST no lo distingue. Datos de proteína, de célula única o de perturbación de hubs serían una prueba más directa. Lo que sí se puede decir es que la detección por sí sola no es evidencia del mecanismo.
 
 En la práctica, el puntaje exige controles del mismo tejido y del mismo laboratorio, lo que coincide con lo que se sabe de los efectos de lote [29]. Además, en próstata, en intestino y en la mayoría de las otras enfermedades, un solo gen conocido funcionó mejor. La comparación no es pareja, porque esos genes son propios de cada enfermedad y los pares pretenden ser generales, pero indica cuánta señal dejó sin captar.
+
+El siguiente paso útil no es ajustar la lista hasta que rinda más, sino probarla en condiciones de uso: muestras nuevas de un solo laboratorio, con el corte fijado antes y controles aparte. También habría que comparar enfermedades parecidas entre sí, no solo contra tejido de control.
 
 ### Limitaciones
 
@@ -138,12 +160,15 @@ En la práctica, el puntaje exige controles del mismo tejido y del mismo laborat
 - El corte de 5 % se fijó con los mismos controles que se evalúan, y los intervalos no incluyen la incertidumbre de la referencia.
 - Algunos grupos comparten controles o personas, y en páncreas no se respetó el emparejamiento de las muestras, así que algunos intervalos pueden ser estrechos.
 - Varios estudios no miden todos los pares: en fibrosis y neumonitis, {{medidos_pulmon}} de 50 en ambas listas; en el estudio mayor de páncreas, {{medidos_panc_snt}} de los SNT y {{medidos_panc_new}} de los elegidos; en GSE101794, {{medidos_ileon}} de los elegidos.
+- Las firmas por enfermedad se probaron con pocos tumores por cáncer y con referencia de mama para todos. Falta repetirlo con la referencia de cada órgano.
 - CPTAC y REBC comparten con TCGA el procesamiento del GDC.
 - Es un estudio retrospectivo. No mide detección temprana ni utilidad clínica.
 
 ## Conclusiones
 
-El número de pares de genes desviados separa muchos tumores del tejido sin tumor y capta parte de la señal de otras enfermedades. No encontramos evidencia consistente de que la conexión entre hub y satélite lo explique. Las propuestas basadas en redes deberían compararse con sus propias redes revueltas, y repetirse en otra enfermedad, antes de atribuir la detección a un mecanismo.
+Contar pares de genes desviados da una señal amplia de alteración del tejido: fuerte en muchos cánceres, parcial en otras enfermedades y débil en próstata y páncreas. No encontramos evidencia consistente de que la conexión entre hub y satélite la explique, y las firmas probadas no identificaron la enfermedad. Todavía no es un diagnóstico.
+
+La lección va más allá de este puntaje. Un método basado en redes puede detectar bien por razones ajenas a su red. Antes de atribuir la detección a un mecanismo, conviene compararlo con sus propias redes revueltas y repetirlo en otra enfermedad.
 
 ## Declaraciones
 
@@ -195,3 +220,5 @@ El número de pares de genes desviados separa muchos tumores del tejido sin tumo
 {{TABLAS1}}
 
 {{TABLAS2}}
+
+{{TABLAS3}}

@@ -4,6 +4,18 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-15 (20) — Paper replanteado: señal amplia, no diagnóstico
+
+### Changed
+- Título, resumen, introducción, discusión y conclusiones, en español e inglés, giran en torno a una sola
+  conclusión: el puntaje es una señal amplia de alteración del tejido, no un diagnóstico ni una prueba del
+  mecanismo. Los resultados que ya estaban no cambian.
+
+### Added
+- Tabla 5, qué permiten decir los datos y qué no. Tabla S3 y una sección sobre las firmas por enfermedad,
+  que se confunden entre cánceres. Es un análisis exploratorio y así se señala, junto con el resultado que
+  apunta en contra (79.8 % de aciertos al reconocer el tipo).
+
 ## 2026-12-15 (19) — Paper verificado contra resultados y en inglés
 
 ### Added
