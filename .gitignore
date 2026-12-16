@@ -70,3 +70,4 @@ desktop.ini
 # Jupyter
 .ipynb_checkpoints/
 *.ipynb
+analysis/tp53_status/status.json

@@ -57,7 +57,7 @@ Posterior a ver los resultados; es una recomendación, no una conclusión.
 |---|---|---|
 | **Quedarse (3)** | EGFR→ERK2, BRCA1→FANCD2, PPARGC1A→MFN2 | Cumplen K1 y K2 |
 | **Seguir (3)** | BRCA1→JAK2, EPAS1→MMP14, VHL→HIF1A | Los dos primeros, q = 0.075 contra el azar. El tercero, p = 0.035 sin corregir, y en cabeza y cuello coincide con la literatura |
-| **Ajustar con la mutación (9)** | Los de TP53 | En un estudio de 119 tumores la conexión aparece solo con TP53 sin mutar; otro, de 16, no la ve |
+| **Ajustar con la mutación (9)** | Los de TP53 | En un estudio de 119 tumores la conexión aparece solo con TP53 sin mutar; otro, de 16, no la ve. **Ya se probó y no los rescata:** [resultados](../tp53_status/RESULTS.md) |
 | **Ajustar con proteína activada (17)** | Los de EGFR, PIK3CA, KRAS, NRAS, BRAF y PTEN, menos EGFR→ERK2 | La relación publicada suele ser con la forma activada; el ARN no la ve |
 | **Dejar de lado (68)** | Los demás | No se separan del azar en nuestros casos |
 

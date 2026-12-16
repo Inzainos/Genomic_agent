@@ -4,6 +4,16 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-16 (23) — Los pares de TP53, con y sin mutación
+
+### Added
+- `analysis/tp53_status/`: protocolo fijado antes de correr y resultados en 2,097 tumores (1,735 de TCGA y 362 de
+  CPTAC-3). **Separar por mutación no rescata los 9 pares**: la conexión baja casi igual que con genes al azar
+  (p = 0.28 y 0.43) y ninguno cumple la regla por par. 6 de 9 satélites bajan con la mutación en ambos grupos.
+- `prepare_status.py` baja del GDC el estado de mutación. `status.json` no se guarda en git porque es por paciente.
+- `tests/test_tp53_status.py`: tumor sin dato nunca cuenta como sin mutación, el cálculo encuentra una conexión
+  sembrada y no inventa una, y las cifras salen de los archivos.
+
 ## 2026-12-16 (22) — Revisión de los 100 pares: literatura y casos propios
 
 ### Added
