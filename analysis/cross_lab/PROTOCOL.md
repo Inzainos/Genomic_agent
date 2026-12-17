@@ -93,4 +93,10 @@ Tablas con media, mínimo y máximo.
 
 ## Desviaciones
 
-Ninguna.
+Anotadas al correr, 2026-12-17:
+
+- **M0 precisado:** "aprende en un solo estudio" se implementó como el estudio más grande de los tres disponibles en
+  cada vuelta, para que las cuatro formas se comparen con el mismo esquema.
+- **M2 y M3** centran usando las muestras de enfermos de cada estudio, nunca sus diagnósticos ni los controles.
+- **GSE83687** trae valores ya escalados por sus autores, no conteos crudos; se pasan a TPM igual que los demás, lo
+  que no cambia el z porque el escalado por muestra se cancela.

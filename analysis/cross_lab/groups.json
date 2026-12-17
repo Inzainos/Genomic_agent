@@ -1,0 +1,170 @@
+{
+ "GSE83687": {
+  "note": {
+   "samples_dropped_same_person": 9
+  },
+  "CD": {
+   "samples": 7,
+   "gsm": [
+    "GSM2212632",
+    "GSM2212645",
+    "GSM2212681",
+    "GSM2212702",
+    "GSM2212717",
+    "GSM2212720",
+    "GSM2212724"
+   ],
+   "genes_measured": 18711,
+   "detected_median": 16596,
+   "detected_min": 15600
+  },
+  "UC": {
+   "samples": 21,
+   "gsm": [
+    "GSM2212623",
+    "GSM2212625",
+    "GSM2212628",
+    "GSM2212640",
+    "GSM2212641",
+    "GSM2212642",
+    "GSM2212650",
+    "GSM2212651",
+    "GSM2212653",
+    "GSM2212663",
+    "GSM2212665",
+    "GSM2212687",
+    "GSM2212697",
+    "GSM2212700",
+    "GSM2212705",
+    "GSM2212706",
+    "GSM2212723",
+    "GSM2212725",
+    "GSM2212728",
+    "GSM2212736",
+    "GSM2212748"
+   ],
+   "genes_measured": 18711,
+   "detected_median": 16390,
+   "detected_min": 15522
+  },
+  "healthy": {
+   "samples": 22,
+   "gsm": [
+    "GSM2212624",
+    "GSM2212631",
+    "GSM2212636",
+    "GSM2212637",
+    "GSM2212643",
+    "GSM2212644",
+    "GSM2212647",
+    "GSM2212648",
+    "GSM2212654",
+    "GSM2212655",
+    "GSM2212657",
+    "GSM2212669",
+    "GSM2212677",
+    "GSM2212682",
+    "GSM2212692",
+    "GSM2212693",
+    "GSM2212695",
+    "GSM2212726",
+    "GSM2212727",
+    "GSM2212733",
+    "GSM2212745",
+    "GSM2212753"
+   ],
+   "genes_measured": 18711,
+   "detected_median": 16385,
+   "detected_min": 15133
+  }
+ },
+ "GSE166925": {
+  "note": {
+   "samples_dropped_same_person": 5
+  },
+  "CD": {
+   "samples": 14,
+   "gsm": [
+    "GSM5088391",
+    "GSM5088392",
+    "GSM5088404",
+    "GSM5088408",
+    "GSM5088423",
+    "GSM5088424",
+    "GSM5088426",
+    "GSM5088434",
+    "GSM5088435",
+    "GSM5088441",
+    "GSM5088446",
+    "GSM5088450",
+    "GSM5088471",
+    "GSM5088474"
+   ],
+   "genes_measured": 19642,
+   "detected_median": 14388,
+   "detected_min": 13701
+  },
+  "UC": {
+   "samples": 8,
+   "gsm": [
+    "GSM5088383",
+    "GSM5088396",
+    "GSM5088398",
+    "GSM5088411",
+    "GSM5088415",
+    "GSM5088442",
+    "GSM5088455",
+    "GSM5088465"
+   ],
+   "genes_measured": 19642,
+   "detected_median": 14218,
+   "detected_min": 13874
+  },
+  "healthy": {
+   "samples": 38,
+   "gsm": [
+    "GSM5088402",
+    "GSM5088406",
+    "GSM5088430",
+    "GSM5088484",
+    "GSM5088486",
+    "GSM5088488",
+    "GSM5088490",
+    "GSM5088491",
+    "GSM5088493",
+    "GSM5088495",
+    "GSM5088501",
+    "GSM5088503",
+    "GSM5088505",
+    "GSM5088509",
+    "GSM5088511",
+    "GSM5088515",
+    "GSM5088517",
+    "GSM5088518",
+    "GSM5088520",
+    "GSM5088524",
+    "GSM5088526",
+    "GSM5088528",
+    "GSM5088532",
+    "GSM5088534",
+    "GSM5088536",
+    "GSM5088538",
+    "GSM5088540",
+    "GSM5088542",
+    "GSM5088544",
+    "GSM5088546",
+    "GSM5088549",
+    "GSM5088551",
+    "GSM5088553",
+    "GSM5088555",
+    "GSM5088557",
+    "GSM5088559",
+    "GSM5088561",
+    "GSM5088563"
+   ],
+   "genes_measured": 19642,
+   "detected_median": 14213,
+   "detected_min": 13048
+  }
+ }
+}

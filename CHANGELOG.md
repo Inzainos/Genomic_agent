@@ -4,6 +4,23 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-17 (26) — Entre laboratorios: aprender en varios mejora, pero no alcanza
+
+### Added
+- `analysis/cross_lab/`: protocolo fijado antes de descargar nada y resultados. Entre cuatro formas de cruzar de un
+  laboratorio a otro gana **aprender en varios a la vez** (0.576 → 0.612 con dejar uno fuera); los arreglos de
+  normalización encima casi no aportan.
+- Confirmación **una sola vez** en dos estudios de intestino nunca usados (GSE83687 y GSE166925, 21 Crohn y 29
+  colitis): **AUC 0.679** (IC 95 % 0.496–0.852). Por la regla fijada es **mejora parcial**, no "sirve".
+- Por primera vez la actividad (0.679) le gana al gen de inflamación S100A8 (0.548); en `hub_activity/` perdía.
+- `prepare_new.py` arma los dos estudios nuevos; descarta 9 y 5 muestras por repetir persona.
+- `tests/test_cross_lab.py`: las cifras salen de los archivos, la regla de empate se respeta y ninguna muestra nueva
+  se había usado antes (0 de 110).
+
+### Notes
+- Verificado aparte: AUC repetidos con la U de Mann-Whitney y, con etiquetas revueltas al entrenar, cae a 0.509.
+- Ninguno de los dos estudios es significativo por separado (p = 0.249 y 0.127): con 50 personas no alcanza.
+
 ## 2026-12-17 (25) — Actividad del hub: no distingue fuera del laboratorio
 
 ### Added

@@ -9,6 +9,23 @@
 
 ---
 
+## Scope and data provenance
+
+Independent academic research, self-funded, by Elán Zainos Corona. What this project is, and is not:
+
+| | |
+|---|---|
+| **Data** | Public, de-identified repositories only: [TCGA/GDC](https://portal.gdc.cancer.gov) open tier, [GEO](https://www.ncbi.nlm.nih.gov/geo/), [CPTAC](https://proteomic.datacommons.cancer.gov) — used under their own terms. No controlled-access tier, no private samples, no re-identification of any kind. |
+| **Patients** | None. No clinical recruitment, no patient contact, no personal data. Sample identifiers are the public accession numbers published by each repository. |
+| **Use** | Method research on expression ratios. **Not a diagnostic, not a medical device, not clinical advice.** No clinical deployment is claimed or intended. |
+| **Method** | Each analysis fixes its protocol in `PROTOCOL.md` *before* computing, then reports `RESULTS.md` as measured. Deviations are recorded in the protocol itself. |
+| **Negative results** | Published as such. Most findings here are negative or partial: the hub-satellite mechanism remains unproven, and that is stated throughout. |
+| **Biology** | Analysis of human gene expression data already published by others. No wet lab, no organisms, no sequences designed or synthesized. |
+
+Work is in Spanish and English; the analysis notes are in Spanish.
+
+---
+
 ## The Paradigm Shift
 
 Traditional genomic diagnostics detect **structural mutations** — a wrong nucleotide, a deleted exon. The SNT Analyzer instead asks: *who stopped controlling whom?*
@@ -179,6 +196,7 @@ Lo que todavía **no** cumple el diseño:
 | Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
 | El baseline original solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma. **Resuelto:** el motor usa una referencia por tejido y laboratorio |
 | ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042), [no en próstata](analysis/prostate_validation/RESULTS.md) (p=0.50); los 50 SNT, [sí en intestino](analysis/ibd_validation/RESULTS.md) (p=0.009), [sin repetirse](analysis/disease_validation/RESULTS.md) en 9 grupos (p=0.58) |
+| ¿Se arregla el salto entre laboratorios? | [Mejora parcial](analysis/cross_lab/RESULTS.md): aprendiendo en varios laboratorios, Crohn contra colitis pasa de 0.597 a 0.679 en dos estudios nunca usados, y supera al gen de inflamación (0.548). El intervalo toca 0.50: falta tamaño |
 | ¿Medir al hub por sus satélites distingue enfermedades? | [No fuera del laboratorio](analysis/hub_activity/RESULTS.md): Crohn contra colitis pasa de 0.791 a 0.597 al cambiar de estudio; en pulmón da 0.985 pero un solo gen hace lo mismo. Dentro de un mismo estudio sí separa (0.670 a 0.988) |
 | ¿Los pares de TP53 funcionan si se separan por mutación? | [No](analysis/tp53_status/RESULTS.md): la conexión baja con la mutación, pero casi igual que con genes al azar (p = 0.28 y 0.43). 6 de 9 satélites sí bajan |
 | ¿Con qué pares seguir? | [3 cumplen las reglas](analysis/pair_review/RESULTS.md) (EGFR→ERK2, BRCA1→FANCD2, PPARGC1A→MFN2); ninguno supera por sí solo al azar al corregir. [Literatura](analysis/pair_review/LITERATURE.md): correlación publicada en 24 de los 50 SNT |
@@ -334,6 +352,7 @@ snt-genomic-analyzer/
     ├── external_validation/    # CPTAC-3 y REBC-THYR: 1,452 pacientes fuera de TCGA
     ├── ibd_validation/         # Enfermedad intestinal y banco de tejido sano de varios laboratorios
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
+    ├── cross_lab/              # Pasar de un laboratorio a otro: mejora parcial (0.679)
     ├── hub_activity/           # Medir al hub por sus satélites: no distingue fuera del laboratorio
     ├── tp53_status/            # Los 9 pares de TP53, con y sin mutación
     ├── pair_review/            # Literatura de los 100 pares y con cuáles seguir según nuestros casos
