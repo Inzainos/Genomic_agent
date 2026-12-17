@@ -48,6 +48,8 @@ IBD, DIS = read("ibd_validation/ibd_summary.json"), read("disease_validation/dis
 IBD_LINK, CPTAC_LINK = read("ibd_validation/link_check.json"), read("external_validation/link_precision.json")
 SIGNATURES = read("validity_audit/engine_comparison.json")["v2_log2"]
 MARKERS = read("prostate_validation/marker_check.json")
+MUT = read("tp53_status/tp53_status_summary.json")
+ACT, LAB = read("hub_activity/hub_activity_summary.json"), read("cross_lab/cross_lab_summary.json")
 
 NAMES_ES = {
     "BRCA": "Mama", "KIRC": "Riñón, células claras", "LUAD": "Pulmón, adenocarcinoma", "THCA": "Tiroides",
@@ -80,6 +82,9 @@ NAMES_EN = {
     "hypertrophic_cardiomyopathy": "Hypertrophic cardiomyopathy", "rheumatoid_arthritis": "Rheumatoid arthritis",
     "osteoarthritis": "Osteoarthritis",
     **{k: v.replace("Recto", "Rectum").replace("Íleon", "Ileum") for k, v in NAMES_ES.items() if k.startswith("GSE")}}
+
+
+NEW_LABS = ("GSE83687", "GSE166925")  # los dos estudios de intestino que solo se usaron en la prueba entre laboratorios
 
 
 def name_of(key):
@@ -203,7 +208,9 @@ def totals():
             "PROST": tuple(sum(v[k] for v in PROST["n"].values()) for k in ("test", "healthy")),
             "IBD": tuple(sum(v[k] for v in IBD["n"].values()) for k in ("test", "healthy")),
             "DIS": (sum(v["test"] for v in n.values()), sum(v["healthy"] for c, v in n.items() if c not in shared)),
-            "PANC": tuple(sum(v[k] for v in DIS["n"]["pancreas"].values()) for k in ("test", "healthy"))}
+            "PANC": tuple(sum(v[k] for v in DIS["n"]["pancreas"].values()) for k in ("test", "healthy")),
+            "CROSS": (sum(LAB["n"][s]["A"] + LAB["n"][s]["B"] for s in NEW_LABS),
+                      sum(LAB["n"][s]["healthy"] for s in NEW_LABS))}
 
 
 def groups():
@@ -347,6 +354,43 @@ def values():
         out |= {"medidos_panc_snt": DIS["n"]["pancreas"][study][snt], "medidos_panc_new": DIS["n"]["pancreas"][study][new]}
     out |= {"medidos_pulmon": DIS["n"]["diseases"]["pulmonary_fibrosis"]["pairs_snt"],
             "medidos_ileon": IBD["pairs_measured"]["GSE101794_ileum"]["new"]}
+
+    # Mutación de TP53, actividad del hub y entrenamiento entre laboratorios
+    def chance(v):
+        return t("{:.3f}, de {:.3f} a {:.3f}", "{:.3f}, from {:.3f} to {:.3f}").format(
+            v["random_mean"], v["random_min"], v["random_max"]).replace("-", "−")
+
+    used = [v for v in MUT["n"].values() if v["used"]]
+    m3 = sum(v["M3"] for v in MUT["pairs"].values())
+    inside = {**ACT["descriptive"]["T1"]["cross_validated"], **ACT["descriptive"]["T2"]["cross_validated"]}
+    out |= {
+        "mut_tumores": f"{sum(v['wild_type'] + v['mutated'] for v in used):,}",
+        "mut_canceres": MUT["M1"]["discovery"]["cancers"], "mut_canceres_conf": MUT["M1"]["confirmation"]["cancers"],
+        "mut_d": f3(MUT["M1"]["discovery"]["D"]), "mut_azar": chance(MUT["M1"]["discovery"]),
+        "mut_p": f"{MUT['M1']['discovery']['p']:.2f}",
+        "mut_d_conf": f3(MUT["M1"]["confirmation"]["D"]), "mut_azar_conf": chance(MUT["M1"]["confirmation"]),
+        "mut_p_conf": f"{MUT['M1']['confirmation']['p']:.2f}",
+        "mut_mdm2_q": f"{MUT['pairs']['TP53→MDM2']['q_discovery']:.4f}",
+        "mut_mdm2_p": f"{MUT['pairs']['TP53→MDM2']['p_confirmation']:.3f}",
+        "mut_m3": m3, "mut_pares": len(MUT["pairs"]),
+        "act_hubs": ACT["questions"]["T1"]["hubs"], "act_k1": f3(ACT["control"]["K1"]["activity"]["mean"]),
+        "act_k1_rna": f3(ACT["control"]["K1"]["rna"]["mean"]),
+        "act_pulmon": f3(ACT["questions"]["T1"]["auc_confirmation"]), "act_pulmon_ic": band(ACT["questions"]["T1"]["ci"]),
+        "act_pulmon_revuelta": f3(ACT["questions"]["T1"]["rewired"]["mean"]),
+        "act_pulmon_p": f3(ACT["questions"]["T1"]["rewired"]["p"]),
+        "act_pulmon_gen": f3(ACT["questions"]["T1"]["A3"]["un gen (KRT5)"]["auc"]),
+        "act_intestino_dentro": f3(ACT["questions"]["T2"]["auc_discovery"]),
+        "act_intestino": f3(ACT["questions"]["T2"]["auc_confirmation"]), "act_intestino_ic": band(ACT["questions"]["T2"]["ci"]),
+        "act_intestino_revuelta": f3(ACT["questions"]["T2"]["rewired"]["mean"]),
+        "act_intestino_gen": f3(ACT["questions"]["T2"]["A3"]["un gen (S100A8)"]["auc"]),
+        "act_dentro": band(low_high(inside.values())), "act_dentro_grupos": len(inside),
+        "lab_m0": f3(LAB["part1"]["M0"]["auc"]), "lab_m1": f3(LAB["part1"][LAB["chosen"]]["auc"]),
+        "lab_nuevos": f3(LAB["part2"]["auc"]), "lab_nuevos_ic": band(LAB["part2"]["ci"]),
+        "lab_gen": f3(LAB["part2"]["C2_marker_only"]["auc"]),
+        "lab_revueltas": f3(LAB["part2"]["C1_shuffled_labels"]["mean"]),
+        "lab_personas": sum(LAB["n"][s]["A"] + LAB["n"][s]["B"] for s in NEW_LABS),
+        "lab_rho": band(low_high(LAB["part2"]["C3_healthy_profiles"].values())),
+    }
     return {k: str(v) for k, v in out.items()}
 
 
@@ -363,7 +407,9 @@ def blocks():
             ("IBD", "GSE193677, GSE109142, GSE117993, GSE111889, GSE165512, GSE101794, GSE137344",
              t("Colitis ulcerosa y enfermedad de Crohn", "Ulcerative colitis and Crohn's disease"), rna),
             ("DIS", "GSE54456, GSE121212, GSE150910, GSE141910, GSE89408",
-             t("Piel, pulmón, corazón y articulación", "Skin, lung, heart and joint"), rna))
+             t("Piel, pulmón, corazón y articulación", "Skin, lung, heart and joint"), rna),
+            ("CROSS", ", ".join(NEW_LABS),
+             t("Crohn o colitis, prueba entre laboratorios", "Crohn's or colitis, cross-laboratory test"), rna))
     table1 = grid(t(["Fuente", "Enfermedad", "Técnica", "Enfermos", "Controles"],
                     ["Source", "Disease", "Technique", "Cases", "Controls"]),
                   [(src, what, tech, num(counts[k][0]), num(counts[k][1])) for k, src, what, tech in info],
@@ -457,11 +503,24 @@ def blocks():
            f"Each signature appeared in {v['firma_otros_min']}% to {v['firma_otros_max']}% of the other cancers (exploratory)")),
         (t("¿Se debe a la conexión hub-satélite?", "Is it due to the hub–satellite connection?"),
          t("No se demostró", "Not shown"),
-         t("Las redes revueltas rinden casi igual; la excepción no se repitió",
-           "Shuffled networks perform almost equally; the exception was not replicated")),
-        (t("¿Sirve la referencia de otro laboratorio?", "Can another laboratory's reference be used?"), "No",
-         t(f"Con la de TCGA se marcó de {v['traslado_min']} % a {v['traslado_max']} % del tejido sin tumor en CPTAC",
-           f"With that of TCGA, {v['traslado_min']}% to {v['traslado_max']}% of non-tumour tissue in CPTAC was flagged")),
+         t("Las redes revueltas rinden casi igual; la excepción no se repitió. Separar los tumores por mutación de "
+           f"TP53 tampoco (p = {v['mut_p']})",
+           "Shuffled networks perform almost equally; the exception was not replicated. Splitting tumours by TP53 "
+           f"mutation did not help either (p = {v['mut_p']})")),
+        (t("¿Distingue una enfermedad de otra?", "Does it separate one disease from another?"),
+         t("Dentro de un estudio sí; al cambiar de laboratorio no", "Within one study yes; across laboratories no"),
+         t(f"Midiendo al hub por sus satélites: AUC de {v['act_dentro']} en {v['act_dentro_grupos']} pares del mismo "
+           f"tejido, y de {v['act_intestino_dentro']} a {v['act_intestino']} al cambiar de laboratorio (control previo "
+           "no cumplido)",
+           f"Measuring the hub through its satellites: AUC of {v['act_dentro']} in {v['act_dentro_grupos']} pairs from "
+           f"the same tissue, and {v['act_intestino_dentro']} to {v['act_intestino']} across laboratories (prior "
+           "control not met)")),
+        (t("¿Sirve la referencia de otro laboratorio?", "Can another laboratory's reference be used?"),
+         t("No; entrenar en varios a la vez ayuda en parte", "No; training on several at once helps in part"),
+         t(f"Con la de TCGA se marcó de {v['traslado_min']} % a {v['traslado_max']} % del tejido sin tumor en CPTAC. "
+           f"Con varios laboratorios, {v['lab_nuevos']} en dos estudios nuevos, sin alcanzar el criterio",
+           f"With that of TCGA, {v['traslado_min']}% to {v['traslado_max']}% of non-tumour tissue in CPTAC was flagged. "
+           f"With several laboratories, {v['lab_nuevos']} in two new studies, short of the criterion")),
         (t("¿Sirve para diagnosticar o detectar a tiempo?", "Is it useful for diagnosis or early detection?"),
          t("No se probó", "Not tested"), t("Estudio retrospectivo, con tejido ya clasificado",
                                            "Retrospective study, with tissue already classified"))],

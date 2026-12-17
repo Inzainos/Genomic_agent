@@ -8,7 +8,8 @@ PAPER = Path(__file__).resolve().parents[1] / "paper"
 ES, EN = ((PAPER / f).read_text(encoding="utf-8") for f in ("manuscrito.md", "manuscrito_en.md"))
 REFS = re.compile(r"\n## (?:Referencias|References)\n")
 # Parámetros del método y umbrales, no resultados. 0.990 y 0.992: analysis/validity_audit.
-FIJAS = {"0.01", "0.1", "2.5", "0.80", "0.05", "0.5", "0.990", "0.992"}
+# 0.65 es el corte del control previo de analysis/hub_activity; 0.70 y 0.50, los de analysis/cross_lab.
+FIJAS = {"0.01", "0.1", "2.5", "0.80", "0.05", "0.5", "0.990", "0.992", "0.65", "0.70", "0.50"}
 
 
 def _claves(texto):

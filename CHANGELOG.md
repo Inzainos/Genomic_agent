@@ -4,6 +4,42 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-17 (27) — Paper v3: los tres estudios nuevos y la cita de VIPER
+
+### Added
+- `paper/manuscrito.md` y `paper/manuscrito_en.md`: subsección de Métodos **«Tres pruebas más del mecanismo»** y
+  subsección de Resultados **«Ni separar por mutación ni medir al hub por sus satélites rescatan el mecanismo»**, con
+  los resultados de `analysis/tp53_status/`, `analysis/hub_activity/` y `analysis/cross_lab/`. El párrafo de la
+  referencia entre laboratorios suma la prueba de entrenar en varios a la vez (0.679 en dos estudios nuevos).
+- Tres referencias nuevas, verificadas en PubMed: **VIPER** (Alvarez *et al.*, doi:10.1038/ng.3593), **GSE83687**
+  (Peters *et al.*, doi:10.1038/ng.3947) y **GSE166925** (Friedrich *et al.*, doi:10.1038/s41591-021-01520-5). Las
+  citas 27–30 pasaron a 30–33.
+- Tabla 5: dos filas nuevas (¿distingue una enfermedad de otra? y qué pasa al entrenar en varios laboratorios).
+- Tabla 1: fila de GSE83687 y GSE166925, 50 casos y 60 controles. El total sube de 8,460 a **8,570 muestras**.
+
+### Changed
+- `paper/build_paper.py` lee los tres resúmenes nuevos; las 35 cifras añadidas salen de los JSON, ninguna a mano.
+- Resumen, Discusión, Limitaciones y Conclusiones dicen ahora que el mecanismo tampoco aparece al separar por
+  mutación ni al leer al hub por sus satélites, y que el control previo de esa segunda prueba falló por poco.
+- Orden del trabajo: se precisa que los seis primeros protocolos se escribieron el mismo día y las tres pruebas del
+  mecanismo en los dos días siguientes, conociendo todo lo anterior.
+- `tests/test_paper.py`: 0.65, 0.70 y 0.50 se suman a los umbrales permitidos (son cortes de protocolo, no
+  resultados). Validado por mutación: sin ellos la prueba cae con esos tres números exactos.
+
+### Verificación
+- `build_paper.py` arma los dos idiomas: `fill()` exige que toda cifra declarada se use y que ninguna falte, y
+  `check_citations()` exige que las 33 referencias se citen en orden. Ambos pasan.
+- `pytest tests -q`: **193 passed, 0 skipped**.
+- Cifras contrastadas contra los `RESULTS.md` de los tres estudios: D = 0.091 / p = 0.28, K1 = 0.649, pulmón 0.985
+  contra revueltas 0.967, intestino 0.791 → 0.597, cruce 0.679 (IC 0.496–0.852).
+- Repo e historial revisados: sin llaves (`.env.example` solo trae plantillas vacías) y sin códigos de barras TCGA en
+  el contenido de los archivos rastreados. Pendiente de decisión del capitán: nueve archivos de
+  `analysis/real_patient_validation/` llevan el código TCGA en el **nombre** y `tcga_case_file_ids.txt` lista 976
+  pares file_id–código. Son datos abiertos del GDC, no PHI, pero contradicen la pseudonimización que el propio repo
+  declara con `SNT_PSEUDO_SALT`.
+
+---
+
 ## 2026-12-17 (26) — Entre laboratorios: aprender en varios mejora, pero no alcanza
 
 ### Added
