@@ -333,6 +333,7 @@ snt-genomic-analyzer/
     ├── external_validation/    # CPTAC-3 y REBC-THYR: 1,452 pacientes fuera de TCGA
     ├── ibd_validation/         # Enfermedad intestinal y banco de tejido sano de varios laboratorios
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
+    ├── hub_activity/           # Protocolo: medir al hub por sus satélites. Sin correr
     ├── tp53_status/            # Los 9 pares de TP53, con y sin mutación
     ├── pair_review/            # Literatura de los 100 pares y con cuáles seguir según nuestros casos
     ├── protein_link/           # Protocolo: proteína del hub contra ARN del satélite (CPTAC); sin correr

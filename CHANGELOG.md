@@ -4,6 +4,15 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-16 (24) — Protocolo: actividad del hub medida por sus satélites
+
+### Added
+- `analysis/hub_activity/PROTOCOL.md`: si la actividad de 28 hubs distingue dos enfermedades del mismo tejido, con
+  confirmación en otros pacientes (dos cánceres de pulmón; Crohn y colitis). **Sin calcular; no se corre sin visto bueno.**
+- `prepare_network.py` deja fija la red en `network.json`: 1,386 conexiones de TRRUST con dirección conocida. De los
+  14 hubs SNT solo BRCA1, MYC y TP53 tienen 25 satélites o más.
+- `tests/test_hub_activity.py`: las cifras del protocolo salen de la red.
+
 ## 2026-12-16 (23) — Los pares de TP53, con y sin mutación
 
 ### Added
