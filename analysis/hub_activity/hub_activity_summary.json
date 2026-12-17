@@ -1,0 +1,297 @@
+{
+ "questions": {
+  "T1": {
+   "hubs": 28,
+   "genes": 16530,
+   "hubs_left_out": {},
+   "auc_discovery": 0.969,
+   "auc_confirmation": 0.985,
+   "ci": [
+    0.963,
+    0.999
+   ],
+   "by_study": {
+    "CPTAC_LUNG": 0.985
+   },
+   "A1": "distingue",
+   "rewired": {
+    "mean": 0.967,
+    "min": 0.875,
+    "max": 0.994,
+    "p": 0.0849,
+    "inconclusive": true,
+    "holm": 0.1698
+   },
+   "A3": {
+    "pares elegida": {
+     "features": 49,
+     "auc": 0.975,
+     "difference": 0.011,
+     "ci": [
+      -0.01,
+      0.033
+     ],
+     "better": false
+    },
+    "pares SNT": {
+     "features": 50,
+     "auc": 0.965,
+     "difference": 0.021,
+     "ci": [
+      -0.001,
+      0.047
+     ],
+     "better": false
+    },
+    "ARN de los hubs": {
+     "features": 28,
+     "auc": 0.951,
+     "difference": 0.035,
+     "ci": [
+      0.01,
+      0.065
+     ],
+     "better": true
+    },
+    "un gen (KRT5)": {
+     "features": 1,
+     "auc": 0.974,
+     "difference": 0.011,
+     "ci": [
+      -0.014,
+      0.038
+     ],
+     "better": false
+    }
+   },
+   "top_hubs": {
+    "EZH2": 1.14,
+    "RUNX3": 1.12,
+    "USF1": 1.11,
+    "MYCN": -1.0,
+    "TWIST1": -0.83,
+    "E2F1": -0.82
+   },
+   "A2": false
+  },
+  "T2": {
+   "hubs": 28,
+   "genes": 13477,
+   "hubs_left_out": {},
+   "auc_discovery": 0.791,
+   "auc_confirmation": 0.597,
+   "ci": [
+    0.519,
+    0.673
+   ],
+   "by_study": {
+    "GSE117993": 0.575,
+    "GSE111889": 0.666,
+    "GSE165512": 0.551
+   },
+   "A1": "no distingue",
+   "rewired": {
+    "mean": 0.626,
+    "min": 0.466,
+    "max": 0.733,
+    "p": 0.7852,
+    "inconclusive": false,
+    "holm": 0.7852
+   },
+   "A3": {
+    "pares elegida": {
+     "features": 43,
+     "auc": 0.588,
+     "difference": 0.009,
+     "ci": [
+      -0.055,
+      0.073
+     ],
+     "better": false
+    },
+    "pares SNT": {
+     "features": 49,
+     "auc": 0.611,
+     "difference": -0.013,
+     "ci": [
+      -0.08,
+      0.052
+     ],
+     "better": false
+    },
+    "ARN de los hubs": {
+     "features": 26,
+     "auc": 0.639,
+     "difference": -0.042,
+     "ci": [
+      -0.107,
+      0.021
+     ],
+     "better": false
+    },
+    "un gen (S100A8)": {
+     "features": 1,
+     "auc": 0.629,
+     "difference": -0.032,
+     "ci": [
+      -0.127,
+      0.063
+     ],
+     "better": false
+    }
+   },
+   "top_hubs": {
+    "USF1": 0.56,
+    "BRCA1": 0.35,
+    "WT1": -0.31,
+    "ETS1": -0.3,
+    "IRF1": 0.26,
+    "E2F1": 0.26
+   },
+   "A2": false
+  }
+ },
+ "control": {
+  "K1": {
+   "groups": 13,
+   "activity": {
+    "mean": 0.649,
+    "min": 0.428,
+    "max": 0.792
+   },
+   "rna": {
+    "mean": 0.615,
+    "min": 0.439,
+    "max": 0.805
+   },
+   "passes": false,
+   "by_group": [
+    {
+     "cancer": "BRCA",
+     "n_wild_type": 119,
+     "n_mutated": 67,
+     "auc_activity": 0.428,
+     "auc_rna": 0.456
+    },
+    {
+     "cancer": "LUAD",
+     "n_wild_type": 88,
+     "n_mutated": 106,
+     "auc_activity": 0.754,
+     "auc_rna": 0.6
+    },
+    {
+     "cancer": "PRAD",
+     "n_wild_type": 179,
+     "n_mutated": 21,
+     "auc_activity": 0.672,
+     "auc_rna": 0.805
+    },
+    {
+     "cancer": "LUSC",
+     "n_wild_type": 42,
+     "n_mutated": 156,
+     "auc_activity": 0.584,
+     "auc_rna": 0.439
+    },
+    {
+     "cancer": "LIHC",
+     "n_wild_type": 134,
+     "n_mutated": 62,
+     "auc_activity": 0.701,
+     "auc_rna": 0.641
+    },
+    {
+     "cancer": "HNSC",
+     "n_wild_type": 60,
+     "n_mutated": 134,
+     "auc_activity": 0.479,
+     "auc_rna": 0.696
+    },
+    {
+     "cancer": "COAD",
+     "n_wild_type": 91,
+     "n_mutated": 95,
+     "auc_activity": 0.704,
+     "auc_rna": 0.721
+    },
+    {
+     "cancer": "STAD",
+     "n_wild_type": 109,
+     "n_mutated": 87,
+     "auc_activity": 0.719,
+     "auc_rna": 0.622
+    },
+    {
+     "cancer": "UCEC",
+     "n_wild_type": 116,
+     "n_mutated": 69,
+     "auc_activity": 0.586,
+     "auc_rna": 0.663
+    },
+    {
+     "cancer": "LUNG_ADENO",
+     "n_wild_type": 51,
+     "n_mutated": 49,
+     "auc_activity": 0.792,
+     "auc_rna": 0.515
+    },
+    {
+     "cancer": "ENDOMETRIUM",
+     "n_wild_type": 72,
+     "n_mutated": 28,
+     "auc_activity": 0.686,
+     "auc_rna": 0.707
+    },
+    {
+     "cancer": "STOMACH",
+     "n_wild_type": 53,
+     "n_mutated": 46,
+     "auc_activity": 0.644,
+     "auc_rna": 0.625
+    },
+    {
+     "cancer": "PANCREAS",
+     "n_wild_type": 23,
+     "n_mutated": 40,
+     "auc_activity": 0.691,
+     "auc_rna": 0.51
+    }
+   ]
+  }
+ },
+ "descriptive": {
+  "T1": {
+   "hubs_with_10": {
+    "hubs": 81,
+    "auc": 0.989
+   },
+   "similar_genes_instead_of_satellites": {
+    "mean": 0.965,
+    "min": 0.834,
+    "max": 0.997
+   },
+   "cross_validated": {
+    "KIDNEY_TCGA": 0.988
+   }
+  },
+  "T2": {
+   "hubs_with_10": {
+    "hubs": 72,
+    "auc": 0.667
+   },
+   "similar_genes_instead_of_satellites": {
+    "mean": 0.625,
+    "min": 0.441,
+    "max": 0.734
+   },
+   "cross_validated": {
+    "LUNG_GSE150910": 0.879,
+    "HEART_GSE141910": 0.67,
+    "JOINT_GSE89408": 0.959,
+    "SKIN_GSE121212": 0.948
+   },
+   "GSE117993_ileal_CD_vs_UC": 0.711
+  }
+ }
+}

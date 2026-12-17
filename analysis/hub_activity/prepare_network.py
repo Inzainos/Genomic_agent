@@ -46,11 +46,12 @@ def main():
     net = {h: t for h, t in signed.items() if len(t) >= MIN_TARGETS}
     snt = sorted({P.canonical_gene(h) for h, _ in P.BASELINE_LOG2})
     overlap = [len(net[a].keys() & net[b].keys()) / min(len(net[a]), len(net[b])) for a, b in combinations(net, 2)]
+    ten = {h: t for h, t in signed.items() if len(t) >= 10}
     out = {"trrust_sha256": P.TRRUST_SHA256, "hubs": len(net), "edges": sum(map(len, net.values())),
            "satellites": len(set().union(*net.values())), "activation": sum(v > 0 for t in net.values() for v in t.values()),
            "targets_per_hub": spread([len(t) for t in net.values()], 1), "overlap": spread(overlap),
            "hubs_with_10": sum(len(t) >= 10 for t in signed.values()),
-           "snt_hubs": {h: len(signed.get(h, {})) for h in snt}, "network": net}
+           "snt_hubs": {h: len(signed.get(h, {})) for h in snt}, "network": net, "network_ten": ten}
     (HERE / "network.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     print({k: v for k, v in out.items() if k != "network"})
 

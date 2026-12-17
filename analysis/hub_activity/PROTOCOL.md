@@ -96,4 +96,9 @@ Tablas con media, mínimo y máximo.
 
 ## Desviaciones
 
-Ninguna.
+Anotadas al correr, 2026-12-17:
+
+- **ARN de los hubs:** en intestino solo 26 de los 28 hubs se miden bien (MYCN y GATA1 no), así que esa comparación
+  usa 26. En pulmón usa los 28.
+- **Un solo gen:** se le dio la dirección que tiene en el estudio donde se aprende, igual que a los demás métodos.
+- **Pares de enfermedades sin confirmación:** cada tejido usa sus propios genes medibles, no los de la pregunta.

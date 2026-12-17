@@ -4,6 +4,23 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-17 (25) — Actividad del hub: no distingue fuera del laboratorio
+
+### Added
+- `analysis/hub_activity/RESULTS.md`: corrido el protocolo. **Crohn contra colitis cae de 0.791 a 0.597** al pasar a
+  otros tres estudios, y el gen de inflamación S100A8 (0.629) queda por encima. En pulmón da 0.985, pero las redes
+  revueltas dan 0.967 y un solo gen (KRT5) 0.974: la prueba no separa métodos. Ninguna pregunta cumple A2 ni A3.
+- El control K1 no se cumplió (AUC 0.649 contra el corte de 0.65), así que lo negativo se informa como **no
+  concluyente**, según la regla fijada.
+- Dentro de un mismo estudio la medida sí separa dos enfermedades del mismo tejido: riñón 0.988, articulación 0.959,
+  piel 0.948, pulmón 0.879, corazón 0.670. El límite es el cambio de laboratorio, no la pregunta.
+- `prepare_disease.py` arma los grupos de Crohn de recto y colon, que no se habían usado (231 personas).
+- `tests/test_hub_activity.py`: las cifras salen de los archivos y ninguna regla se declara cumplida sin dato.
+
+### Notes
+- Verificado aparte: los AUC se repiten con la U de Mann-Whitney, la actividad se recalcula a mano, y con etiquetas
+  revueltas al entrenar cae a 0.484.
+
 ## 2026-12-16 (24) — Protocolo: actividad del hub medida por sus satélites
 
 ### Added

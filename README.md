@@ -179,6 +179,7 @@ Lo que todavía **no** cumple el diseño:
 | Las firmas no distinguen un cáncer de otro | la de pulmón sale en 88 % de los tumores de mama |
 | El baseline original solo sirve para mama | 15/15 pulmones y 15/15 riñones sanos dan alguna firma. **Resuelto:** el motor usa una referencia por tejido y laboratorio |
 | ¿Aporta la estructura hub-satélite más que pares al azar? | sin demostrar: [no en TCGA](analysis/pair_discovery/RESULTS.md) (p=0.51), [señal débil fuera](analysis/external_validation/RESULTS.md) (p=0.042), [no en próstata](analysis/prostate_validation/RESULTS.md) (p=0.50); los 50 SNT, [sí en intestino](analysis/ibd_validation/RESULTS.md) (p=0.009), [sin repetirse](analysis/disease_validation/RESULTS.md) en 9 grupos (p=0.58) |
+| ¿Medir al hub por sus satélites distingue enfermedades? | [No fuera del laboratorio](analysis/hub_activity/RESULTS.md): Crohn contra colitis pasa de 0.791 a 0.597 al cambiar de estudio; en pulmón da 0.985 pero un solo gen hace lo mismo. Dentro de un mismo estudio sí separa (0.670 a 0.988) |
 | ¿Los pares de TP53 funcionan si se separan por mutación? | [No](analysis/tp53_status/RESULTS.md): la conexión baja con la mutación, pero casi igual que con genes al azar (p = 0.28 y 0.43). 6 de 9 satélites sí bajan |
 | ¿Con qué pares seguir? | [3 cumplen las reglas](analysis/pair_review/RESULTS.md) (EGFR→ERK2, BRCA1→FANCD2, PPARGC1A→MFN2); ninguno supera por sí solo al azar al corregir. [Literatura](analysis/pair_review/LITERATURE.md): correlación publicada en 24 de los 50 SNT |
 | Cáncer de próstata | punto débil confirmado: AUC 0.655 en 270 pacientes de GEO; un solo gen (AMACR) da de 0.816 a 0.916 |
@@ -333,7 +334,7 @@ snt-genomic-analyzer/
     ├── external_validation/    # CPTAC-3 y REBC-THYR: 1,452 pacientes fuera de TCGA
     ├── ibd_validation/         # Enfermedad intestinal y banco de tejido sano de varios laboratorios
     ├── pair_discovery/         # ¿Importa la conexión hub-satélite? Red publicada contra red revuelta
-    ├── hub_activity/           # Protocolo: medir al hub por sus satélites. Sin correr
+    ├── hub_activity/           # Medir al hub por sus satélites: no distingue fuera del laboratorio
     ├── tp53_status/            # Los 9 pares de TP53, con y sin mutación
     ├── pair_review/            # Literatura de los 100 pares y con cuáles seguir según nuestros casos
     ├── protein_link/           # Protocolo: proteína del hub contra ARN del satélite (CPTAC); sin correr

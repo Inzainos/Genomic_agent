@@ -1,0 +1,5 @@
+question,study,n_A,n_B,auc_activity,auc_pares_elegida,auc_pares_SNT,auc_ARN_de_los_hubs,auc_un_gen
+T1,CPTAC_LUNG,100,51,0.985,0.975,0.965,0.951,0.974
+T2,GSE117993,32,43,0.575,0.555,0.593,0.549,0.713
+T2,GSE111889,43,25,0.666,0.665,0.669,0.673,0.694
+T2,GSE165512,40,40,0.551,0.545,0.571,0.696,0.481
