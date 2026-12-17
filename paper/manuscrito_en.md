@@ -2,7 +2,7 @@
 title: "A broad signal, not a diagnosis: counting deviating gene pairs separates many tumours but does not demonstrate the regulatory mechanism"
 subtitle: "Evaluation of a genomic application of Shadow Node Theory in {{TOTAL}} human tissue samples"
 author: "Elán Zainos Corona · Fractal Core Research, Tlaxcala, Mexico · ORCID 0009-0009-9125-253X"
-date: "Draft for author review, 15 December 2026"
+date: "17 December 2026"
 lang: en
 ---
 

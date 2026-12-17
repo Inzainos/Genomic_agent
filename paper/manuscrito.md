@@ -2,7 +2,7 @@
 title: "Una señal amplia, no un diagnóstico: contar pares de genes desviados separa muchos tumores, pero no demuestra el mecanismo regulatorio"
 subtitle: "Evaluación de una aplicación genómica de la *Shadow Node Theory* en {{TOTAL}} muestras de tejido humano"
 author: "Elán Zainos Corona · Fractal Core Research, Tlaxcala, México · ORCID 0009-0009-9125-253X"
-date: "Borrador para revisión del autor, 15 de diciembre de 2026"
+date: "17 de diciembre de 2026"
 lang: es
 ---
 
