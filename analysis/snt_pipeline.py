@@ -70,11 +70,13 @@ def load_cohort(cohort: str) -> list[dict]:
                 reader = csv.DictReader(f)
                 for row in reader:
                     gene = row.get('gene_name','').strip()
+                    # Un TPM vacío o ilegible es un dato que falta, no un cero medido
+                    # (regla 8): el gen se omite en ese caso en vez de contar como 0.0.
                     try:
-                        tpm = float(row.get('tpm_unstranded', 0))
-                    except:
-                        tpm = 0.0
-                    if gene:
+                        tpm = float(row.get('tpm_unstranded') or 'nan')
+                    except ValueError:
+                        continue
+                    if gene and tpm == tpm:
                         genes[gene] = tpm
         except Exception as e:
             log.warning(f"Error leyendo {gz_file.name}: {e}")
@@ -104,10 +106,7 @@ def compute_baseline(patients: list[dict]) -> dict:
         if len(vals) < 5:
             continue
         mean = statistics.mean(vals)
-        try:
-            sd = statistics.stdev(vals)
-        except:
-            sd = 0.0
+        sd = statistics.stdev(vals)  # len(vals) >= 5: no puede fallar
         baseline[gene] = {'mean': mean, 'sd': sd}
     return baseline
 

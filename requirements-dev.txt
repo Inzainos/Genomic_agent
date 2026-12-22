@@ -1,2 +1,2 @@
-# Tests: pip install -r agent_core/requirements.txt -r requirements-dev.txt
+# Tests: pip install -r requirements-analysis.txt -r requirements-dev.txt -r agent_core/requirements.txt -r mock_services/requirements.txt -r genomic_database/requirements.txt (REPRODUCE.md)
 pytest==9.2.0

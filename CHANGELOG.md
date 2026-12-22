@@ -4,6 +4,35 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-22 (30) — Regeneración completa: los 10 estudios se reproducen byte a byte
+
+### Verificado
+- Entornos nuevos armados solo con lo que dicen los documentos. Los 10 estudios (`run_*.py`) se
+  volvieron a correr desde las cachés: **todas sus salidas salen idénticas byte a byte** a las
+  guardadas. Las 3 comprobaciones *post hoc* terminan sin error.
+- El artículo se volvió a armar en los dos idiomas: texto del PDF idéntico, figuras 1 a 3
+  idénticas; los `.docx` solo cambian la fecha interna, así que no se vuelven a guardar.
+- `pytest tests -q -rs`: **235 passed, 0 skipped** (233 + 2 nuevas).
+
+### Fixed
+- `analysis/snt_pipeline.py`: un TPM vacío o ilegible ya no se cuenta como 0.0 medido; el gen
+  se omite en ese caso (regla 8). Se quita un `except` sin tipo que no podía dispararse.
+  Prueba nueva: `tests/test_pipeline_lectura.py`, validada fallando antes del arreglo.
+- `REPRODUCE.md`, README y `requirements-dev.txt`: el entorno de análisis que se mandaba
+  instalar no corría las pruebas (`pandas`, `fastapi`, `uvicorn`) ni el estudio 2 (`pandas`,
+  vía `data_sanitizer`). Ahora instala también los requirements de `agent_core`,
+  `mock_services` y `genomic_database`.
+- `.gitignore`: `.venv-analysis/` y `.venv-paper/`.
+
+### Changed
+- `analysis/pan_cancer/bands.png`: regenerada con matplotlib 3.11.2, la versión declarada (la
+  guardada se hizo con 3.10.9). Mismo contenido.
+
+### Added
+- `docs/audits/2026-12-22-regeneracion-completa.md`.
+
+---
+
 ## 2026-12-22 (29) — Los casos TCGA se nombran de una sola manera
 
 ### Changed

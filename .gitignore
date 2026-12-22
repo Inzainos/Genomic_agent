@@ -20,6 +20,8 @@ build/
 .eggs/
 *.egg
 .venv/
+.venv-analysis/
+.venv-paper/
 venv/
 env/
 pip-wheel-metadata/

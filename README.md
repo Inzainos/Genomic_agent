@@ -245,11 +245,11 @@ not proof of improvement, worsening or response to treatment.
 
 ```bash
 # Python 3.10
-pip install -r agent_core/requirements.txt -r mock_services/requirements.txt -r requirements-dev.txt
+pip install -r agent_core/requirements.txt -r mock_services/requirements.txt -r genomic_database/requirements.txt -r requirements-dev.txt
 python -m pytest tests -q -rs
 ```
 
-Usan una BD temporal, sin red externa ni credenciales. Al 2026-12-22: 233 pasan, 0 saltadas.
+Usan una BD temporal, sin red externa ni credenciales. Al 2026-12-22: 235 pasan, 0 saltadas.
 
 ## Reproducir los resultados
 
@@ -257,7 +257,8 @@ Los análisis y el artículo necesitan dos entornos aparte del de la aplicación
 artículo pide un numpy más nuevo que los análisis:
 
 ```bash
-python3.10 -m venv .venv-analysis && .venv-analysis/bin/pip install -r requirements-analysis.txt -r requirements-dev.txt
+python3.10 -m venv .venv-analysis && .venv-analysis/bin/pip install -r requirements-analysis.txt -r requirements-dev.txt \
+    -r agent_core/requirements.txt -r mock_services/requirements.txt -r genomic_database/requirements.txt
 python3.12 -m venv .venv-paper   && .venv-paper/bin/pip install -r requirements-paper.txt
 ```
 

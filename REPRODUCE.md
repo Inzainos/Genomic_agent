@@ -12,17 +12,22 @@ Two environments, because the article's toolchain needs a newer numpy than the a
 ```bash
 # Analyses (Python 3.10)
 python3.10 -m venv .venv-analysis
-.venv-analysis/bin/pip install -r requirements-analysis.txt -r requirements-dev.txt
+.venv-analysis/bin/pip install -r requirements-analysis.txt -r requirements-dev.txt \
+    -r agent_core/requirements.txt -r mock_services/requirements.txt -r genomic_database/requirements.txt
 
 # Article and the bands figure (Python 3.12, plus chromium on the PATH for the PDF)
 python3.12 -m venv .venv-paper
 .venv-paper/bin/pip install -r requirements-paper.txt
 ```
 
+The three component files are not optional. Study 2 imports `agent_core/data_sanitizer.py`,
+which needs `pandas`; without them `run_pan_cancer.py` stops on import, `tests/conftest.py`
+stops on `pandas`, and the service tests on `fastapi` and `uvicorn`.
+
 Run the test suite first. It needs no network and no credentials:
 
 ```bash
-.venv-analysis/bin/python -m pytest tests -q -rs     # 233 passed, 0 skipped
+.venv-analysis/bin/python -m pytest tests -q -rs     # 235 passed, 0 skipped
 ```
 
 **Data.** All of it is public and the scripts download it themselves, into `~/.cache/`:
