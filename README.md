@@ -178,7 +178,7 @@ it does not score patients.
 
 ---
 
-## Estado medido (2026-12-15)
+## Estado medido (2026-12-17)
 
 Esto es lo medido con el motor log2 y el baseline original (n=40) en 976 tumores de mama y 73
 muestras sanas no usadas en él:
@@ -249,18 +249,33 @@ pip install -r agent_core/requirements.txt -r mock_services/requirements.txt -r 
 python -m pytest tests -q -rs
 ```
 
-Usan una BD temporal, sin red externa ni credenciales.
+Usan una BD temporal, sin red externa ni credenciales. Al 2026-12-22: 231 pasan, 0 saltadas.
+
+## Reproducir los resultados
+
+Los análisis y el artículo necesitan dos entornos aparte del de la aplicación, porque el
+artículo pide un numpy más nuevo que los análisis:
+
+```bash
+python3.10 -m venv .venv-analysis && .venv-analysis/bin/pip install -r requirements-analysis.txt -r requirements-dev.txt
+python3.12 -m venv .venv-paper   && .venv-paper/bin/pip install -r requirements-paper.txt
+```
+
+Qué correr para cada resultado, en qué orden y qué escribe cada script:
+[REPRODUCE.md](REPRODUCE.md). El artículo se arma con `cd paper && ../.venv-paper/bin/python
+build_paper.py`, y se niega a terminar si alguna cifra del texto no sale de un resultado
+guardado.
 
 ---
 
 ## Quick Start
 
 ```bash
-# 1. Clone (o copia local desde /home/deamon/genomic_agent)
-# Remote GitHub pendiente de crear por el operador; el historial completo
-# (45 commits) se preservó desde The-shadow-Node-Theory con git subtree split
-# el 2026-10-20.
+# 1. Clone
+git clone https://github.com/Inzainos/Genomic_agent.git genomic_agent
 cd genomic_agent
+# El historial completo se preservó desde The-shadow-Node-Theory con
+# git subtree split el 2026-10-20.
 
 # 2. Configure
 cp .env.example .env
@@ -317,6 +332,11 @@ snt-genomic-analyzer/
 ├── AGENTS_USE.md               # Agent use cases & security deep-dive
 ├── SCALING.md                  # Production scaling strategy
 ├── QUICKGUIDE.md               # Judge-facing 5-minute demo guide
+├── REPRODUCE.md                # Qué correr para reproducir cada resultado del artículo
+├── CHANGELOG.md                # Cronológico inverso; todo medido corriendo
+├── requirements-analysis.txt   # Entorno de analysis/ (Python 3.10)
+├── requirements-paper.txt      # Entorno de paper/ y de la figura de bandas (Python 3.12)
+├── requirements-dev.txt        # pytest
 ├── genomic_database/
 │   ├── Dockerfile
 │   ├── requirements.txt

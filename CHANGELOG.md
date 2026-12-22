@@ -4,6 +4,51 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-22 (28) — Auditoría: los análisis y el entorno contra los documentos
+
+La auditoría del 2026-12-15 cubrió los documentos contra **el programa**. Quedó fuera `analysis/`,
+de donde salen todos los resultados del artículo, y el entorno para correrlo.
+
+### Added
+- `REPRODUCE.md`: qué correr para reproducir cada resultado, en qué orden, qué escribe cada paso y
+  qué caché llena cada descarga. Antes **ningún documento nombraba los 15 `run_*.py`** y los 11
+  `PROTOCOL.md` no traen un solo comando, mientras el artículo promete en Declaraciones que el
+  repositorio permite reproducir.
+- `requirements-analysis.txt` (Python 3.10: numpy 1.26.4, scipy 1.13.1) y `requirements-paper.txt`
+  (Python 3.12: numpy 2.5.5, matplotlib 3.11.2, pypandoc_binary 1.17). **matplotlib no estaba en
+  ningún requirements** y lo necesitan `analysis/pan_cancer/plot_bands.py` y `paper/build_paper.py`.
+  Los dos entornos son incompatibles a propósito: las cifras publicadas salieron de scipy 1.13.1.
+- `docs/audits/2026-12-22-analisis-y-entorno-contra-documentos.md`: la matriz completa.
+- `tests/test_documentos.py`: dos pruebas nuevas, validadas por mutación.
+  `test_cada_script_se_nombra_en_algun_documento` recorre los 37 scripts, uno por caso; cae al
+  quitar las 2 menciones de `run_cross_lab.py`. `test_lo_que_se_importa_esta_declarado` lee los
+  imports con `ast` —`from healthy tissue.` dentro de una cadena no es un import— y cae con
+  `assert ['matplotlib'] == []` al sacarlo del requirements.
+
+### Fixed
+- README decía «Remote GitHub pendiente de crear por el operador». El remoto existe y responde:
+  `Inzainos/Genomic_agent`, con `main` publicado, y el artículo ya cita esa URL. Quick Start lleva
+  ahora el `git clone` real.
+- README: «Estado medido (2026-12-15)» → 2026-12-17; la tabla ya incluía los tres estudios del 16
+  y el 17.
+- El árbol del repositorio en el README no listaba `CHANGELOG.md` ni los `requirements*.txt`.
+
+### Verificación
+- `pytest tests -q -rs`: **231 passed, 0 skipped** (193 de antes más los 38 casos nuevos).
+- Las cifras del README se contrastaron contra los `*_summary.json`: cross_lab 0.679 y 0.548,
+  hub_activity 0.791→0.597 y 0.985, TP53 p = 0.28 y 0.43, intestino 0.700, otras 0.772. Cuadran.
+- `plot_bands.py` corrido de verdad con `.venv-paper` (exit 0); la figura del repositorio sin tocar.
+- Las rutas citadas en los 5 documentos de contrato existen todas.
+- Cobertura recomprobada: de 15 scripts sin documentar a 0.
+
+### Sin resolver
+- Los códigos TCGA en nombres de archivo de `analysis/real_patient_validation/` y los 976 pares de
+  `tcga_case_file_ids.txt`: datos abiertos del GDC, no PHI, pero contradicen la pseudonimización
+  que el repositorio promete con `SNT_PSEUDO_SALT`. Decisión del Capitán.
+- 50 commits locales sin publicar: el trabajo científico y el artículo están solo en local.
+
+---
+
 ## 2026-12-17 (27) — Paper v3: los tres estudios nuevos y la cita de VIPER
 
 ### Added

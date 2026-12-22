@@ -1,5 +1,7 @@
 """Los documentos son un contrato: lo que nombran debe existir en el programa."""
+import ast
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -52,3 +54,47 @@ def test_las_cifras_de_la_base_coinciden(db):
             f"{uno('SELECT COUNT(DISTINCT tissue) FROM tissue_references')} tissues") in readme
     assert (f"**{uno('SELECT COUNT(*) FROM disease_snt_signatures WHERE active = 1')} active signatures spanning "
             f"{uno('SELECT COUNT(DISTINCT disease_name) FROM disease_snt_signatures WHERE active = 1')} disease") in readme
+
+
+# --- El contrato se extiende a los análisis y al entorno (auditoría 2026-12-22) ---
+
+SIN_TEST = tuple(sorted(
+    p.relative_to(ROOT).as_posix()
+    for p in ROOT.rglob("*.py")
+    if ".git" not in p.parts and "tests" not in p.parts and ".venv" not in str(p)
+    and "__pycache__" not in p.parts))
+
+TODOS_LOS_DOCS = DOCS + ("CHANGELOG.md", "REPRODUCE.md")
+
+
+def _texto_de_los_documentos():
+    partes = [(ROOT / d).read_text(encoding="utf-8") for d in TODOS_LOS_DOCS]
+    partes += [p.read_text(encoding="utf-8") for p in ROOT.glob("analysis/*/*.md")]
+    return "\n".join(partes)
+
+
+@pytest.mark.parametrize("script", SIN_TEST, ids=SIN_TEST)
+def test_cada_script_se_nombra_en_algun_documento(script):
+    """Un script que nadie documenta no se puede reproducir: el artículo promete que sí."""
+    texto = _texto_de_los_documentos()
+    assert Path(script).name in texto or script in texto
+
+
+def test_lo_que_se_importa_esta_declarado():
+    """matplotlib se usaba sin estar en ningún requirements: que no vuelva a pasar."""
+    propios = {p.stem for p in ROOT.rglob("*.py") if ".git" not in p.parts}
+    declarado = " ".join(f.read_text(encoding="utf-8").lower()
+                         for f in ROOT.rglob("requirements*.txt"))
+    importados = set()
+    for p in ROOT.rglob("*.py"):
+        if ".git" in p.parts or ".venv" in str(p):
+            continue
+        # Con ast, no con texto: `from healthy tissue.` dentro de una cadena no es un import.
+        for nodo in ast.walk(ast.parse(p.read_text(encoding="utf-8"))):
+            if isinstance(nodo, ast.Import):
+                importados.update(a.name.split(".")[0] for a in nodo.names)
+            elif isinstance(nodo, ast.ImportFrom) and nodo.level == 0 and nodo.module:
+                importados.add(nodo.module.split(".")[0])
+    externos = {m for m in importados
+                if m not in propios and m not in sys.stdlib_module_names}
+    assert sorted(m for m in externos if m not in declarado) == []
