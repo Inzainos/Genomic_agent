@@ -250,6 +250,7 @@ python -m pytest tests -q -rs
 ```
 
 Usan una BD temporal, sin red externa ni credenciales. Al 2026-12-22: 235 pasan, 0 saltadas.
+GitHub Actions las corre en cada PR y en cada push a `main` ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ## Reproducir los resultados
 

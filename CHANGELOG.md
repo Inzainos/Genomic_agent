@@ -4,6 +4,17 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-22 (31) — Las pruebas corren en GitHub
+
+### Added
+- `.github/workflows/tests.yml`: en cada PR y en cada push a `main`, instala el entorno de
+  `REPRODUCE.md` (Python 3.10 con los cinco `requirements`), compila y corre `pytest tests -q -rs`.
+  Hasta ahora el repositorio no tenía CI y nada se comprobaba en GitHub.
+- No corre ruff: hoy da 20 avisos en scripts de descarga que no cambian ninguna cifra, y el CI
+  fallaría siempre.
+
+---
+
 ## 2026-12-22 (30) — Regeneración completa: los 10 estudios se reproducen byte a byte
 
 ### Verificado
