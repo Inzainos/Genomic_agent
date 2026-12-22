@@ -1,6 +1,7 @@
 """Los documentos son un contrato: lo que nombran debe existir en el programa."""
 import ast
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -98,3 +99,46 @@ def test_lo_que_se_importa_esta_declarado():
     externos = {m for m in importados
                 if m not in propios and m not in sys.stdlib_module_names}
     assert sorted(m for m in externos if m not in declarado) == []
+
+
+# El README promete "no re-identification of any kind" y el pipeline pseudonimiza su salida
+# con _pseudo_id(); el repositorio tiene que nombrar los casos de una sola manera, en todas
+# partes. Hasta 2026-12-22 nueve archivos llevaban el barcode en el nombre y otros diez lo
+# llevaban dentro, incluidos 976 pares en scale_976/.
+BARCODE = re.compile(r"TCGA-[0-9A-Z]{2}-[0-9A-Z]{4}")
+# La variante con guion bajo viene de nombres de archivo (tcga_BH_A18H_...). Exige un dígito
+# en el campo del participante —todo barcode TCGA lo lleva— para no cazar `lung_tcga_to_cptac`.
+BARCODE_EN_NOMBRE = re.compile(
+    r"tcga[-_]([0-9A-Z]{2})[-_]((?=[0-9A-Z]{4})[A-Z]*[0-9][0-9A-Z]*)(?![0-9A-Z])", re.I)
+
+
+def _archivos_rastreados():
+    salida = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT,
+                            capture_output=True, text=True, check=True).stdout
+    return [ROOT / rel for rel in salida.split("\0") if rel]
+
+
+def test_ningun_nombre_de_archivo_lleva_un_codigo_de_caso():
+    """Un nombre de archivo con el barcode delata el caso aunque el contenido vaya limpio."""
+    culpables = [p.relative_to(ROOT).as_posix() for p in _archivos_rastreados()
+                 if BARCODE_EN_NOMBRE.search(p.name)]
+    assert culpables == []
+
+
+def test_ningun_archivo_rastreado_lleva_un_codigo_de_caso_dentro():
+    """Los casos se nombran pseudo-<16 hex>; el barcode se recupera del file_id en el GDC."""
+    culpables = {}
+    for p in _archivos_rastreados():
+        if not p.is_file():
+            continue
+        try:
+            texto = p.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, ValueError):
+            continue  # binario: no hay texto que revisar
+        if p.name == Path(__file__).name:
+            continue  # esta prueba escribe el patrón a propósito
+        codigos = set(BARCODE.findall(texto)) | {
+            f"TCGA-{a.upper()}-{b.upper()}" for a, b in BARCODE_EN_NOMBRE.findall(texto)}
+        if codigos:
+            culpables[p.relative_to(ROOT).as_posix()] = sorted(codigos)[:3]
+    assert culpables == {}

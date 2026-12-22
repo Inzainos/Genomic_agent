@@ -167,7 +167,7 @@ breast baseline (n=40), before the per-tissue references:
 
 | Round | Cohort | Result |
 |---|---|---|
-| 1 | `TCGA-BH-A18H` (1 case) | 0 exceptions; 5 confirmed / 7 orphan (log2 engine) |
+| 1 | `pseudo-b83d7c602ac9b7c5` (1 case) | 0 exceptions; 5 confirmed / 7 orphan (log2 engine) |
 | 2 | 8 TCGA-BRCA tumors | 0 exceptions; means 4.25 confirmed / 13 orphan / 2.12 ACO-A hubs (log2 engine) |
 | Scale | **976 TCGA-BRCA tumors** (full cohort) | **976/976, 0 exceptions**; 0–38 deviating pairs per tumor, median 19 (log2 engine) |
 
@@ -249,7 +249,7 @@ pip install -r agent_core/requirements.txt -r mock_services/requirements.txt -r 
 python -m pytest tests -q -rs
 ```
 
-Usan una BD temporal, sin red externa ni credenciales. Al 2026-12-22: 231 pasan, 0 saltadas.
+Usan una BD temporal, sin red externa ni credenciales. Al 2026-12-22: 233 pasan, 0 saltadas.
 
 ## Reproducir los resultados
 
@@ -380,5 +380,5 @@ snt-genomic-analyzer/
     ├── prostate_validation/    # Próstata en tres estudios de GEO: punto débil confirmado
     ├── tissue_references/      # Arma tissue_references.json con los controles sanos de los estudios
     ├── pan_cancer/             # Protocolo y estudio en 12 cánceres, cada uno contra su tejido sano
-    └── real_patient_validation/ # Round 1 (TCGA-BH-A18H) + round2/ (8 patients) + scale_976/ (976 patients)
+    └── real_patient_validation/ # Round 1 (pseudo-b83d7c602ac9b7c5) + round2/ (8 patients) + scale_976/ (976 patients)
 ```

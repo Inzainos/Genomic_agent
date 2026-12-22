@@ -1,5 +1,5 @@
 {
-  "patient_id": "TCGA-BH-A18H",
+  "patient_id": "pseudo-b83d7c602ac9b7c5",
   "data_source": "NIH GDC API (TCGA-BRCA, open-access, de-identified)",
   "gdc_file_id": "744a6d3d-b666-49aa-8d26-47f34e3d1eb5",
   "genes_loaded": 59,

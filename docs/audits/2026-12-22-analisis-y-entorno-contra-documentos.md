@@ -49,10 +49,10 @@ Dos pruebas nuevas en `tests/test_documentos.py`, ambas **validadas por mutació
 
 ## Lo que queda
 
-- **Los códigos TCGA en nombres de archivo**, sin decidir desde el 2026-12-17: nueve archivos de
-  `analysis/real_patient_validation/` los llevan en el nombre y `tcga_case_file_ids.txt` lista 976
-  pares. Son datos abiertos del GDC y no son PHI, pero contradicen la pseudonimización que el
-  propio repositorio promete con `SNT_PSEUDO_SALT`. Es decisión del Capitán.
+- ~~Los códigos TCGA en nombres de archivo~~ **resuelto el 2026-12-22**: el Capitán ordenó
+  arreglarlo. Los 9 nombres de archivo y los 1,982 códigos repartidos en 11 archivos pasaron a
+  `pseudo-<16 hex>` con la misma `_pseudo_id()` del pipeline. El `file_id` del GDC se conservó
+  intacto: es la llave que descarga la muestra y la que recupera el código si hace falta.
 - **50 commits locales sin publicar.** Todo el trabajo científico y el artículo están solo en
   local; el `main` remoto va por el commit de seguridad de los puertos.
 - SCALING sigue siendo una propuesta: nada de PostgreSQL, colas ni varios servidores está

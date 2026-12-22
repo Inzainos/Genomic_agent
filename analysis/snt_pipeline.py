@@ -63,7 +63,7 @@ def load_cohort(cohort: str) -> list[dict]:
     cohort_dir = COMP_DIR / cohort
     patients = []
     for gz_file in cohort_dir.glob('*.csv.gz'):
-        case_id = gz_file.stem.split('__')[0]  # TCGA-XX-XXXX
+        case_id = gz_file.stem.split('__')[0]  # barcode del GDC; se pseudonimiza abajo
         genes = {}
         try:
             with gzip.open(gz_file, 'rt') as f:

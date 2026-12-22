@@ -22,7 +22,7 @@ python3.12 -m venv .venv-paper
 Run the test suite first. It needs no network and no credentials:
 
 ```bash
-.venv-analysis/bin/python -m pytest tests -q -rs     # 231 passed, 0 skipped
+.venv-analysis/bin/python -m pytest tests -q -rs     # 233 passed, 0 skipped
 ```
 
 **Data.** All of it is public and the scripts download it themselves, into `~/.cache/`:
@@ -84,6 +84,25 @@ These are marked *post hoc* in the article and are not part of any protocol:
 
 `analysis/protein_link/prepare_cohorts.py` belongs to a second study that has **not** been run:
 its protocol is frozen and it reads no values yet.
+
+### Case identifiers
+
+Every case in this repository is named `pseudo-<16 hex>`, never by its TCGA barcode.
+The identifier is `sha256(SNT_PSEUDO_SALT + barcode)[:16]`, computed by `_pseudo_id()`
+in `analysis/snt_pipeline.py` — the same function the pipeline applies to its own
+output, so an identifier produced here and one produced by a fresh run match.
+
+**This is not a privacy control and does not pretend to be one.** The data are the
+GDC open tier: no patient data, no controlled access, nothing to protect. With the
+default empty salt the mapping is reversible by anyone who hashes the public barcode
+list. It exists so the repository names cases the one way it declares, everywhere.
+
+Reproducibility does not depend on the barcode. Each record carries the GDC
+`file_id` next to the case — `scale_976/tcga_case_file_ids.txt` and
+`round2/tumor_round2_file_ids.txt` are `file_id<TAB>pseudo-id`, and
+`real_validation_summary.json` carries `gdc_file_id`. The `file_id` is what
+downloads the exact sample, and it is also how to recover the barcode, from the GDC
+API, if traceability is ever needed.
 
 ## The article
 

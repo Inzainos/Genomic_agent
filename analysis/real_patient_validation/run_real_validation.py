@@ -6,7 +6,7 @@ clinical triage, Level 2 deep block scanner, ACO-A orbital collapse
 analysis) against a genuine TCGA-BRCA patient case, instead of the
 synthetic DEMO-PX-001 sample shipped with the agent.
 
-Patient case : TCGA-BH-A18H (TCGA-BRCA cohort)
+Patient case : pseudo-b83d7c602ac9b7c5 (TCGA-BRCA cohort)
 Source       : NIH GDC public API (open-access, de-identified),
                gene-expression quantification (STAR-Counts, tpm_unstranded)
 File ID      : 744a6d3d-b666-49aa-8d26-47f34e3d1eb5
@@ -36,8 +36,8 @@ sys.path.insert(0, str(GENOMIC_AGENT_DIR / "genomic_database"))
 sys.path.insert(0, str(GENOMIC_AGENT_DIR / "agent_core"))
 
 DB_PATH = Path(os.environ.get("SNT_DB_PATH", "/tmp/snt_real_validation.db"))
-REAL_CSV = HERE / "tcga_BH_A18H_snt_panel_tpm.csv"
-PATIENT_ID = "TCGA-BH-A18H"
+REAL_CSV = HERE / "pseudo-b83d7c602ac9b7c5_snt_panel_tpm.csv"
+PATIENT_ID = "pseudo-b83d7c602ac9b7c5"
 
 if DB_PATH.exists():
     DB_PATH.unlink()

@@ -4,6 +4,49 @@ Cronológico, inverso. Todo lo listado fue **medido corriendo**, no leído.
 
 ---
 
+## 2026-12-22 (29) — Los casos TCGA se nombran de una sola manera
+
+### Changed
+- Los 9 archivos de `analysis/real_patient_validation/` que llevaban el código de caso en el
+  **nombre** pasaron a `pseudo-<16 hex>` (con `git mv`, el historial se conserva).
+- Los **1,982 códigos** repartidos dentro de 11 archivos rastreados —976 en
+  `scale_976/scale_results.jsonl`, 976 en `scale_976/tcga_case_file_ids.txt`, 8 en
+  `round2/` (resumen, documento y lista de file_id), y uno suelto en `README.md`,
+  `BASELINE_DERIVATION.md`, `REAL_PATIENT_VALIDATION.md`, `real_validation_summary.json` y
+  `run_real_validation.py`— se reescribieron con el mismo pseudónimo.
+- El identificador lo calcula `_pseudo_id()` de `analysis/snt_pipeline.py`, la **misma función**
+  que el pipeline aplica a su propia salida: no se escribió una copia. Un pseudónimo de aquí y
+  uno de una corrida nueva coinciden.
+- `REPRODUCE.md`: sección nueva «Case identifiers» que explica el identificador y dice en claro
+  que **no es una medida de privacidad**.
+
+### Added
+- `tests/test_documentos.py`: `test_ningun_nombre_de_archivo_lleva_un_codigo_de_caso` y
+  `test_ningun_archivo_rastreado_lleva_un_codigo_de_caso_dentro`.
+
+### Lo que NO se tocó
+- El `file_id` del GDC, en las dos listas y en `real_validation_summary.json`. Es la llave que
+  descarga la muestra exacta y la que recupera el código contra la API del GDC si hiciera falta.
+  Reproducir la cohorte no depende del código, y sigue sin depender.
+- El comentario `# barcode del GDC` de `snt_pipeline.py:66`: describe el formato del nombre del
+  archivo de entrada, no es un dato. El script lo había reescrito y se revirtió.
+
+### Verificado
+- Mutación de las dos pruebas: devolver un código a un documento tira la segunda y solo la
+  segunda; devolverlo a un nombre de archivo tira la primera y solo la primera.
+- Primer patrón de la prueba cazaba `lung_tcga_to_cptac` de `cross_lab`. Se corrigió exigiendo
+  un dígito en el campo del participante, que todo barcode TCGA lleva.
+- `pytest tests -q -rs`: **233 passed, 0 skipped** (231 + las 2 nuevas).
+- Ninguna referencia quedó rota: `test_csv_ingesta.py`, `run_real_validation.py` y
+  `run_round2_batch.py` (que deriva el caso del nombre del archivo) resuelven.
+
+### Lo que esto NO hace
+- No protege a nadie. Son datos abiertos del GDC, no PHI, y con el salt vacío por defecto
+  cualquiera revierte el mapa hasheando la lista pública de barcodes. Es coherencia del
+  repositorio con lo que declara, no seguridad.
+
+---
+
 ## 2026-12-22 (28) — Auditoría: los análisis y el entorno contra los documentos
 
 La auditoría del 2026-12-15 cubrió los documentos contra **el programa**. Quedó fuera `analysis/`,
@@ -42,9 +85,7 @@ de donde salen todos los resultados del artículo, y el entorno para correrlo.
 - Cobertura recomprobada: de 15 scripts sin documentar a 0.
 
 ### Sin resolver
-- Los códigos TCGA en nombres de archivo de `analysis/real_patient_validation/` y los 976 pares de
-  `tcga_case_file_ids.txt`: datos abiertos del GDC, no PHI, pero contradicen la pseudonimización
-  que el repositorio promete con `SNT_PSEUDO_SALT`. Decisión del Capitán.
+- Los códigos TCGA: resueltos en la entrada (29).
 - 50 commits locales sin publicar: el trabajo científico y el artículo están solo en local.
 
 ---

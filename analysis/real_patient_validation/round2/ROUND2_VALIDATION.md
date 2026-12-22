@@ -14,14 +14,14 @@ TCGA-BRCA Primary Tumor cases** against the **empirical** healthy-tissue baselin
 >
 > | Caso | L1 | L2 | ACO-A |
 > |---|---|---|---|
-> | TCGA-AC-A62X | 7 | 18 | 4 |
-> | TCGA-AN-A0FN | 5 | 11 | 2 |
-> | TCGA-AR-A0TU | 10 | 17 | 7 |
-> | TCGA-BH-A18M | 1 | 10 | 0 |
-> | TCGA-D8-A1XO | 2 | 15 | 0 |
-> | TCGA-E2-A14U | 2 | 6 | 1 |
-> | TCGA-E2-A15T | 3 | 17 | 2 |
-> | TCGA-E9-A1R3 | 4 | 10 | 1 |
+> | pseudo-afe33a261e2afd9e | 7 | 18 | 4 |
+> | pseudo-d3e112795039ff43 | 5 | 11 | 2 |
+> | pseudo-9f4bc3be4a17b47b | 10 | 17 | 7 |
+> | pseudo-76003f30dbb824ae | 1 | 10 | 0 |
+> | pseudo-0f2c1d4fcf48c176 | 2 | 15 | 0 |
+> | pseudo-417646d526c728ec | 2 | 6 | 1 |
+> | pseudo-c294177db1a3bab6 | 3 | 17 | 2 |
+> | pseudo-b74c793ac72db5ef | 4 | 10 | 1 |
 > | **media** | **4.25** | **13** | **2.12** |
 
 ## Data
@@ -34,8 +34,8 @@ TCGA-BRCA Primary Tumor cases** against the **empirical** healthy-tissue baselin
 | Panel | 58/59 SNT genes per case (PI3K excluded — pathway/family label) |
 | Baseline | Empirical (n=40 TCGA-BRCA normal-adjacent) |
 
-Cases: TCGA-AC-A62X, TCGA-AN-A0FN, TCGA-AR-A0TU, TCGA-BH-A18M, TCGA-D8-A1XO,
-TCGA-E2-A14U, TCGA-E2-A15T, TCGA-E9-A1R3.
+Cases: pseudo-afe33a261e2afd9e, pseudo-d3e112795039ff43, pseudo-9f4bc3be4a17b47b, pseudo-76003f30dbb824ae, pseudo-0f2c1d4fcf48c176,
+pseudo-417646d526c728ec, pseudo-c294177db1a3bab6, pseudo-b74c793ac72db5ef.
 
 ## Method
 
@@ -54,14 +54,14 @@ python run_round2_batch.py
 
 | Case | Genes | L1 confirmed | L2 orphans | ACO-A hubs |
 |---|---|---|---|---|
-| TCGA-AC-A62X | 58 | 8 | 15 | 4 |
-| TCGA-AN-A0FN | 58 | 7 | 14 | 3 |
-| TCGA-AR-A0TU | 58 | 5 | 18 | 2 |
-| TCGA-BH-A18M | 58 | 2 | 12 | 0 |
-| TCGA-D8-A1XO | 58 | 4 | 14 | 1 |
-| TCGA-E2-A14U | 58 | 4 | 7 | 2 |
-| TCGA-E2-A15T | 58 | 7 | 18 | 4 |
-| TCGA-E9-A1R3 | 58 | 7 | 12 | 4 |
+| pseudo-afe33a261e2afd9e | 58 | 8 | 15 | 4 |
+| pseudo-d3e112795039ff43 | 58 | 7 | 14 | 3 |
+| pseudo-9f4bc3be4a17b47b | 58 | 5 | 18 | 2 |
+| pseudo-76003f30dbb824ae | 58 | 2 | 12 | 0 |
+| pseudo-0f2c1d4fcf48c176 | 58 | 4 | 14 | 1 |
+| pseudo-417646d526c728ec | 58 | 4 | 7 | 2 |
+| pseudo-c294177db1a3bab6 | 58 | 7 | 18 | 4 |
+| pseudo-b74c793ac72db5ef | 58 | 7 | 12 | 4 |
 | **mean** | 58 | **5.5** | **13.75** | **2.5** |
 
 Full per-patient detail (confirmed diseases + ACO-A collapse modes):

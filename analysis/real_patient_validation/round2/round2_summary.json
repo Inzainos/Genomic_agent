@@ -8,7 +8,7 @@
   "aco_mean": 2.12,
   "patients": [
     {
-      "case": "TCGA-AC-A62X",
+      "case": "pseudo-afe33a261e2afd9e",
       "genes": 58,
       "confirmed": 7,
       "orphans": 18,
@@ -27,7 +27,7 @@
       ]
     },
     {
-      "case": "TCGA-AN-A0FN",
+      "case": "pseudo-d3e112795039ff43",
       "genes": 58,
       "confirmed": 5,
       "orphans": 11,
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "case": "TCGA-AR-A0TU",
+      "case": "pseudo-9f4bc3be4a17b47b",
       "genes": 58,
       "confirmed": 10,
       "orphans": 17,
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "case": "TCGA-BH-A18M",
+      "case": "pseudo-76003f30dbb824ae",
       "genes": 58,
       "confirmed": 1,
       "orphans": 10,
@@ -73,7 +73,7 @@
       "collapse_modes": []
     },
     {
-      "case": "TCGA-D8-A1XO",
+      "case": "pseudo-0f2c1d4fcf48c176",
       "genes": 58,
       "confirmed": 2,
       "orphans": 15,
@@ -85,7 +85,7 @@
       "collapse_modes": []
     },
     {
-      "case": "TCGA-E2-A14U",
+      "case": "pseudo-417646d526c728ec",
       "genes": 58,
       "confirmed": 2,
       "orphans": 6,
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "case": "TCGA-E2-A15T",
+      "case": "pseudo-c294177db1a3bab6",
       "genes": 58,
       "confirmed": 3,
       "orphans": 17,
@@ -114,7 +114,7 @@
       ]
     },
     {
-      "case": "TCGA-E9-A1R3",
+      "case": "pseudo-b74c793ac72db5ef",
       "genes": 58,
       "confirmed": 4,
       "orphans": 10,

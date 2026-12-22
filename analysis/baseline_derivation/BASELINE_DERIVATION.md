@@ -81,7 +81,7 @@ values baked into `db_builder.py`).
 ## Effect on the real-patient validation (raw-ratio engine, 2026-07)
 
 Re-running `analysis/real_patient_validation/` against the empirical baseline
-made the scanner appropriately selective on the real TCGA-BH-A18H tumor sample:
+made the scanner appropriately selective on the real pseudo-b83d7c602ac9b7c5 tumor sample:
 
 | Metric | Synthetic baseline | Empirical baseline |
 |---|---|---|

@@ -10,7 +10,7 @@ import run_ingesta
 from data_sanitizer import HGNC_TO_PANEL, DataSanitizer
 
 ROOT = Path(__file__).resolve().parents[1]
-TCGA_CSV = ROOT / "analysis/real_patient_validation/tcga_BH_A18H_snt_panel_tpm.csv"
+TCGA_CSV = ROOT / "analysis/real_patient_validation/pseudo-b83d7c602ac9b7c5_snt_panel_tpm.csv"
 
 
 def clean(raw):
