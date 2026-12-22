@@ -1,0 +1,468 @@
+pair,pmid,year,model_reading,used,reason_excluded
+APC→CTNNB1,10595907,1999,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,11592102,2001,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,11793365,2002,inversa,1,
+APC→CTNNB1,15951972,2005,inversa,1,
+APC→CTNNB1,17325483,2007,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,17558858,2007,sin_correlacion,0,"Compara mutación, no cantidad"
+APC→CTNNB1,18715618,2008,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,21659408,2011,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,22372443,2012,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,23159080,2012,positiva,1,
+APC→CTNNB1,23393221,2013,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,24964857,2014,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,25433796,2015,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,26101583,2015,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,27245242,2016,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,27630299,2016,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,28105693,2017,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,29115417,2018,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,29625497,2018,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,30635339,2019,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,31633047,2019,no_reporta,0,No reporta la correlación del par
+APC→CTNNB1,39094735,2024,no_reporta,0,No reporta la correlación del par
+APC→TCF4,29050326,2017,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,18060073,2007,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,23196793,2013,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,25305754,2014,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,26980021,2016,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,26984351,2016,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,27597420,2017,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,30325319,2018,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,41532847,2026,no_reporta,0,No reporta la correlación del par
+BRAF→MEK1,43155455,2026,no_reporta,0,No reporta la correlación del par
+BRAF→MEK2,25305754,2014,no_reporta,0,No reporta la correlación del par
+BRAF→MEK2,26984351,2016,no_reporta,0,No reporta la correlación del par
+BRAF→MEK2,43155455,2026,no_reporta,0,No reporta la correlación del par
+BRCA1→FANCD2,22253870,2012,positiva,1,
+BRCA1→FANCD2,24508840,2014,no_reporta,0,No reporta la correlación del par
+BRCA1→FANCD2,30881493,2019,positiva,1,
+BRCA1→FANCD2,42892765,2026,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,22936454,2012,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,24584753,2014,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,25528020,2015,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,25688741,2015,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,25989275,2015,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,26459098,2016,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,27464795,2016,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,27614696,2016,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,31044434,2019,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,33986610,2021,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,35975527,2022,no_reporta,0,No reporta la correlación del par
+BRCA1→RAD51,38293680,2024,positiva,1,
+BRCA1→RPA1,42966747,2026,no_reporta,0,No reporta la correlación del par
+CBX7→CCNE1,22214847,2012,inversa,1,
+CDKN2A→CDK4,10025891,1999,positiva,1,
+CDKN2A→CDK4,11570575,2001,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK4,15753637,2005,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK4,17521451,2007,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK4,18246051,2008,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK4,26265441,2015,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK4,31250364,2019,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK4,31934118,2019,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK4,35157829,2022,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK6,10353729,1999,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK6,25148008,2014,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK6,35157829,2022,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK6,36550153,2022,no_reporta,0,No reporta la correlación del par
+CDKN2A→CDK6,37950153,2023,positiva,0,El resumen no dice cómo midió la coexpresión
+DNMT1→RELN,17065238,2007,inversa,0,Líneas celulares
+DNMT1→RELN,25476119,2015,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,16788754,2006,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,18587247,2008,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,19046792,2009,,1,
+EGFR→AKT1,19661320,2009,positiva,0,"Compara amplificación, no cantidad"
+EGFR→AKT1,20683448,2010,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,22481575,2014,sin_correlacion,1,
+EGFR→AKT1,23696831,2013,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,24133589,2013,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,24658605,2014,,1,
+EGFR→AKT1,25763322,2014,,1,
+EGFR→AKT1,26447856,2016,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,26807202,2015,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,26847684,2016,positiva,1,
+EGFR→AKT1,27020207,2016,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,28210516,2017,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,28927043,2017,positiva,1,
+EGFR→AKT1,29749454,2018,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,30092563,2018,no_reporta,0,No reporta la correlación del par
+EGFR→AKT1,36158893,2022,no_reporta,0,No reporta la correlación del par
+EGFR→ERK2,16788754,2006,no_reporta,0,No reporta la correlación del par
+EGFR→ERK2,19735099,2009,no_reporta,0,No reporta la correlación del par
+EGFR→ERK2,20683448,2010,positiva,1,
+EGFR→ERK2,25763322,2014,sin_correlacion,1,
+EGFR→ERK2,26807202,2015,no_reporta,0,No reporta la correlación del par
+EGFR→ERK2,28791489,2017,positiva,0,Es un puntaje de MEK
+EGFR→GRB2,20976048,2010,no_reporta,0,No reporta la correlación del par
+EGFR→GRB2,26286913,2015,no_reporta,0,No reporta la correlación del par
+EGFR→GRB2,26739763,2016,no_reporta,0,No reporta la correlación del par
+EGFR→GRB2,27449805,2016,no_reporta,0,No reporta la correlación del par
+EGFR→GRB2,29575431,2018,positiva,1,
+EGFR→PIK3CA,18587247,2008,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,21124076,2011,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,25663927,2015,inversa,0,Compara metilación con mutación
+EGFR→PIK3CA,25953087,2015,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,26447856,2016,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,26680641,2015,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,27020207,2016,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,30092563,2018,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,31532771,2019,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,31743108,2019,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,33371187,2020,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,33869018,2021,no_reporta,0,No reporta la correlación del par
+EGFR→PIK3CA,40397997,2025,no_reporta,0,No reporta la correlación del par
+EGFR→STAT3,12490102,2002,sin_correlacion,0,"Compara piel y cicatriz, no EGFR con STAT3"
+EGFR→STAT3,18386001,2008,sin_correlacion,0,Nueve pacientes
+EGFR→STAT3,18503159,2008,no_reporta,0,No reporta la correlación del par
+EGFR→STAT3,19046792,2009,positiva,1,
+EGFR→STAT3,19148533,2009,positiva,1,
+EGFR→STAT3,22208386,2011,no_reporta,0,No reporta la correlación del par
+EGFR→STAT3,25763322,2014,sin_correlacion,1,
+EGFR→STAT3,26692930,2015,positiva,0,Tres pacientes
+EGFR→STAT3,26745676,2016,no_reporta,0,No reporta la correlación del par
+EGFR→STAT3,32099467,2020,positiva,1,
+EGFR→STAT3,42448946,2026,no_reporta,0,No reporta la correlación del par
+EPAS1→CA9,12171890,2002,no_reporta,0,No reporta la correlación del par
+EPAS1→CA9,17452775,2007,positiva,1,
+EPAS1→CA9,19920819,2009,no_reporta,0,No reporta la correlación del par
+EPAS1→CA9,20531416,2010,no_reporta,0,No reporta la correlación del par
+EPAS1→CA9,21930697,2011,no_reporta,0,No reporta la correlación del par
+EPAS1→CA9,27313747,2016,sin_correlacion,0,La frase es sobre FBP1
+EZH2→SFRP1,21515604,2011,no_reporta,0,No reporta la correlación del par
+EZH2→SFRP1,23792601,2013,no_reporta,0,No reporta la correlación del par
+EZH2→SFRP1,39118123,2024,no_reporta,0,No reporta la correlación del par
+KAT2B→RB1,20026908,2010,positiva,1,
+KLF4→BIRC5,24065485,2013,no_reporta,0,No reporta la correlación del par
+KRAS→ERK1,22222635,2012,no_reporta,0,No reporta la correlación del par
+KRAS→ERK1,22376079,2012,sin_correlacion,0,"Compara mutación, no cantidad"
+KRAS→ERK1,27822414,2016,no_reporta,0,No reporta la correlación del par
+KRAS→ERK1,28504689,2017,no_reporta,0,No reporta la correlación del par
+KRAS→ERK1,31032946,2019,no_reporta,0,Retractado
+KRAS→ERK1,31521891,2019,no_reporta,0,No reporta la correlación del par
+KRAS→MEK1,22222635,2012,no_reporta,0,No reporta la correlación del par
+KRAS→MEK1,23196793,2013,no_reporta,0,No reporta la correlación del par
+KRAS→MEK1,25167228,2014,no_reporta,0,No reporta la correlación del par
+KRAS→MEK1,25500543,2015,no_reporta,0,No reporta la correlación del par
+KRAS→MEK1,30809081,2019,sin_correlacion,0,"Compara mutación, no cantidad"
+KRAS→MEK1,41532847,2026,no_reporta,0,No reporta la correlación del par
+KRAS→RAF1,35830714,2022,no_reporta,0,No reporta la correlación del par
+MYC→AURKB,36716957,2023,positiva,1,
+MYC→CCND1,11793365,2002,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,16809031,2006,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,19134194,2009,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,19730790,2010,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,22327960,2012,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,24190141,2014,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,25214561,2014,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,28801349,2018,positiva,1,
+MYC→CCND1,30255827,2019,no_reporta,0,No reporta la correlación del par
+MYC→CCND1,30489194,2019,no_reporta,0,Retractado
+MYC→CCND1,30685130,2019,positiva,0,"Compara con YAP1 y SHP2, no entre ellos"
+MYC→CCND1,33760128,2021,no_reporta,0,No reporta la correlación del par
+MYC→CDK4,22682314,2012,no_reporta,0,No reporta la correlación del par
+MYC→CDK4,26710792,2016,no_reporta,0,No reporta la correlación del par
+MYC→CDK4,28490334,2017,no_reporta,0,No reporta la correlación del par
+MYC→CDK4,36872049,2023,no_reporta,0,No reporta la correlación del par
+MYC→CDK4,37385108,2023,no_reporta,0,No reporta la correlación del par
+MYC→CDK4,37865915,2023,no_reporta,0,No reporta la correlación del par
+MYC→CDK4,42641461,2026,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,15208647,2004,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,18682607,2008,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,20643754,2010,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,22635680,2012,positiva,0,"Lista de genes compartidos con rata, no correlación"
+MYC→E2F1,28481029,2017,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,28960945,2017,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,34859058,2021,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,35091678,2022,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,42568485,2026,no_reporta,0,No reporta la correlación del par
+MYC→E2F1,42738349,2026,no_reporta,0,No reporta la correlación del par
+MYC→MCM2,24163288,2014,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,11343379,2001,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,11571982,2001,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,11835814,1999,positiva,1,
+MYC→PCNA,12198766,2002,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,15196368,2004,positiva,1,
+MYC→PCNA,15208647,2004,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,20152033,2010,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,21224108,1995,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,26082485,2015,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,7907610,1994,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,8631582,1996,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,9615722,1998,no_reporta,0,No reporta la correlación del par
+MYC→PCNA,9864419,1999,no_reporta,0,No reporta la correlación del par
+MYC→PLK1,30260324,2018,positiva,1,
+MYC→PLK1,30912195,2019,positiva,1,
+MYC→PLK1,34859058,2021,no_reporta,0,No reporta la correlación del par
+MYC→PLK1,36054794,2022,no_reporta,0,No reporta la correlación del par
+MYC→PLK1,38915574,2024,positiva,1,
+MYC→TOP2A,30155617,2018,no_reporta,0,No reporta la correlación del par
+MYC→TOP2A,34859058,2021,no_reporta,0,No reporta la correlación del par
+PARP1→BCL2,26647102,2015,no_reporta,0,No reporta la correlación del par
+PARP1→BCL2,37377914,2023,no_reporta,0,No reporta la correlación del par
+PARP1→BCL2,38940933,2024,no_reporta,0,No reporta la correlación del par
+PARP1→BCL2,42531717,2027,no_reporta,0,No reporta la correlación del par
+PGR→E2F1,10794484,2000,no_reporta,0,No reporta la correlación del par
+PGR→E2F1,31037767,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,23107319,2012,sin_correlacion,0,"Compara mutación, no cantidad"
+PIK3CA→4EBP1,23728071,2013,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,24501006,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,25146167,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,28774796,2017,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,29182407,2018,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,30894372,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,31391067,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→4EBP1,35505161,2022,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,21507233,2011,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,24168180,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,24634376,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,25023548,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,26581613,2016,sin_correlacion,1,
+PIK3CA→AKT1,29025423,2017,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,29885401,2018,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,30295140,2020,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,30442683,2019,inversa,0,"Compara amplificación, no cantidad"
+PIK3CA→AKT1,30972192,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,31391067,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,31885716,2020,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,36286049,2022,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,38719173,2024,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,39676643,2025,no_reporta,0,No reporta la correlación del par
+PIK3CA→AKT1,39829129,2025,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,24501006,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,25793716,2015,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,26224474,2016,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,26479291,2016,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,29133593,2018,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,29739401,2018,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,30442683,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,31007610,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,31298338,2019,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,31885716,2020,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,31954695,2020,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,34506537,2021,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,37070074,2023,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,38643215,2024,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,39676643,2025,no_reporta,0,No reporta la correlación del par
+PIK3CA→MTOR,39829129,2025,no_reporta,0,No reporta la correlación del par
+PIK3CA→S6K1,24501006,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→S6K1,25146167,2014,no_reporta,0,No reporta la correlación del par
+PIK3CA→S6K1,27243769,2016,no_reporta,0,No reporta la correlación del par
+PIK3CA→S6K1,28854595,2017,no_reporta,0,No reporta la correlación del par
+PIK3CA→S6K1,29182407,2018,no_reporta,0,No reporta la correlación del par
+PIK3CA→S6K1,31391067,2019,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,11309338,2001,inversa,1,
+PTEN→AKT1,15475931,2005,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,16341149,2006,sin_correlacion,1,
+PTEN→AKT1,19055754,2008,inversa,1,
+PTEN→AKT1,21874010,2012,sin_correlacion,1,
+PTEN→AKT1,23205120,2012,inversa,0,La frase es sobre MTOR
+PTEN→AKT1,23516074,2013,inversa,0,Ratones
+PTEN→AKT1,24133589,2013,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,24168180,2014,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,28210516,2017,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,31006103,2019,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,33371187,2020,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,33535663,2021,inversa,0,Perros y gatos
+PTEN→AKT1,38643215,2024,no_reporta,0,No reporta la correlación del par
+PTEN→AKT1,38987365,2024,inversa,0,Células y modelo animal
+PTEN→AKT1,41130297,2025,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,20636791,2010,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,21874010,2012,sin_correlacion,1,
+PTEN→MTOR,23205120,2012,inversa,1,
+PTEN→MTOR,24419422,2014,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,24658605,2014,positiva,1,
+PTEN→MTOR,27713405,2016,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,28192480,2017,positiva,0,"Mide S6, no MTOR"
+PTEN→MTOR,28210516,2017,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,31337951,2019,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,33428749,2021,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,33456545,2021,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,35721496,2022,no_reporta,0,No reporta la correlación del par
+PTEN→MTOR,38643215,2024,no_reporta,0,No reporta la correlación del par
+PTTG1→FGF2,21099350,2011,positiva,1,
+RB1→CCND1,15921011,2005,positiva,1,
+RB1→CCND1,17454751,2007,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,19305381,2009,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,21278246,2011,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,22666376,2012,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,27756875,2016,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,29344143,2017,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,29353348,2018,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,29970521,2018,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,30536619,2019,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,32341498,2020,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,32373934,2020,no_reporta,0,No reporta la correlación del par
+RB1→CCND1,9462706,1998,inversa,1,
+RB1→CCND1,9664905,1998,positiva,1,
+RB1→E2F1,11798878,2001,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,14997382,2004,positiva,1,
+RB1→E2F1,15481443,2004,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,16166437,2005,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,20643754,2010,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,25585568,2015,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,29353348,2018,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,30536619,2019,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,32580265,2020,no_reporta,0,No reporta la correlación del par
+RB1→E2F1,35033090,2022,no_reporta,0,No reporta la correlación del par
+SIRT1→EZH2,18637271,2007,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,11234879,2001,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,12060625,2002,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,15501972,2004,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,16489684,2006,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,16859125,2006,positiva,1,
+SMAD4→TGFb1,17289018,2007,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,19538865,2009,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,23298711,2013,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,24465802,2014,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,26322089,2015,positiva,1,
+SMAD4→TGFb1,27019660,2016,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,28601657,2017,no_reporta,0,No reporta la correlación del par
+SMAD4→TGFb1,29610597,2018,no_reporta,0,No reporta la correlación del par
+TFAP2A→KIT,14517845,2003,no_reporta,0,No reporta la correlación del par
+TP53→BAX,10382939,1999,no_reporta,0,"Compara con etapa y grado, no entre proteínas"
+TP53→BAX,10719371,2000,no_reporta,0,No reporta la correlación del par
+TP53→BAX,11451553,2001,no_reporta,0,No reporta la correlación del par
+TP53→BAX,12552965,2002,sin_correlacion,0,La frase es sobre BRCA1
+TP53→BAX,12729363,2003,no_reporta,0,No reporta la correlación del par
+TP53→BAX,15629598,2005,no_reporta,0,No reporta la correlación del par
+TP53→BAX,17558861,2007,positiva,1,
+TP53→BAX,20227932,2010,no_reporta,0,No reporta la correlación del par
+TP53→BAX,21761401,2012,no_reporta,0,No reporta la correlación del par
+TP53→BAX,27484725,2016,no_reporta,0,No reporta la correlación del par
+TP53→BAX,28030564,2016,no_reporta,0,No reporta la correlación del par
+TP53→BAX,28551630,2017,no_reporta,0,No reporta la correlación del par
+TP53→BAX,30127956,2018,positiva,0,Líneas celulares
+TP53→BAX,30549344,2019,no_reporta,0,No reporta la correlación del par
+TP53→BAX,31410110,2019,no_reporta,0,No reporta la correlación del par
+TP53→BAX,32831651,2020,no_reporta,0,No reporta la correlación del par
+TP53→BAX,41332108,2025,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,10382939,1999,sin_correlacion,0,"Compara con etapa y grado, no entre proteínas"
+TP53→CDKN1A,10469214,1999,sin_correlacion,1,
+TP53→CDKN1A,10641749,2000,sin_correlacion,1,
+TP53→CDKN1A,11037343,2000,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,11550148,2001,inversa,1,
+TP53→CDKN1A,12372883,2002,sin_correlacion,1,
+TP53→CDKN1A,12853350,2003,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,14751172,2004,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,15586362,2005,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,16161005,2005,,1,
+TP53→CDKN1A,16369045,2006,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,16447267,2006,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,16685270,2006,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,17222615,2007,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,17595796,2007,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,17873613,2007,sin_correlacion,1,
+TP53→CDKN1A,19679062,2009,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,20025780,2009,,1,
+TP53→CDKN1A,20966541,2010,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,21559927,2011,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,23599765,2013,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,24277474,2014,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,24761810,2014,positiva,1,
+TP53→CDKN1A,26137158,2015,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,27496652,2016,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,28260096,2017,sin_correlacion,0,Mide una isoforma de TP53
+TP53→CDKN1A,29388054,2018,positiva,1,
+TP53→CDKN1A,29970521,2018,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,30127956,2018,positiva,0,Líneas celulares
+TP53→CDKN1A,31410110,2019,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,37605254,2023,no_reporta,0,No reporta la correlación del par
+TP53→CDKN1A,8911758,1996,positiva,0,"Líquidos corporales, sin prueba estadística"
+TP53→CDKN1A,8960305,1996,positiva,0,"Es ras p21, no CDKN1A"
+TP53→CDKN1A,9275025,1997,inversa,1,
+TP53→CDKN1A,9421076,1997,sin_correlacion,1,
+TP53→CDKN1A,9699537,1998,sin_correlacion,1,
+TP53→GADD45A,12171884,2002,sin_correlacion,1,
+TP53→GADD45A,16274047,2005,sin_correlacion,0,No reporta la correlación; la cita del modelo era de otro artículo
+TP53→GADD45A,26870203,2016,sin_correlacion,1,
+TP53→MDM2,10645402,1999,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,10902970,2000,positiva,1,
+TP53→MDM2,12635658,2002,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,16161005,2005,positiva,1,
+TP53→MDM2,16685270,2006,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,16695968,1995,positiva,1,
+TP53→MDM2,18375498,2008,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,18467716,2008,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,19679062,2009,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,20025780,2009,positiva,1,
+TP53→MDM2,21761401,2012,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,22134502,2012,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,24061453,2013,positiva,1,
+TP53→MDM2,24964769,2015,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,25734904,2015,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,26200049,2015,positiva,1,
+TP53→MDM2,26575170,2016,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,27714671,2016,positiva,0,"Correlación entre tejido y sangre, no entre proteínas"
+TP53→MDM2,28315337,2017,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,30470976,2019,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,31004651,2019,no_reporta,0,No reporta la correlación del par
+TP53→MDM2,31366498,2019,positiva,1,
+TP53→MDM2,8911758,1996,sin_correlacion,0,"Líquidos corporales, sin prueba estadística"
+TP53→MDM2,8972476,1996,positiva,1,
+TP53→MDM2,9645455,1998,inversa,0,"Compara mutación, no cantidad"
+TP53→PPARGC1A,32377739,2020,no_reporta,0,No reporta la correlación del par
+TP53→PPARGC1A,37313808,2023,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,16982766,2006,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,21859927,2011,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,22159712,2012,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,22306053,2012,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,22714709,2013,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,24008735,2013,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,24091272,2013,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,25785833,2015,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,25812964,2015,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,25846496,2015,positiva,1,
+TP53→PUMA,27547487,2014,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,28692117,2017,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,29076434,2018,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,31086597,2019,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,31366879,2019,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,32186773,2020,no_reporta,0,No reporta la correlación del par
+TP53→PUMA,36248001,2022,no_reporta,0,No reporta la correlación del par
+TP53→TIGAR,21820150,2012,inversa,1,
+TP53→TIGAR,27499152,2016,inversa,1,
+TP53→TIGAR,28153010,2017,no_reporta,0,No reporta la correlación del par
+TP53→TIGAR,30204642,2018,no_reporta,0,No reporta la correlación del par
+TP53→TIGAR,30519107,2018,no_reporta,0,No reporta la correlación del par
+TP53→TIGAR,33481504,2021,no_reporta,0,No reporta la correlación del par
+TP53→TIGAR,35291688,2021,no_reporta,0,No reporta la correlación del par
+TP53→TIGAR,37878531,2024,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,15062033,2004,positiva,0,"Compara mutación, no cantidad"
+VHL→HIF1A,18956515,2008,inversa,1,
+VHL→HIF1A,19411751,2009,inversa,1,
+VHL→HIF1A,19540709,2009,,1,
+VHL→HIF1A,20709525,2010,positiva,1,
+VHL→HIF1A,21042786,2010,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,21415706,2011,inversa,1,
+VHL→HIF1A,21887475,2011,positiva,1,
+VHL→HIF1A,23341823,2012,no_reporta,0,"Compara mutación, no cantidad"
+VHL→HIF1A,24563687,2014,positiva,1,
+VHL→HIF1A,24998140,2014,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,27421843,2016,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,28036268,2017,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,28624320,2017,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,29654110,2018,inversa,0,Retractado
+VHL→HIF1A,31268155,2019,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,31323773,2019,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,31505717,2019,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,32913462,2020,no_reporta,0,No reporta la correlación del par
+VHL→HIF1A,34719159,2021,inversa,1,
+VHL→VEGFA,10475065,1999,inversa,1,
+VHL→VEGFA,12114820,2000,sin_correlacion,1,
+VHL→VEGFA,12853836,2003,inversa,0,"Compara mutación, no cantidad"
+VHL→VEGFA,14506172,2003,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,15035285,2004,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,16827904,2006,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,17070589,2007,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,18956515,2008,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,19540709,2009,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,19755989,2009,inversa,0,"Compara mutación, no cantidad"
+VHL→VEGFA,23341823,2012,inversa,0,"Compara mutación, no cantidad"
+VHL→VEGFA,25807307,2015,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,27623354,2017,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,28550387,2017,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,29654110,2018,inversa,0,Retractado
+VHL→VEGFA,31268155,2019,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,34719159,2021,inversa,1,
+VHL→VEGFA,38706914,2024,no_reporta,0,No reporta la correlación del par
+VHL→VEGFA,39382421,2024,inversa,0,No reporta la correlación del par

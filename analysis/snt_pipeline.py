@@ -12,23 +12,31 @@ import csv
 import json
 import hashlib
 import logging
+import os
 import sqlite3
+import sys
 from pathlib import Path
 from collections import defaultdict
 import statistics
 import itertools
 
+# Rutas: ver .env.example. Por defecto, relativas al repo.
+HERE     = Path(__file__).resolve().parent
+DATA_DIR = Path(os.getenv('TCGA_DATA_DIR') or HERE.parent / 'tcga_data')
+OUT_DIR  = Path(os.getenv('SNT_OUT_DIR') or HERE / 'results')
+LOG_DIR  = Path(os.getenv('SNT_LOG_DIR') or HERE.parent / 'logs')
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
 logging.basicConfig(
-    filename='/home/user/workspace/snt_pipeline.log',
+    filename=LOG_DIR / 'snt_pipeline.log',
     level=logging.INFO,
     format='%(asctime)s %(levelname)s %(message)s'
 )
 log = logging.getLogger(__name__)
 
 # ── CONFIGURACIÓN ────────────────────────────────────────────────────────────
-COMP_DIR = Path('/home/user/workspace/tcga_data/compressed')
-OUT_DIR  = Path('/home/user/workspace/tcga_results')
-OUT_DIR.mkdir(exist_ok=True)
+COMP_DIR = DATA_DIR / 'compressed'
 COHORTS  = ['BRCA', 'LUAD', 'GBM', 'COAD']
 Z_THRESH = 2.5   # umbral de anomalía topológica
 
@@ -55,18 +63,20 @@ def load_cohort(cohort: str) -> list[dict]:
     cohort_dir = COMP_DIR / cohort
     patients = []
     for gz_file in cohort_dir.glob('*.csv.gz'):
-        case_id = gz_file.stem.split('__')[0]  # TCGA-XX-XXXX
+        case_id = gz_file.stem.split('__')[0]  # barcode del GDC; se pseudonimiza abajo
         genes = {}
         try:
             with gzip.open(gz_file, 'rt') as f:
                 reader = csv.DictReader(f)
                 for row in reader:
                     gene = row.get('gene_name','').strip()
+                    # Un TPM vacío o ilegible es un dato que falta, no un cero medido
+                    # (regla 8): el gen se omite en ese caso en vez de contar como 0.0.
                     try:
-                        tpm = float(row.get('tpm_unstranded', 0))
-                    except:
-                        tpm = 0.0
-                    if gene:
+                        tpm = float(row.get('tpm_unstranded') or 'nan')
+                    except ValueError:
+                        continue
+                    if gene and tpm == tpm:
                         genes[gene] = tpm
         except Exception as e:
             log.warning(f"Error leyendo {gz_file.name}: {e}")
@@ -77,8 +87,9 @@ def load_cohort(cohort: str) -> list[dict]:
 
 
 def _pseudo_id(case_id: str) -> str:
-    """Generate a stable pseudonymized identifier from the original case ID."""
-    digest = hashlib.sha256(case_id.encode('utf-8')).hexdigest()
+    """Stable pseudonymized identifier, salted with SNT_PSEUDO_SALT when set."""
+    salt = os.getenv('SNT_PSEUDO_SALT', '')
+    digest = hashlib.sha256((salt + case_id).encode('utf-8')).hexdigest()
     return f"pseudo-{digest[:16]}"
 
 
@@ -95,10 +106,7 @@ def compute_baseline(patients: list[dict]) -> dict:
         if len(vals) < 5:
             continue
         mean = statistics.mean(vals)
-        try:
-            sd = statistics.stdev(vals)
-        except:
-            sd = 0.0
+        sd = statistics.stdev(vals)  # len(vals) >= 5: no puede fallar
         baseline[gene] = {'mean': mean, 'sd': sd}
     return baseline
 
@@ -148,6 +156,9 @@ def run_pipeline():
         log.info(f"[{cohort}] baseline genes: {len(baseline)}")
 
     print(f"\nTotal pacientes: {len(all_patients)}", flush=True)
+    if not all_patients:
+        # Sin datos no se escribe nada: pisaría los resultados publicados.
+        sys.exit(f"Sin pacientes en {COMP_DIR}. Define TCGA_DATA_DIR. No se escribió nada.")
 
     # ── Detectar anomalías por paciente ─────────────────────────────────────
     print("\nDetectando anomalías topológicas...", flush=True)
@@ -327,7 +338,7 @@ def save_to_sqlite(patient_results, wall):
     c.execute('DELETE FROM patient_anomalies')
     c.executemany(
         'INSERT INTO patient_anomalies VALUES (?,?,?,?,?)',
-        [(_pseudo_id(r['case_id']), r['cohort'], r['n_anomalies'],  # SECURITY: pseudonymized
+        [(r['case_id'], r['cohort'], r['n_anomalies'],  # ya seudonimizado en run_pipeline
           json.dumps(r['anomalies']), r['friction'])
          for r in patient_results]
     )

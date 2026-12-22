@@ -40,6 +40,7 @@ import db_builder  # noqa: E402
 conn = sqlite3.connect(str(DB))
 db_builder.create_schema(conn)
 db_builder.seed_baseline(conn)            # empirical baseline
+db_builder.seed_tissue_references(conn)    # media de cada hub para ACO-A
 db_builder.seed_disease_signatures(conn)
 db_builder.seed_healing_patterns(conn)
 
@@ -63,10 +64,10 @@ for path in csv_files:
     expr = A.load_patient_expression(case)
     triage = A.run_level1_triage(expr)
     confirmed = [m for m in triage if m.confirmed]
-    already = {(m.hub_gene, m.satellite_gene) for m in triage}
+    already = {(m.hub_gene, m.satellite_gene) for m in confirmed}
     orphans = A.run_level2_block_scanner(expr, already)
     collapsed = [m for m in triage if m.confirmed and m.expected_anomaly == "HUB_COLLAPSE"]
-    aco = A.run_aco_analysis(case, collapsed, expr)
+    aco = A.run_aco_analysis(case, collapsed, expr, A.load_reference("TCGA-BRCA").pairs["SNT"])
     results.append({
         "case": case,
         "genes": len(expr),

@@ -1,0 +1,12 @@
+# Entorno para reproducir los análisis de analysis/.
+# No lo necesita la aplicación (agent_core/requirements.txt) ni las pruebas (requirements-dev.txt),
+# aunque las pruebas corren en este mismo entorno porque comparten numpy y scipy.
+#
+#   python3.10 -m venv .venv-analysis
+#   .venv-analysis/bin/pip install -r requirements-analysis.txt -r requirements-dev.txt
+#
+# Las versiones son las que produjeron los resultados publicados (Python 3.10.22).
+# Ver REPRODUCE.md para qué correr con él.
+numpy==1.26.4
+scipy==1.13.1
+requests==2.33.0

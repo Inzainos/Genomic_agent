@@ -5,7 +5,7 @@ Levanta el sistema completo en 5 minutos. Sin Python, sin pip, sin dependencias 
 ## Prerequisitos
 
 - Docker Desktop (o Docker Engine + Compose plugin)
-- Clave de API de OpenRouter (tier gratuito funciona): https://openrouter.ai/keys
+- Clave de API de NVIDIA, para el reporte de IA: https://build.nvidia.com
 - Git
 
 ---
@@ -18,11 +18,6 @@ Levanta el sistema completo en 5 minutos. Sin Python, sin pip, sin dependencias 
 cd genomic_agent
 ```
 
-> Rama activa: `main` (la antigua `genomic-agent-v3` quedó fusionada en main del repo SNT el 2026-10-20 — todos sus fixes de seguridad ya están aquí)
-> ```bash
-> git checkout genomic-agent-v3
-> ```
-
 ## Paso 2 — Configurar
 
 ```bash
@@ -32,14 +27,23 @@ cp .env.example .env
 Abre `.env` y asigna como mínimo:
 
 ```
-OPENROUTER_API_KEY=your_key_here
+NVIDIA_API_KEY=your_key_here
+OPENCODE_SERVER_PASSWORD=   # genera una con: openssl rand -hex 24
 ```
+
+Sin la contraseña, `docker compose` no arranca y dice cuál falta. Sin la clave de NVIDIA el análisis
+SNT funciona igual, pero sin reporte de IA.
+
+> **Privacidad:** el ID del paciente, las notas clínicas y los resultados se envían a NVIDIA para
+> redactar el reporte. No captures datos que identifiquen a una persona.
 
 Variables opcionales:
 
 | Variable | Default | Descripción |
 |---|---|---|
-| `LLM_MODEL` | `anthropic/claude-3.5-sonnet` | Modelo LLM via OpenRouter |
+| `OPENCODE_MODEL` | `nvidia/minimaxai/minimax-m3.1-flash` | Modelo de OpenCode (`proveedor/modelo`) |
+| `OPENCODE_URL` | `http://opencode:4096` | Si la dejas vacía (`OPENCODE_URL=`), se usa OpenRouter |
+| `OPENROUTER_API_KEY`, `LLM_MODEL` | *(vacío)*, `anthropic/claude-3.5-sonnet` | Solo para la alternativa OpenRouter |
 | `SNT_Z_THRESHOLD` | `2.5` | Umbral Z-score para detección de anomalías |
 | `TELEGRAM_BOT_TOKEN` | *(vacío)* | Bot de Telegram para push notifications |
 | `TELEGRAM_CHAT_ID` | *(vacío)* | Chat ID receptor de notificaciones |
@@ -66,7 +70,7 @@ Navega a: **http://localhost:8501**
 
 ---
 
-## Demo Walkthrough (3 minutos)
+## Demo Walkthrough (5 minutos)
 
 ### Escenario: Cáncer de Mama Triple Negativo
 
@@ -90,19 +94,25 @@ FISH shows MYC amplification. Refer for SNT topological analysis.
 
 ### Qué verás
 
-**Fila de métricas** (~3 segundos):
-- Confirmed Diseases: **8**
-- Orphan Anomalies: **2-4** (señales nuevas)
+> **Medido (2026-12-15, motor log2).** El demo es un paciente sintético: sirve para ver
+> la interfaz, no como evidencia. Se compara con mama sana de TCGA (113 controles). "Matched" significa que el par hub-satélite se
+> desvió en la dirección de la firma, **no** que el paciente tenga esa enfermedad.
+
+**Resultado** (las tablas salen en unos segundos; el reporte de IA y los avisos llegan después, sin tapar las tablas):
+- SNT pairs: **19 of 50**, arriba del corte sano de mama (8 pares)
+- Data-selected pairs: **Not evaluated** (el demo no trae esos genes)
+- Signature Pairs Matched: **8** de 25
+- Orphan Anomalies: **12**
 - Notifications Sent: **3** (Jira + Slack + Email)
 
 **Tabla Level 1** — ordenada por |Z-Score|:
-- `Breast_Cancer_Basal_TNBC` — Hub: `MYC`, Sat: `CDK4`, Z ≈ +4.8 → **✅ CONFIRMED**
-- `Breast_Cancer_Basal_TNBC` — Hub: `TP53`, Sat: `CDKN1A`, Z ≈ -3.9 → **✅ CONFIRMED** (HUB_COLLAPSE)
+- `Glioblastoma_GBM` — Hub: `PTEN`, Sat: `MTOR`, Z = +7.67 → **⚠️ Matched** (HUB_COLLAPSE)
+- `Breast_Cancer_Basal_TNBC` — Hub: `MYC`, Sat: `CDK4`, Z = +0.97 → no coincide
+- `Breast_Cancer_Basal_TNBC` — Hub: `TP53`, Sat: `CDKN1A`, Z = -1.33 → no coincide
 
-**Tabla Level 2** — Orphan anomalies detectadas en cromosomas sin patrón de enfermedad conocido.
-Representan biomarcadores potenciales o subtipos de enfermedad no documentados en la literatura.
+**Tabla Level 2** — Los demás pares SNT desviados. No son biomarcadores validados.
 
-**Tab 🧬 5-Event Wall** — Candidatos TCGA validados con corpus de 2,746 pacientes:
+**Tab 🧪 5-Event Wall** — Combinaciones más frecuentes en 2,746 muestras TCGA (≈2,364 pacientes). Exploratorio: sin modelo nulo ni corrección por comparaciones múltiples; no se usan para puntuar pacientes:
 
 | Cohorte | Patrón 5-Event | n pacientes |
 |---------|----------------|-------------|
@@ -111,7 +121,7 @@ Representan biomarcadores potenciales o subtipos de enfermedad no documentados e
 | BRCA | BRCA2↑\|BUB1↑\|FANCD2↑\|PLK1↑\|RAD51↑ | 4 |
 | GBM | BRCA1↑\|BUB1↑\|CHEK2↑\|E2F1↑\|TOP2A↑ | 2 |
 
-**AI Medical Diagnosis**: Reporte estructurado completo vía Claude 3.5 Sonnet: Executive Summary, Confirmed Findings, Novel Anomalies, Recommended Clinical Actions.
+**AI Report**: Reporte escrito por MiniMax M3.1 Flash vía OpenCode; tarda de 2 a 4 minutos (menos de 1 si no hay pares sueltos que explicar). No es un diagnóstico: Executive Summary, Confirmed Findings, Orphan Anomalies, Functional Interpretation, Next Steps, ACO-A y Disclaimer. El programa revisa que sus cifras decimales salgan del análisis y avisa si no; no revisa el sentido del texto, así que compáralo con las tablas.
 
 **Notification Log**: Jira ticket ID, Slack message ID, Email message ID.
 
@@ -143,10 +153,38 @@ CDK4,310.0
 BRCA1,28.0
 ```
 
-1. Desactiva "Use demo patient"
-2. Ingresa un Patient ID nuevo (ej. `MY-PATIENT-001`)
-3. Sube tu CSV con el file uploader
-4. Clic en Run
+Con más de 2 columnas el encabezado `gene_id`/`tpm_value` es obligatorio. Decimales
+con punto, o con coma entre comillas (`MYC,"450,3"`).
+
+1. Ingresa un Patient ID nuevo (ej. `MY-PATIENT-001`); `DEMO-PX-001` está reservado
+2. Sube tu CSV con el file uploader; la casilla del demo se ignora
+3. Elige el **tejido** de la muestra y el **laboratorio** que la midió; sin eso no se analiza
+4. Escribe las notas clínicas y clic en Run
+
+Sube el perfil completo, no solo unos genes: si faltan pares, el resultado puede salir
+"inconclusive". Los valores deben ser TPM calculados igual que en la referencia elegida.
+
+**Si tu laboratorio no está en la lista, ninguna referencia sirve para esa muestra.** Una muestra
+sana de otro laboratorio sale marcada; harían falta controles sanos medidos por el tuyo.
+
+Por terminal:
+
+```bash
+python run_ingesta.py --list-references
+python run_ingesta.py --patient PX-001 --csv paciente.csv --reference TCGA-KIRC --notes "..."
+```
+
+**Seguimiento:** para comparar varias muestras de la misma persona, usa el mismo Patient ID y escribe el
+día de cada una ("Day of this sample" en la pantalla, `--day` en la terminal; 0 = la primera). Todas
+deben usar la misma referencia. Repetir un día reemplaza esa muestra; la pantalla avisa antes.
+
+### Cómo leer el resultado
+
+| Resultado | Qué significa |
+|---|---|
+| Above the healthy cut-off | Más alterada que 95 % de los sanos de esa referencia. No dice qué enfermedad es |
+| Below the healthy cut-off | No se distingue de un sano. **No descarta enfermedad**: la pantalla muestra cuántos casos se escapan |
+| Inconclusive | Faltan genes que podrían cambiar la respuesta |
 
 ---
 
@@ -163,7 +201,7 @@ docker compose logs -f agent_core
 docker compose logs -f mock_services
 ```
 
-O abre la pestaña **System Logs** en la UI de Streamlit.
+O abre la pestaña **📋 Logs** en la UI de Streamlit.
 
 ---
 
@@ -185,8 +223,10 @@ docker compose down -v
 
 | Síntoma | Fix |
 |---|---|
+| `References: ❌ Missing` en sidebar | La BD es de una versión anterior: reconstruye con `docker compose up --build` |
 | `Database: ❌ Missing` en sidebar | Espera 10s a que `db_builder` complete, luego refresh |
-| `LLM diagnosis unavailable` | Verifica `OPENROUTER_API_KEY` en `.env`, reinicia con `docker compose down && docker compose up` |
+| `AI report unavailable` u `OpenCode error` en el reporte | El mensaje dice qué revisar en `.env` (`NVIDIA_API_KEY`, `OPENCODE_SERVER_PASSWORD` u `OPENCODE_MODEL`); reinicia con `docker compose down && docker compose up` |
+| `LLM request timed out` | El modelo tardó más de 5 minutos; el análisis SNT sigue siendo válido. Reintenta |
 | Puerto 8501 en uso | Cambia el host port en `docker-compose.yml`: `"8502:8501"` |
 | `Connection refused` en mock services | Espera que pase el healthcheck de `snt_mock_services` (~10s) |
 | Contenedor corre como root (warning) | Imágenes ya usan usuario `sntuser` (uid 1000) desde v30 |
@@ -198,17 +238,19 @@ docker compose down -v
 ```
 docker compose up --build
         │
-        ├─▶ db_builder       Siembra SQLite: 19 firmas TCGA + 50 hub-sat pairs + demo patient
+        ├─▶ db_builder       Siembra SQLite: 38 referencias sanas + 25 firmas activas + 51 hub-sat pairs + demo patient
         │        │ (exits)
         │        ↓
         ├─▶ mock_services    FastAPI :8081 — Jira / Slack / Email + /tcga/wall_summary
         │        │ (healthy)
         │        ↓
+        ├─▶ opencode         OpenCode :4096 (solo red interna) — MiniMax M3.1 Flash vía NVIDIA
+        │        ↓
         └─▶ agent_core       Streamlit :8501 — Análisis SNT Two-Level + 5-Event Wall TCGA
 ```
 
-Todos comparten el volumen `/data` para base de datos y logs.
-Dependencia de red externa: OpenRouter (LLM) + opcionalmente Telegram.
+Todos, menos `opencode`, comparten el volumen `/data` para base de datos y logs.
+Dependencia de red externa: NVIDIA (reporte de IA, vía OpenCode) + opcionalmente Telegram.
 
 ---
 
@@ -217,7 +259,7 @@ Dependencia de red externa: OpenRouter (LLM) + opcionalmente Telegram.
 | Componente | Versión |
 |---|---|
 | SNT Framework | v30 |
-| TCGA Corpus | 2,746 pacientes (BRCA/LUAD/GBM/COAD) |
-| 5-Event Wall | v2 (corpus TCGA validado) |
-| ACO-A Output | run_ingesta.py --mode ratio/gene |
-| Firmas de enfermedad | 19 (TCGA-validadas) |
+| TCGA Corpus | 2,746 muestras, ≈2,364 pacientes (BRCA/LUAD/GBM/COAD) |
+| 5-Event Wall | v2 (exploratorio) |
+| ACO-A (exploratorio) | Pantalla y `--json-out`; usa las muestras por fecha (`--day`) |
+| Firmas de enfermedad | 25 activas (literatura) + 19 5EW retiradas |

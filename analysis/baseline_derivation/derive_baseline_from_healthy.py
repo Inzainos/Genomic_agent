@@ -16,6 +16,12 @@ computes per patient (agent_logic.run_level1_triage / run_level2_block_scanner)
 — then take the cohort mean and population std. std is floored at max(5% of the
 mean, 0.01) so the Z-score denominator is always well-defined.
 
+The Z-score actually used by the engine is computed on the LOG2 ratio
+    L = log2((TPM_sat + c) / (TPM_hub + c)),  c = db_builder.LOG2_PSEUDOCOUNT
+because the raw ratio is right-skewed: for 35 of 51 pairs mean/std <= 2.5, so a
+raw Z could never go below -2.5, not even with the satellite at zero. mean_log2
+and std_log2 (sample std) are derived here from the same 40 samples.
+
 The pairs, gene symbols (including panel aliases like MEK1/4EBP1), and
 chromosome assignments are taken verbatim from the existing BASELINE_NETWORK so
 only the numeric mean/std change. The NRAS->PI3K pair is left synthetic (PI3K is
@@ -26,13 +32,16 @@ Reproduce:
     python derive_baseline_from_healthy.py --refresh # re-query GDC for the cohort
 
 Outputs baseline_empirical.json (mean/std/n per pair). The values were then
-transcribed into genomic_agent/genomic_database/db_builder.py::BASELINE_NETWORK.
+transcribed into genomic_database/db_builder.py (BASELINE_NETWORK, BASELINE_LOG2).
 """
 import argparse
+import http.client
 import json
+import math
 import os
 import statistics
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -41,7 +50,7 @@ HERE = Path(__file__).parent.resolve()
 GENOMIC_AGENT_DIR = HERE.parents[1]
 sys.path.insert(0, str(GENOMIC_AGENT_DIR / "genomic_database"))
 
-from db_builder import BASELINE_NETWORK  # noqa: E402
+from db_builder import BASELINE_NETWORK, LOG2_PSEUDOCOUNT  # noqa: E402
 
 GDC_FILES = "https://api.gdc.cancer.gov/files"
 GDC_DATA = "https://api.gdc.cancer.gov/data/"
@@ -78,8 +87,15 @@ def download(fid: str) -> Path:
     out = CACHE_DIR / f"{fid}.tsv"
     if out.exists() and out.stat().st_size > 100_000:
         return out
-    with urllib.request.urlopen(GDC_DATA + fid, timeout=120) as r:
-        out.write_bytes(r.read())
+    for attempt in range(6):  # el GDC corta conexiones con cierta frecuencia
+        try:
+            with urllib.request.urlopen(GDC_DATA + fid, timeout=120) as r:
+                out.write_bytes(r.read())
+            return out
+        except (OSError, http.client.HTTPException):
+            if attempt == 5:
+                raise
+            time.sleep(2 ** attempt)
     return out
 
 
@@ -124,9 +140,13 @@ def main() -> None:
                             "n": 0, "chrom": chrom, "empirical": False})
             continue
         ratios = []
+        logs = []
         for s in samples:
             h, t = tpm(s, hub), tpm(s, sat)
-            if h is None or t is None or h <= 0:
+            if h is None or t is None:
+                continue
+            logs.append(math.log2((t + LOG2_PSEUDOCOUNT) / (h + LOG2_PSEUDOCOUNT)))
+            if h <= 0:
                 continue
             ratios.append(t / h)
         if len(ratios) < 10:
@@ -136,6 +156,8 @@ def main() -> None:
         mean = statistics.mean(ratios)
         sd = max(statistics.pstdev(ratios) if len(ratios) > 1 else 0.0, 0.05 * mean, 0.01)
         results.append({"hub": hub, "sat": sat, "mean": round(mean, 4), "std": round(sd, 4),
+                        "mean_log2": round(statistics.mean(logs), 4),
+                        "std_log2": round(statistics.stdev(logs), 4),
                         "n": len(ratios), "chrom": chrom, "empirical": True})
 
     out = HERE / "baseline_empirical.json"

@@ -16,6 +16,7 @@ Author  : SNT Genomic Analyzer Team
 License : MIT
 """
 
+import json
 import logging
 import os
 import sqlite3
@@ -65,6 +66,9 @@ DB_PATH = _resolve_db_path()
 # See analysis/baseline_derivation/ for the derivation script and provenance.
 # The single NRAS→PI3K pair retains a synthetic value (PI3K is a pathway/gene
 # family, not a single HGNC symbol, so it cannot be resolved in the TSV).
+
+# Pseudoconteo (TPM) del log2 de la razón: permite medir un gen en 0.
+LOG2_PSEUDOCOUNT = 0.01
 
 BASELINE_NETWORK = [
     # hub_gene,   satellite_gene,  mean_ratio, std_dev_ratio, chromosome
@@ -126,6 +130,63 @@ BASELINE_NETWORK = [
     ("SMAD4",     "TGFb2",       0.4732,     0.2487,       "chr18"),
 ]
 
+# Media y desviación (muestral) de log2((sat + c) / (hub + c)) en las mismas 40
+# muestras sanas. Es lo que usa el motor para Z: la razón cruda es tan asimétrica
+# que en 35 de 51 pares no podía dar Z < -2.5 ni con el satélite en 0.
+# NRAS→PI3K no aparece: no tiene datos reales y por eso no se puntúa.
+BASELINE_LOG2 = {
+    ("MYC", "CDK4"):           ( -1.5543, 0.7240),
+    ("MYC", "E2F1"):           ( -4.7019, 1.0143),
+    ("MYC", "CCND1"):          (  0.2089, 1.1427),
+    ("MYC", "MCM2"):           ( -4.0433, 0.7535),
+    ("MYC", "MCM7"):           ( -1.0814, 0.6925),
+    ("MYC", "PCNA"):           ( -0.0714, 0.7564),
+    ("MYC", "TOP2A"):          ( -4.3186, 1.5735),
+    ("MYC", "AURKB"):          ( -6.0632, 1.2608),
+    ("MYC", "BUB1"):           ( -6.4505, 1.2281),
+    ("MYC", "PLK1"):           ( -6.2606, 1.1885),
+    ("TP53", "CDKN1A"):        (  1.4741, 1.3496),
+    ("TP53", "MDM2"):          ( -1.4163, 0.7363),
+    ("TP53", "BAX"):           ( -0.7744, 0.5212),
+    ("TP53", "PUMA"):          ( -3.3317, 0.9159),
+    ("TP53", "GADD45A"):       (  0.1531, 0.9766),
+    ("TP53", "TIGAR"):         ( -4.4242, 0.9734),
+    ("TP53", "DDB2"):          ( -1.0021, 0.4276),
+    ("TP53", "SESN1"):         ( -0.3588, 1.0239),
+    ("BRCA1", "RAD51"):        ( -0.9688, 0.5023),
+    ("BRCA1", "FANCD2"):       ( -0.3469, 0.8078),
+    ("BRCA1", "RPA1"):         (  4.1630, 0.4774),
+    ("BRCA1", "RFC1"):         (  3.4366, 0.4248),
+    ("EGFR", "GRB2"):          (  0.9359, 0.5706),
+    ("EGFR", "SOS1"):          ( -0.5618, 0.4123),
+    ("EGFR", "PIK3CA"):        ( -2.2787, 0.4275),
+    ("EGFR", "AKT1"):          ( -0.9894, 0.6703),
+    ("EGFR", "STAT3"):         (  0.9842, 0.5252),
+    ("EGFR", "ERK2"):          (  0.7696, 0.3957),
+    ("PIK3CA", "MTOR"):        (  1.1421, 0.5143),
+    ("PIK3CA", "AKT1"):        (  1.2893, 0.7538),
+    ("PIK3CA", "S6K1"):        (  0.8192, 0.3691),
+    ("PIK3CA", "4EBP1"):       (  2.6597, 0.7516),
+    ("KRAS", "RAF1"):          (  0.2248, 0.4831),
+    ("KRAS", "MEK1"):          (  1.3543, 0.6131),
+    ("KRAS", "ERK1"):          (  2.0510, 0.5601),
+    ("NRAS", "RAF1"):          ( -1.0627, 0.6191),
+    ("BRAF", "MEK1"):          (  2.8849, 0.7299),
+    ("BRAF", "MEK2"):          (  2.7620, 0.8264),
+    ("PTEN", "AKT1"):          ( -0.8697, 0.7188),
+    ("PTEN", "MTOR"):          ( -1.0169, 0.5675),
+    ("RB1", "E2F1"):           ( -3.0017, 0.9486),
+    ("RB1", "CCND1"):          (  1.9091, 0.8627),
+    ("VHL", "HIF1A"):          (  1.2626, 0.5326),
+    ("VHL", "VEGFA"):          ( -0.8339, 0.7038),
+    ("CDKN2A", "CDK4"):        (  4.3885, 1.1050),
+    ("CDKN2A", "CDK6"):        (  2.7747, 1.3660),
+    ("APC", "CTNNB1"):         (  3.5351, 0.6872),
+    ("APC", "TCF4"):           (  0.1054, 0.5676),
+    ("SMAD4", "TGFb1"):        (  0.3699, 0.8119),
+    ("SMAD4", "TGFb2"):        ( -1.3089, 0.8777),
+}
+
 # ── Disease SNT Signatures (Clinical Oracle) ──────────────────────────────────
 # Defines the topological fingerprint of known diseases.
 # expected_anomaly: LEAPFROG | SATELLITE_CAPTURE | HUB_COLLAPSE
@@ -160,7 +221,8 @@ DISEASE_SNT_SIGNATURES = [
     ("Pancreatic_PDAC",             "CDKN2A", "CDK4",    "HUB_COLLAPSE",      "chr9",  0.87),
     ("Pancreatic_PDAC",             "SMAD4",  "TGFb2",   "HUB_COLLAPSE",      "chr18", 0.84),
 
-    # ── TCGA 5-Event Wall — Empirical (n=2,746 patients, |Z|>2.5, Fractal Core Research 2026) ──
+    # ── TCGA 5-Event Wall — Empirical (2,746 muestras, |Z|>2.5, Fractal Core Research 2026) ──
+    # RETIRADAS del triage el 2026-12-15: ver RETIRED_REASON.
     # LUAD: ATM as universal hub sensor — co-activation with oncogenic axis
     ("LUAD_5EW_ATM_hub",            "ATM",   "BRAF",    "LEAPFROG",          "chr11", 0.91),
     ("LUAD_5EW_ATM_hub",            "ATM",   "BRCA2",   "LEAPFROG",          "chr11", 0.89),
@@ -192,6 +254,13 @@ DISEASE_SNT_SIGNATURES = [
     ("HBOC_BRCA1_Syndrome",         "BRCA1",  "FANCD2",  "HUB_COLLAPSE",      "chr17", 0.91),
     ("HBOC_BRCA1_Syndrome",         "BRCA1",  "RAD51",   "HUB_COLLAPSE",      "chr17", 0.89),
 ]
+
+# Firmas retiradas del triage (siguen en la BD con active=0, migración forward-only).
+RETIRED_PATTERN = "%_5EW_%"
+RETIRED_REASON = (
+    "Sin baseline sano para el par y sin respaldo en el 5-Event Wall, que observó "
+    "sobreexpresión por gen y no razones hub-satélite (VALIDITY_AUDIT.md, 2026-12-15)"
+)
 
 # ── Patient Expression — Demo Sample ─────────────────────────────────────────
 # Simulates a TNBC patient (MYC overexpression, TP53 loss)
@@ -281,8 +350,144 @@ AUTO_HEALING_PATTERNS: list[tuple] = [
 ]
 
 
+# Cada dato vive en una sola tabla: lo de la enfermedad en `diseases`, el cromosoma en `genes`.
+# Las columnas repetidas de antes se conservan (migración forward-only) como copia: los
+# triggers las mantienen iguales y rechazan editarlas por separado.
+NORMALIZED_SCHEMA = """
+CREATE TABLE IF NOT EXISTS diseases (
+    disease_name   TEXT PRIMARY KEY,
+    evidence_tier  TEXT NOT NULL DEFAULT 'CURATED_LITERATURE',
+    active         INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0, 1)),
+    retired_reason TEXT
+);
+CREATE TABLE IF NOT EXISTS genes (
+    gene       TEXT PRIMARY KEY,
+    chromosome TEXT              -- NULL: no se conoce; solo está documentado el de los hubs
+);
+CREATE TABLE IF NOT EXISTS patients (
+    patient_id TEXT PRIMARY KEY,
+    created_at TEXT DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS ix_genes_chromosome ON genes(chromosome);
+
+-- Datos que ya estaban
+INSERT OR IGNORE INTO diseases
+    SELECT disease_name, evidence_tier, active, retired_reason
+    FROM disease_snt_signatures ORDER BY id;
+INSERT INTO genes SELECT hub_gene, chromosome FROM baseline_network_reference
+    WHERE true ORDER BY chromosome = 'unknown', id ON CONFLICT DO NOTHING;
+INSERT INTO genes SELECT hub_gene_id, chromosome FROM disease_snt_signatures
+    WHERE true ORDER BY chromosome = 'unknown', id ON CONFLICT DO NOTHING;
+INSERT OR IGNORE INTO genes(gene) SELECT satellite_gene FROM baseline_network_reference;
+INSERT OR IGNORE INTO genes(gene) SELECT satellite_gene_id FROM disease_snt_signatures;
+INSERT OR IGNORE INTO patients(patient_id) SELECT DISTINCT patient_id FROM patient_expression;
+INSERT OR IGNORE INTO patients(patient_id) SELECT DISTINCT patient_id FROM patient_expression_timeseries;
+
+-- Altas
+CREATE TRIGGER IF NOT EXISTS tr_signature_insert AFTER INSERT ON disease_snt_signatures BEGIN
+    INSERT INTO diseases VALUES (NEW.disease_name, NEW.evidence_tier, NEW.active, NEW.retired_reason)
+        ON CONFLICT DO NOTHING;
+    INSERT INTO genes VALUES (NEW.hub_gene_id, NEW.chromosome) ON CONFLICT(gene) DO UPDATE
+        SET chromosome = excluded.chromosome WHERE COALESCE(chromosome, 'unknown') = 'unknown';
+    INSERT INTO genes(gene) VALUES (NEW.satellite_gene_id) ON CONFLICT DO NOTHING;
+    UPDATE disease_snt_signatures SET
+        (evidence_tier, active, retired_reason) =
+            (SELECT evidence_tier, active, retired_reason FROM diseases WHERE disease_name = NEW.disease_name),
+        chromosome = (SELECT chromosome FROM genes WHERE gene = NEW.hub_gene_id)
+        WHERE id = NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_baseline_insert AFTER INSERT ON baseline_network_reference BEGIN
+    INSERT INTO genes VALUES (NEW.hub_gene, NEW.chromosome) ON CONFLICT(gene) DO UPDATE
+        SET chromosome = excluded.chromosome WHERE COALESCE(chromosome, 'unknown') = 'unknown';
+    INSERT INTO genes(gene) VALUES (NEW.satellite_gene) ON CONFLICT DO NOTHING;
+    UPDATE baseline_network_reference SET chromosome = (SELECT chromosome FROM genes WHERE gene = NEW.hub_gene)
+        WHERE id = NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_expression_insert AFTER INSERT ON patient_expression
+WHEN NOT EXISTS (SELECT 1 FROM patients WHERE patient_id = NEW.patient_id) BEGIN
+    INSERT INTO patients(patient_id) VALUES (NEW.patient_id);
+END;
+CREATE TRIGGER IF NOT EXISTS tr_timeseries_insert AFTER INSERT ON patient_expression_timeseries
+WHEN NOT EXISTS (SELECT 1 FROM patients WHERE patient_id = NEW.patient_id) BEGIN
+    INSERT INTO patients(patient_id) VALUES (NEW.patient_id);
+END;
+
+-- Cambios: se hacen en la tabla dueña del dato y llegan a la copia
+CREATE TRIGGER IF NOT EXISTS tr_disease_update AFTER UPDATE ON diseases BEGIN
+    UPDATE disease_snt_signatures SET evidence_tier = NEW.evidence_tier, active = NEW.active,
+        retired_reason = NEW.retired_reason WHERE disease_name = NEW.disease_name;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_gene_update AFTER UPDATE OF chromosome ON genes BEGIN
+    UPDATE baseline_network_reference SET chromosome = COALESCE(NEW.chromosome, 'unknown')
+        WHERE hub_gene = NEW.gene;
+    UPDATE disease_snt_signatures SET chromosome = COALESCE(NEW.chromosome, 'unknown')
+        WHERE hub_gene_id = NEW.gene;
+END;
+CREATE TRIGGER IF NOT EXISTS tr_signature_copy BEFORE UPDATE OF evidence_tier, active, retired_reason, chromosome
+ON disease_snt_signatures
+WHEN NOT EXISTS (SELECT 1 FROM diseases WHERE disease_name = NEW.disease_name AND active = NEW.active
+                 AND evidence_tier = NEW.evidence_tier AND retired_reason IS NEW.retired_reason)
+  OR NEW.chromosome <> (SELECT COALESCE(chromosome, 'unknown') FROM genes WHERE gene = NEW.hub_gene_id)
+BEGIN SELECT RAISE(ABORT, 'columna copiada: edita diseases o genes'); END;
+CREATE TRIGGER IF NOT EXISTS tr_baseline_copy BEFORE UPDATE OF chromosome ON baseline_network_reference
+WHEN NEW.chromosome <> (SELECT COALESCE(chromosome, 'unknown') FROM genes WHERE gene = NEW.hub_gene)
+BEGIN SELECT RAISE(ABORT, 'columna copiada: edita genes'); END;
+
+-- Iguala las copias de una BD anterior y fija el nivel de evidencia
+UPDATE diseases SET evidence_tier = CASE WHEN disease_name LIKE '%_5EW_%'
+    THEN 'EMPIRICAL_5EVENT' ELSE 'CURATED_LITERATURE' END;
+UPDATE genes SET chromosome = chromosome WHERE chromosome IS NOT NULL;
+"""
+
+# Referencias sanas por tejido Y laboratorio (analysis/tissue_references/). Sustituyen a
+# baseline_network_reference (solo mama) como fuente de media y desviación; esa tabla
+# sigue siendo la lista de pares y cromosomas del panel SNT.
+REFERENCES_PATH = Path(__file__).resolve().parent / "tissue_references.json"
+REFERENCE_SCHEMA = """
+CREATE TABLE IF NOT EXISTS tissue_references (
+    reference_id TEXT PRIMARY KEY,
+    tissue       TEXT NOT NULL,
+    source       TEXT NOT NULL,      -- estudio o laboratorio: no intercambiable con otro
+    processing   TEXT NOT NULL,
+    control      TEXT NOT NULL,      -- qué se usó como sano
+    n_healthy    INTEGER NOT NULL CHECK(n_healthy > 1),
+    z_threshold  REAL NOT NULL       -- el corte solo vale con este umbral
+);
+CREATE TABLE IF NOT EXISTS reference_pairs (
+    reference_id     TEXT NOT NULL REFERENCES tissue_references(reference_id),
+    panel            TEXT NOT NULL CHECK(panel IN ('SNT', 'SELECTED')),
+    hub_gene         TEXT NOT NULL,
+    satellite_gene   TEXT NOT NULL,
+    mean_log2_ratio  REAL,           -- NULL: ese laboratorio no midió el par
+    std_log2_ratio   REAL CHECK(std_log2_ratio > 0),
+    hub_mean_tpm     REAL,
+    log2_pseudocount REAL NOT NULL,
+    PRIMARY KEY (reference_id, panel, hub_gene, satellite_gene)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS reference_cutoffs (
+    reference_id          TEXT NOT NULL REFERENCES tissue_references(reference_id),
+    panel                 TEXT NOT NULL CHECK(panel IN ('SNT', 'SELECTED')),
+    cut_pairs             INTEGER NOT NULL,
+    healthy_above_cut_pct REAL NOT NULL,
+    healthy_mean REAL NOT NULL, healthy_min REAL NOT NULL, healthy_max REAL NOT NULL,
+    PRIMARY KEY (reference_id, panel)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS reference_performance (
+    reference_id TEXT NOT NULL REFERENCES tissue_references(reference_id),
+    panel        TEXT NOT NULL CHECK(panel IN ('SNT', 'SELECTED')),
+    disease      TEXT NOT NULL,
+    n_cases      INTEGER NOT NULL,
+    auc REAL NOT NULL, auc_low REAL NOT NULL, auc_high REAL NOT NULL,
+    cut_pairs    INTEGER NOT NULL,
+    detected_pct REAL NOT NULL,
+    cases_mean REAL NOT NULL, cases_min REAL NOT NULL, cases_max REAL NOT NULL,
+    PRIMARY KEY (reference_id, panel, disease)
+) WITHOUT ROWID;
+"""
+
+
 def create_schema(conn: sqlite3.Connection) -> None:
-    """Create all four SNT tables if they do not exist."""
+    """Create the SNT tables, indexes and triggers if they do not exist."""
     logger.info("Creating SNT database schema...")
     cursor = conn.cursor()
 
@@ -299,6 +504,12 @@ def create_schema(conn: sqlite3.Connection) -> None:
             UNIQUE(hub_gene, satellite_gene)
         )
     """)
+
+    # Migración forward-only: Z sobre log2 de la razón (2026-12-15).
+    cols = {r[1] for r in cursor.execute("PRAGMA table_info(baseline_network_reference)")}
+    for col in ("mean_log2_ratio", "std_log2_ratio", "log2_pseudocount"):
+        if col not in cols:
+            cursor.execute(f"ALTER TABLE baseline_network_reference ADD COLUMN {col} REAL")
 
     logger.debug("Creating table: patient_expression")
     cursor.execute("""
@@ -336,21 +547,9 @@ def create_schema(conn: sqlite3.Connection) -> None:
             "ALTER TABLE disease_snt_signatures ADD COLUMN evidence_tier "
             "TEXT NOT NULL DEFAULT 'CURATED_LITERATURE'")
         logger.info("Migration: added evidence_tier to disease_snt_signatures")
-    # Tier de evidencia por fila — idempotente: firma del muro de 5 eventos
-    # (n=2,746 pacientes TCGA) = EMPIRICAL_5EVENT; el resto = CURATED_LITERATURE.
-    cursor.execute(
-        """
-        UPDATE disease_snt_signatures
-        SET evidence_tier = CASE WHEN disease_name LIKE '%_5EW_%'
-                                 THEN 'EMPIRICAL_5EVENT'
-                                 ELSE 'CURATED_LITERATURE' END
-        """
-    )
-    logger.info(
-        "Evidence tiers: %d EMPIRICAL_5EVENT, rest CURATED_LITERATURE",
-        cursor.execute("SELECT COUNT(*) FROM disease_snt_signatures "
-                       "WHERE evidence_tier='EMPIRICAL_5EVENT'").fetchone()[0],
-    )
+    if "active" not in cols:
+        cursor.execute("ALTER TABLE disease_snt_signatures ADD COLUMN active INTEGER NOT NULL DEFAULT 1")
+        cursor.execute("ALTER TABLE disease_snt_signatures ADD COLUMN retired_reason TEXT")
     # BUG FIX (2026-10-25, medido: 176/44 filas duplicadas tras 4 builds):
     # el INSERT OR IGNORE sin restricción UNIQUE nunca ignoraba — cada
     # arranque re-sembraba las 44 firmas. Dedup (conserva el id mínimo)
@@ -398,8 +597,25 @@ def create_schema(conn: sqlite3.Connection) -> None:
         )
     """)
 
+    # Muestras reales de una persona por fecha. Su timepoint son días desde la primera muestra;
+    # las series sin fila aquí (el demo) ya vienen con τ = 0 en la extinción del hub.
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS patient_samples (
+            patient_id   TEXT NOT NULL,
+            day          REAL NOT NULL CHECK(day >= 0),
+            reference_id TEXT NOT NULL,
+            loaded_at    TEXT DEFAULT (datetime('now')),
+            PRIMARY KEY(patient_id, day)
+        ) WITHOUT ROWID
+    """)
+
+    # Solo las consultas que el UNIQUE de su tabla no cubre. No correr ANALYZE aquí: con un
+    # único paciente demo, SQLite cree que patient_id no filtra y recorre la tabla completa.
+    cursor.execute("CREATE INDEX IF NOT EXISTS ix_timeseries_patient_timepoint "
+                   "ON patient_expression_timeseries(patient_id, timepoint)")
     conn.commit()
-    logger.info("Schema created successfully (5 tables: +patient_expression_timeseries for ACO-A Δ).")
+    conn.executescript("BEGIN;" + NORMALIZED_SCHEMA + REFERENCE_SCHEMA + "COMMIT;")
+    logger.info("Schema created successfully (13 tables).")
 
 
 
@@ -488,9 +704,45 @@ def seed_baseline(conn: sqlite3.Connection) -> int:
         except sqlite3.Error as exc:
             logger.error(f"  [BASELINE] Insert failed for {row[:2]}: {exc}")
 
+    # UPDATE aparte del INSERT: alcanza también a las BD sembradas antes del log2.
+    cursor.executemany(
+        """
+        UPDATE baseline_network_reference
+        SET mean_log2_ratio = ?, std_log2_ratio = ?, log2_pseudocount = ?
+        WHERE hub_gene = ? AND satellite_gene = ?
+        """,
+        [(m, sd, LOG2_PSEUDOCOUNT, hub, sat) for (hub, sat), (m, sd) in BASELINE_LOG2.items()],
+    )
+
     conn.commit()
     logger.info(f"Baseline seeding complete. Inserted {inserted} records.")
     return inserted
+
+
+def seed_tissue_references(conn: sqlite3.Connection) -> int:
+    """Load every tissue/laboratory reference. Returns how many. Safe to repeat."""
+    data = json.loads(REFERENCES_PATH.read_text(encoding="utf-8"))
+    c, z = data["log2_pseudocount"], data["z_threshold"]
+    rows = {"tissue_references": [], "reference_pairs": [], "reference_cutoffs": [],
+            "reference_performance": []}
+    for r in data["references"]:
+        rid = r["id"]
+        rows["tissue_references"].append(
+            (rid, r["tissue"], r["source"], r["processing"], r["control"], r["n_healthy"], z))
+        rows["reference_pairs"] += [(rid, *pair, c) for pair in r["pairs"]]
+        rows["reference_cutoffs"] += [
+            (rid, panel, cut["cut_pairs"], cut["healthy_above_cut_pct"],
+             *(cut["healthy"][k] for k in ("mean", "min", "max"))) for panel, cut in r["cuts"].items()]
+        rows["reference_performance"] += [
+            (rid, p["panel"], p["disease"], p["n_cases"], p["auc"], *p["ci95"], p["cut_pairs"],
+             p["detected_pct"], *(p["cases"][k] for k in ("mean", "min", "max"))) for p in r["performance"]]
+    with conn:  # todo o nada: el archivo es la fuente, la BD su copia
+        for table in reversed(rows):
+            conn.execute(f"DELETE FROM {table}")
+        for table, values in rows.items():
+            conn.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * len(values[0]))})", values)
+    logger.info("Tissue references seeded: %d.", len(data["references"]))
+    return len(data["references"])
 
 
 def seed_disease_signatures(conn: sqlite3.Connection) -> int:
@@ -521,6 +773,12 @@ def seed_disease_signatures(conn: sqlite3.Connection) -> int:
                 )
         except sqlite3.Error as exc:
             logger.error(f"  [DISEASE] Insert failed for {row[:3]}: {exc}")
+
+    cursor.execute(
+        "UPDATE diseases SET active = 0, retired_reason = ? WHERE disease_name LIKE ?",
+        (RETIRED_REASON, RETIRED_PATTERN),
+    )
+    logger.info(f"Retired diseases (active=0): {cursor.rowcount}")
 
     conn.commit()
     logger.info(f"Disease signature seeding complete. Inserted {inserted} records.")
@@ -561,7 +819,8 @@ def verify_database(conn: sqlite3.Connection) -> None:
     logger.info("Running database verification...")
     cursor = conn.cursor()
 
-    tables = ["baseline_network_reference", "patient_expression", "disease_snt_signatures", "auto_healing_patterns", "patient_expression_timeseries"]
+    tables = ["baseline_network_reference", "patient_expression", "disease_snt_signatures", "auto_healing_patterns", "patient_expression_timeseries", "diseases", "genes", "patients",
+              "tissue_references", "reference_pairs", "reference_cutoffs", "reference_performance", "patient_samples"]
     for table in tables:
         cursor.execute(f"SELECT COUNT(*) FROM {table}")
         count = cursor.fetchone()[0]
@@ -634,6 +893,7 @@ def build_database() -> None:
 
         create_schema(conn)
         seed_baseline(conn)
+        seed_tissue_references(conn)
         seed_disease_signatures(conn)
         seed_demo_patient(conn)
         seed_timeseries(conn)

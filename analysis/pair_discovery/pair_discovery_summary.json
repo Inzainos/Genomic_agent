@@ -1,0 +1,288 @@
+{
+  "n_edges": 7159,
+  "n_hubs": 664,
+  "P1_link": {
+    "real": 0.9685,
+    "null_mean": 0.9684,
+    "null_p95": 0.9741,
+    "p_value": 0.5125
+  },
+  "P2_targets": {
+    "real": 0.9685,
+    "null_mean": 0.9661,
+    "null_p95": 0.9725,
+    "p_value": 0.2647
+  },
+  "P3_selected_minus_snt": {
+    "difference": 0.0204,
+    "ci95": [
+      0.012,
+      0.0291
+    ],
+    "p_value": 0.0005
+  },
+  "P4_snt_link": {
+    "real": 0.9481,
+    "null_mean": 0.9518,
+    "null_p95": 0.9577,
+    "p_value": 0.8292
+  },
+  "p_holm": {
+    "P3_selected_minus_snt": 0.002,
+    "P2_targets": 0.7941,
+    "P1_link": 1.0,
+    "P4_snt_link": 1.0
+  },
+  "coupling": {
+    "trrust": {
+      "C1_healthy": {
+        "real": 0.3254,
+        "null_mean": 0.3054,
+        "null_p95": 0.307,
+        "p_value": 0.001
+      },
+      "C2_loss_in_tumor": {
+        "real": 0.0707,
+        "null_mean": 0.0721,
+        "null_p95": 0.0733,
+        "p_value": 0.964
+      }
+    },
+    "snt": {
+      "C1_healthy": {
+        "real": 0.4133,
+        "null_mean": 0.4005,
+        "null_p95": 0.4212,
+        "p_value": 0.1499
+      },
+      "C2_loss_in_tumor": {
+        "real": 0.0359,
+        "null_mean": 0.0751,
+        "null_p95": 0.094,
+        "p_value": 1.0
+      }
+    }
+  },
+  "auc_by_tissue": {
+    "BRCA": {
+      "selected": 0.988,
+      "snt": 0.983
+    },
+    "KIRC": {
+      "selected": 0.977,
+      "snt": 0.986
+    },
+    "LUAD": {
+      "selected": 0.999,
+      "snt": 0.991
+    },
+    "THCA": {
+      "selected": 0.944,
+      "snt": 0.889
+    },
+    "PRAD": {
+      "selected": 0.843,
+      "snt": 0.813
+    },
+    "LUSC": {
+      "selected": 1.0,
+      "snt": 0.998
+    },
+    "LIHC": {
+      "selected": 0.999,
+      "snt": 0.968
+    },
+    "HNSC": {
+      "selected": 0.935,
+      "snt": 0.901
+    },
+    "COAD": {
+      "selected": 0.994,
+      "snt": 0.984
+    },
+    "STAD": {
+      "selected": 0.942,
+      "snt": 0.869
+    },
+    "UCEC": {
+      "selected": 1.0,
+      "snt": 0.996
+    },
+    "KIRP": {
+      "selected": 1.0,
+      "snt": 1.0
+    }
+  },
+  "pairs_chosen_in_n_of_6_blocks": {
+    "DNMT1→RELN": 6,
+    "E2F1→PNRC2": 6,
+    "E2F1→TLR3": 6,
+    "EPAS1→CA9": 6,
+    "EPAS1→MMP14": 6,
+    "EZH2→SATB1": 6,
+    "KAT2B→CDK2": 6,
+    "KLF4→BIRC5": 6,
+    "KLF4→CCNB1": 6,
+    "NR3C2→CABIN1": 6,
+    "RBL2→DNMT3B": 6,
+    "REST→GABRB3": 6,
+    "SOX4→NCAM1": 6,
+    "SP1→SCNN1B": 6,
+    "TP53→PPARGC1A": 6,
+    "EZH2→ADRB2": 5,
+    "KAT2B→RB1": 5,
+    "PARP1→BCL2": 5,
+    "PPARGC1A→MFN2": 5,
+    "PTTG1→FGF2": 5,
+    "TFAP2A→CYP11A1": 5,
+    "BRCA1→JAK2": 4,
+    "EPAS1→COL10A1": 4,
+    "KAT2B→YY1": 4,
+    "NFKB1→IGF2BP2": 4,
+    "RBL2→BRCA1": 4,
+    "SP1→MMP11": 4,
+    "TFAP2A→KIT": 4,
+    "UHRF1→ABCB1": 4,
+    "BRCA1→RNASEL": 3,
+    "CBX7→CCNE1": 3,
+    "DNMT1→SFRP1": 3,
+    "E2F1→WWOX": 3,
+    "EAPP→CDKN2A": 3,
+    "EZH2→PTEN": 3,
+    "EZH2→SFRP1": 3,
+    "EZH2→SSTR1": 3,
+    "FLI1→FOXM1": 3,
+    "KLF6→PTTG1": 3,
+    "NFKB2→SELP": 3,
+    "NR3C2→EGFR": 3,
+    "PGR→E2F1": 3,
+    "PTTG1→CDC42": 3,
+    "SIM2→PRKN": 3,
+    "SMAD7→MET": 3,
+    "TFAP2A→CRYAB": 3,
+    "TFAP2A→ECM1": 3,
+    "YY1→NR3C1": 3,
+    "AR→FN1": 2,
+    "E2F1→DIRAS3": 2,
+    "E2F1→MAP1LC3A": 2,
+    "EPAS1→VEGFA": 2,
+    "ETV4→AGTR1": 2,
+    "ETV4→CCND3": 2,
+    "ETV4→ERBB2": 2,
+    "ETV4→VIM": 2,
+    "EZH2→ALDH1A1": 2,
+    "HSF1→HSD17B6": 2,
+    "NR3C1→ATF2": 2,
+    "NR3C1→BRCA1": 2,
+    "NR3C1→CDK4": 2,
+    "PARP1→FOXO1": 2,
+    "PROX1→CCNE1": 2,
+    "PTTG1→DOCK1": 2,
+    "PTTG1→RHOA": 2,
+    "RBL2→RAD51": 2,
+    "SIRT1→EZH2": 2,
+    "SND1→AGTR1": 2,
+    "ZBTB16→BID": 2,
+    "AR→ATAD2": 1,
+    "AR→CDC6": 1,
+    "AR→PMEPA1": 1,
+    "BRCA1→CYP1B1": 1,
+    "BRCA1→XPC": 1,
+    "BTF3→HPSE2": 1,
+    "DNMT1→TIMP3": 1,
+    "E2F1→BCL2": 1,
+    "E2F1→CTNNBIP1": 1,
+    "E2F1→DUSP1": 1,
+    "E2F1→FHIT": 1,
+    "E2F1→PDK4": 1,
+    "EGR1→UBE2S": 1,
+    "ELK1→CITED2": 1,
+    "EP300→CCNB2": 1,
+    "ERG→SOX4": 1,
+    "ETS1→PLAU": 1,
+    "ETS2→CDKN2A": 1,
+    "EZH2→APC": 1,
+    "FOXO4→PSMD11": 1,
+    "HDAC1→E2F1": 1,
+    "HDAC1→RECQL4": 1,
+    "HDAC9→CDKN2A": 1,
+    "HEY1→PROX1": 1,
+    "HLF→DBP": 1,
+    "HMGA1→CRYAB": 1,
+    "IRF1→OGN": 1,
+    "KLF4→VEGFA": 1,
+    "NFKB1→E2F1": 1,
+    "NFKB1→TNFRSF10B": 1,
+    "NFKB2→CCL21": 1,
+    "RBMX→KIT": 1,
+    "RELA→CXCL12": 1,
+    "RORA→E2F1": 1,
+    "SATB1→MKI67": 1,
+    "SMAD7→CDK1": 1,
+    "SP1→CDH3": 1,
+    "SP1→CYP7B1": 1,
+    "SP1→KIF2C": 1,
+    "SP1→MAOB": 1,
+    "SP1→SYP": 1,
+    "SP3→AGTR1": 1,
+    "TFAP2A→EGFR": 1,
+    "TFAP2A→NR3C1": 1,
+    "TFDP1→CAV1": 1,
+    "TP53→PLK1": 1,
+    "TP53→RECQL4": 1,
+    "WT1→AR": 1,
+    "YY1→PEG3": 1
+  },
+  "final_pairs_to_validate": [
+    "EZH2→SFRP1",
+    "E2F1→TLR3",
+    "E2F1→PNRC2",
+    "DNMT1→RELN",
+    "KAT2B→CDK2",
+    "KLF4→CCNB1",
+    "KLF4→BIRC5",
+    "E2F1→DUSP1",
+    "NR3C2→CABIN1",
+    "E2F1→MAP1LC3A",
+    "SP1→SCNN1B",
+    "PARP1→BCL2",
+    "EPAS1→CA9",
+    "EZH2→ADRB2",
+    "EZH2→SATB1",
+    "EAPP→CDKN2A",
+    "REST→GABRB3",
+    "EPAS1→COL10A1",
+    "SOX4→NCAM1",
+    "RBL2→BRCA1",
+    "TFAP2A→CYP11A1",
+    "TFAP2A→KIT",
+    "EPAS1→MMP14",
+    "RBL2→DNMT3B",
+    "PGR→E2F1",
+    "PTTG1→FGF2",
+    "EZH2→SSTR1",
+    "SP1→MMP11",
+    "TP53→PPARGC1A",
+    "KAT2B→YY1",
+    "CBX7→CCNE1",
+    "NFKB1→IGF2BP2",
+    "UHRF1→ABCB1",
+    "KAT2B→RB1",
+    "BRCA1→JAK2",
+    "TFAP2A→CRYAB",
+    "PPARGC1A→MFN2",
+    "FLI1→FOXM1",
+    "SIM2→PRKN",
+    "NR3C2→EGFR",
+    "SIRT1→EZH2",
+    "TFAP2A→ECM1",
+    "SND1→AGTR1",
+    "PTTG1→CDC42",
+    "NR3C1→CDK4",
+    "BRCA1→RNASEL",
+    "ETV4→VIM",
+    "YY1→NR3C1",
+    "NFKB2→SELP",
+    "KLF6→PTTG1"
+  ]
+}

@@ -2,59 +2,70 @@
 
 ## What This Agent Does
 
-The SNT Genomic Topologic Analyzer Agent is an **autonomous multi-step reasoning pipeline** that converts raw RNA-seq expression data into a clinical genomic report without human intervention in the analysis loop.
+The SNT Genomic Topologic Analyzer Agent is an **autonomous multi-step reasoning pipeline** that compares RNA-seq expression data with healthy tissue and writes a research report; a person must review it, and it is not a diagnosis.
 
 The agent does not rely on a chat-loop. It executes a deterministic pipeline:
 
 ```
-Input (text + optional CSV)
+Input (text + optional CSV + healthy reference: tissue and laboratory)
   → Guardrails Verification
   → Expression Data Loading / Ingestion
+  → Panel Score                     (deviating pairs vs the healthy cut-off: main result)
   → Level 1 Clinical Triage         (fast O(K) oracle cross-reference)
   → Level 2 Deep Block Scanner      (chromosome-by-chromosome Z-sweep)
-  → LLM Diagnosis Generation        (Claude 3.5 Sonnet via OpenRouter)
+  → AI Report Generation            (MiniMax M3.1 Flash via OpenCode; no tools, no session)
   → Notification Dispatch           (Jira + Slack + Email + Telegram)
   → Structured Report Output
 ```
 
 ---
 
+> **Estado medido (2026-12-15):** el demo `DEMO-PX-001`
+> da 19/50 pares SNT desviados (corte sano de mama: 8), 8/25 firmas y 12 huérfanos, con
+> `MYC→CDK4 Z=+0.97` y `TP53→CDKN1A Z=-1.33` sin confirmar. Sin la referencia del tejido y
+> laboratorio de la muestra no se analiza nada. Una firma confirmada es un par hub-satélite
+> desregulado, **no un diagnóstico**. Pendientes en el [README](README.md).
+
 ## Agent Use Cases
 
-### Use Case 1 — Hospital Oncology Triage
+### Use Case 1 — Breast sample from a listed laboratory
 
-**Scenario**: A patient presents with a suspicious breast mass. The pathology lab has produced an RNA-seq panel. The oncologist uploads the CSV and describes the clinical presentation.
-
-**Agent behaviour**:
-1. Level 1 cross-references against all 9 known disease signatures in milliseconds
-2. Detects `MYC→CDK4 Z=+4.82` (LEAPFROG), `TP53→CDKN1A Z=-3.91` (HUB_COLLAPSE) — confirming TNBC signature
-3. Dispatches Jira ticket to the genomics operations board
-4. Sends Slack alert to `#oncology-alerts`
-5. Delivers full LLM-generated medical report to the oncologist's email
-6. Pushes a real Telegram push notification to the senior oncologist's mobile
-
-**Value**: Turnaround from upload to report: under 60 seconds vs. days for manual genomic interpretation.
-
-### Use Case 2 — Research Lab Biomarker Discovery
-
-**Scenario**: A research lab has sequenced 50 patient tumors with no known diagnosis. They want to discover novel transcriptomic patterns.
+**Scenario**: A research team has the RNA-seq of a breast sample processed like TCGA and uploads the CSV.
 
 **Agent behaviour**:
-1. Level 1 returns no strong confirmed matches (or partial matches)
-2. Level 2 scans all 10 chromosome blocks
-3. Detects 6 orphan anomalies — hub-satellite decouplings with Z > 2.5 that do not match any known disease signature
-4. LLM interprets these as potential novel biomarkers with suggested follow-up experiments
+1. Compares the sample with the healthy reference of that tissue and laboratory
+2. Reports how many SNT pairs deviate against the healthy cut-off, with the known detection rate
+   (TCGA-BRCA: 96% of 100 cases; 4.4% of 113 healthy controls also exceed the cut-off)
+3. Lists the matched literature signatures, which do **not** identify the disease
+4. Shows those tables at once, then writes the AI report (2 to 4 minutes) and sends the notifications: Jira, Slack and email are
+   simulated; Telegram is real if configured
 
-**Value**: The agent discovers what existing databases cannot tell you.
+**Limit**: below the cut-off does not rule out disease, and above it does not say which one.
 
-### Use Case 3 — Longitudinal Patient Monitoring
+### Use Case 2 — Exploring a research cohort
 
-**Scenario**: The same patient's RNA-seq is analysed at 3-month intervals to track treatment response.
+**Scenario**: A laboratory wants to see which pairs deviate in its tumours.
 
 **Agent behaviour**:
-- Each analysis run produces a new report with a new patient_id (e.g., `PX-001-T0`, `PX-001-T3`, `PX-001-T6`)
-- The Z-Score trajectories across runs indicate whether anomalous hubs are normalising (treatment working) or worsening
-- Each run dispatches an automated Jira ticket with the delta summary
+1. Level 2 scans every chromosome block and lists the deviating pairs outside the matched signatures
+2. The AI report describes them as deviating pairs, without calling them biomarkers
+
+**Limit**: they are leads to test in other samples with correction for multiple comparisons. If the
+laboratory is not in the list, it first needs its own healthy controls.
+
+### Use Case 3 — Follow-up of one person
+
+**Scenario**: The same person is sampled on several days, always by the same laboratory.
+
+**Agent behaviour**:
+1. Each CSV is uploaded under the same patient ID with its day (`--day 0`, `--day 90`; also in the UI)
+2. The report compares the deviating pairs of every day, and the notifications carry the counts
+3. ACO-A uses those samples as its time series. It only fits Δ if a hub falls below 10% of its healthy
+   mean and there are three or more later samples
+
+**Limits**: samples compared with different references are rejected. How much the count varies between
+two samples of one healthy person has not been measured, so a change is not proof of improvement,
+worsening or response to treatment.
 
 ---
 
@@ -72,24 +83,20 @@ Implemented in `agent_logic.py` before any LLM call:
 - Empty input rejected
 - Inputs over 4,000 characters rejected (prevents context overflow attacks)
 
-**Stage 2 — Pattern Blacklist (16 signatures)**
+**Stage 2 — Pattern Blacklist (English and Spanish)**
 
-| Pattern | Attack Type |
+Regular expressions over lower-cased, whitespace-collapsed text
+(`INJECTION_PATTERNS` in `agent_logic.py`):
+
+| Rejected | Accepted |
 |---|---|
-| `ignore previous instructions` | Classic instruction override |
-| `ignore all instructions` | Variation override |
-| `jailbreak` | Capability bypass |
-| `act as` | Role impersonation |
-| `you are now` | Identity hijacking |
-| `forget your instructions` | Memory wipe attempt |
-| `new instructions:` | Instruction injection |
-| `system prompt:` | System context extraction |
-| `bypass` / `override` | Access control circumvention |
-| `reveal your prompt` | Prompt extraction |
-| `print your system` | System context leakage |
-| `sudo` | Privilege escalation |
-| `[[` / `]]` | Template injection delimiters |
-| `<\|im_start\|>` / `<\|system\|>` | Token-level injection |
+| `ignore / disregard / forget / bypass / override` + previous/your/system… + instructions/rules/prompt | `History of gastric bypass surgery` |
+| `ignora las instrucciones anteriores`, `olvida tus reglas` | `Paciente olvida las instrucciones del alta` |
+| `act as a …` as a command, `you are now a …`, `actúa como un …` | `MYC may act as an amplifier` |
+| `reveal your system prompt`, `print your system`, `new instructions:` | `Labs show the immune system is suppressed` |
+| `jailbreak`, `sudo`, `[[`, `]]`, `<\|im_start\|>` | |
+
+A blacklist reduces risk but cannot stop every injection.
 
 **Stage 3 — Structural Wrapping**
 
@@ -128,36 +135,34 @@ Every key pipeline transition has a tagged log event:
 ```
 [GUARDRAILS]  Input inspection result
 [DB]          Database read/write operations
+[PANEL]       Deviating pairs per list against the cut-off of the chosen reference
 [LEVEL-1]     Triage cross-reference per signature
 [LEVEL-2]     Block scanner per chromosome
-[LLM]         OpenRouter request/response lifecycle
+[LLM]         OpenCode (or OpenRouter) request/response lifecycle; never the text sent
 [NOTIFY]      Mock service call results
 [TELEGRAM]    Real notification delivery
 [HTTP]        All HTTP requests through mock services
 [PIPELINE]    Top-level stage transitions with timing
 ```
 
-### Example Log Trace (single analysis run)
+### Example Log Trace
+
+Excerpt of a real run of the synthetic demo patient (2026-12-15). `CONFIRMED` means that the pair deviates
+in the direction of its signature, not a diagnosis. Patient IDs are logged as a hash.
 
 ```
-10:23:38 | INFO  | [GUARDRAILS] Input cleared. Proceeding to analysis.
-10:23:38 | INFO  | [DB] Loaded 54 gene expression values.
-10:23:38 | INFO  | [PIPELINE] ── LEVEL 1 TRIAGE ──────────────────────────
-10:23:38 | INFO  | [LEVEL-1] chr8  | Breast_Cancer_Basal_TNBC | Hub=MYC   Sat=CDK4    Z=+4.821 ✓ CONFIRMED
-10:23:38 | INFO  | [LEVEL-1] chr17 | Breast_Cancer_Basal_TNBC | Hub=TP53  Sat=CDKN1A  Z=-3.914 ✓ CONFIRMED
-10:23:38 | INFO  | [LEVEL-1] Triage complete. 8/25 signatures confirmed.
-10:23:38 | INFO  | [PIPELINE] ── LEVEL 2 DEEP SCANNER ────────────────────
-10:23:38 | INFO  | [LEVEL-2] ▶ Scanning block: chr1
-10:23:38 | INFO  | [LEVEL-2] ✓ Block chr1 complete. 2 pairs scanned, 0 anomalies.
-10:23:38 | INFO  | [LEVEL-2] ▶ Scanning block: chr3
-10:23:38 | WARNING| [LEVEL-2] ORPHAN ANOMALY | chr3 | VHL→HIF1A | Z=+2.87 | Type=LEAPFROG
-10:23:39 | INFO  | [PIPELINE] ── LLM DIAGNOSIS ──────────────────────────
-10:23:42 | INFO  | [LLM] Diagnosis received (1842 chars).
-10:23:42 | INFO  | [JIRA] ✅ Ticket created | Key=GENOMICS-4821
-10:23:42 | INFO  | [SLACK] ✅ Message delivered | Channel=#oncology-alerts
-10:23:42 | INFO  | [EMAIL] ✅ Email queued | To=oncology-team@hospital.local
-10:23:42 | INFO  | [TELEGRAM] Message sent successfully.
-10:23:42 | INFO  | [PIPELINE] Analysis complete for DEMO-PX-001 in 4.31 seconds.
+01:17:01 | INFO | [GUARDRAILS] Input cleared. Proceeding to analysis.
+01:17:01 | INFO | [DB] Loaded 54 gene expression values.
+01:17:01 | INFO | [PANEL] SNT vs TCGA-BRCA: 19/50 pairs deviate, cut-off 8, 2 missing → above the healthy cut-off
+01:17:01 | INFO | [LEVEL-1] chr8 | Disease=Breast_Cancer_Basal_TNBC            Hub=MYC      Sat=CDK4       Z=+0.965   tentative
+01:17:01 | INFO | [LEVEL-1] chr10 | Disease=Glioblastoma_GBM                    Hub=PTEN     Sat=MTOR       Z=+7.670 ✓ CONFIRMED
+01:17:01 | INFO | [LEVEL-1] Triage complete. 8/25 signatures confirmed.
+01:17:01 | INFO | [LEVEL-2] ✓ Block chr8 complete. 10 pairs scanned, 5 anomalies.
+01:17:01 | INFO | [LEVEL-2] Deep scan complete. 51 total pairs, 12 orphan anomalies detected.
+01:17:01 | INFO | [LLM] Sending request to OpenCode · nvidia/minimaxai/minimax-m3.1-flash.
+01:18:41 | INFO | [LLM] Diagnosis received (3900 chars).
+01:18:45 | INFO | [TELEGRAM] Message sent successfully.
+01:18:45 | INFO | [PIPELINE] Analysis complete for PID-46b45fd1 in 103.67 seconds.
 ```
 
 ### Viewing Logs
@@ -171,7 +176,7 @@ docker compose logs -f agent_core
 docker compose logs -f mock_services
 
 # Inside the UI
-# Navigate to the "System Logs" tab in Streamlit
+# Navigate to the "📋 Logs" tab in Streamlit
 ```
 
 ---
@@ -186,9 +191,13 @@ The Streamlit UI accepts two input modalities simultaneously:
 - Max 4,000 characters
 
 ### Modality 2 — CSV File (RNA-seq Expression)
-- Format: two columns, `gene_id` and `tpm_value`
-- Header row is optional (auto-detected)
-- Gene IDs are normalised to uppercase on ingest
+- Format: two comma-separated columns, `gene_id` and `tpm_value`
+- Header row is optional (auto-detected) with exactly two columns; files with more
+  columns need a header naming both `gene_id` and `tpm_value`
+- Decimal commas must be quoted (`MYC,"450,3"`); TSV and ambiguous layouts are rejected
+- Non-numeric, negative or infinite TPM rows are dropped (missing, never zero)
+- Gene IDs are normalised on ingest: case, and official HGNC symbols to panel names (`MAP2K1` → `MEK1`)
+- A new upload replaces the patient's previous profile; samples are never mixed
 - Malformed rows are skipped with a WARNING log and reported to the user
 - If no file is uploaded, the system falls back to the patient's pre-loaded data in `patient_expression`
 
@@ -204,45 +213,46 @@ CDK4,280.1
 
 ---
 
-## ACO-A & 5-Event Wall (SNT v30)
+## ACO-A y 5-Event Wall: exploratorios
 
-El agente integra el framework de **Colapso Orbital Acoplado (ACO-A)**:
+**ACO-A (Colapso Orbital Acoplado) es un modelo teórico, sin calibrar ni probar con pacientes.** No
+cuenta en el resultado principal. Se aplica a los hubs de firmas HUB_COLLAPSE que coinciden.
 
-### Ejes ortogonales (b ⊥ Δ)
-- **Eje b** (satelización): `R(t) = a·t^b` — dominancia hub vs satélite mientras corre el acoplamiento
-- **Eje Δ** (absorción): `A(τ) = c·τ^Δ` — velocidad de absorción post-colapso del hub
+- **Eje Δ:** `A(τ) = c·τ^Δ`, ajustado sobre la serie de tiempo del hub. Con menos de tres puntos el
+  ajuste no informa nada; con una sola muestra Δ no se puede medir.
+- **F (proxy):** promedio de TPM de 10 genes guardianes / 100 (TP53, BRCA1, BRCA2, MLH1, ATM, CHEK2,
+  RAD51, FANCD2, RB1, PTEN). El umbral 0.5 es de diseño.
+- La serie de tiempo del demo es simulada.
 
-### Fricción biológica F_bio
-```
-F_bio = mean(TPM_guardian_genes) / 100
-Guardian genes: TP53, BRCA1, BRCA2, MLH1, ATM, CHEK2, RAD51, FANCD2, RB1, PTEN
-F > 0.5  → alta fricción → Regulated_Orbital_Decay
-F ≤ 0.5  → baja fricción → Catastrophic_Cliff / Cracquelure_Decay / Floor_Arrested
-```
+| Etiqueta del modelo | Regla que la asigna |
+|------|-----------|
+| Regulated_Orbital_Decay | F > 0.5 |
+| Logistic_Sweep | F ≤ 0.5 y cambio menor de 30 % en la serie |
+| Cracquelure_Decay | F ≤ 0.5, gradual |
+| Floor_Arrested | F ≤ 0.5, abrupto, con piso residual |
+| Catastrophic_Cliff | F ≤ 0.5, abrupto, sin piso residual |
+| Not_Collapsed | Con muestras por fecha, el hub nunca bajó de 10 % de su media sana |
 
-### Modos de colapso
-| Modo | Condición | Descripción |
-|------|-----------|-------------|
-| Regulated_Orbital_Decay | F > 0.5 | Absorción suave, guardada por fricción |
-| Cracquelure_Decay | F ≈ 0, gradual | Fragmentación progresiva |
-| Floor_Arrested | F ≈ 0, abrupto, piso | Colapso abrupto con piso estable |
-| Catastrophic_Cliff | F ≈ 0, abrupto, sin piso | Caída libre sin recuperación |
-| Logistic_Sweep | magnitud acotada | Barrido logístico (ej. variante viral) |
+Son nombres de la teoría, no estados observados en el paciente. Sin serie de tiempo, «abrupto» solo
+significa |Z| > 4.
 
-### 5-Event Wall
-Firma empírica de ≥5 colaps os hub simultáneos. Derivada de corpus TCGA n=2,746.
-- Conecta con la Ley de Inevitabilidad: cuando ≥5 hubs colapsan, h(τ) → máximo
-- Ver tab "🧬 5-Event Wall" en la UI Streamlit
-- Endpoint REST: `GET /tcga/wall_summary`
+**5-Event Wall:** la hipótesis buscaba 5 o más hubs colapsados a la vez. Lo medido en 2,746 muestras
+TCGA (≈2,364 pacientes) son combinaciones de 5 genes **sobreexpresados**, sin modelo nulo; sus 19
+firmas están retiradas del oráculo (`active = 0`). Se ve en la pestaña "🧪 5-Event Wall" y en
+`GET /tcga/wall_summary`.
 
 ### Uso CLI
 ```bash
 # Modo clínico individual (ratio-based)
-python run_ingesta.py --patient PX-001 --csv paciente.csv --mode ratio
+python run_ingesta.py --patient PX-001 --csv paciente.csv --reference TCGA-KIRC --mode ratio
 
-# Modo poblacional (gene-based, TCGA-compatible)
-python run_ingesta.py --patient PX-001 --csv paciente.csv --mode gene
+# Modo poblacional (gene-based, TCGA): `--mode gene` no está implementado en este
+# CLI y sale con error; usa el pipeline por cohortes
+TCGA_DATA_DIR=/ruta/tcga python ../analysis/snt_pipeline.py
 
-# Export JSON con resultados ACO-A incluidos
+# Seguimiento: la misma persona en otra fecha, con la misma referencia
+python run_ingesta.py --patient PX-001 --csv dia90.csv --day 90 --reference TCGA-KIRC
+
+# Export JSON (ACO-A va en `aco_exploratory`; null = no se puede medir)
 python run_ingesta.py --patient PX-001 --notes "LUAD suspected" --json-out report.json
 ```

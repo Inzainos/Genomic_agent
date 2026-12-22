@@ -1,5 +1,5 @@
 {
-  "patient_id": "TCGA-BH-A18H",
+  "patient_id": "pseudo-b83d7c602ac9b7c5",
   "data_source": "NIH GDC API (TCGA-BRCA, open-access, de-identified)",
   "gdc_file_id": "744a6d3d-b666-49aa-8d26-47f34e3d1eb5",
   "genes_loaded": 59,
@@ -7,186 +7,95 @@
   "level1_signatures_evaluated": 25,
   "level1_confirmed": [
     {
-      "disease": "Breast_Cancer_Basal_TNBC",
-      "hub": "BRCA1",
-      "satellite": "RAD51",
-      "z_score": 5.6386,
-      "expected_anomaly": "SATELLITE_CAPTURE"
-    },
-    {
       "disease": "Lung_Adenocarcinoma",
       "hub": "EGFR",
       "satellite": "STAT3",
-      "z_score": 38.0105,
+      "z_score": 7.9184,
       "expected_anomaly": "LEAPFROG"
     },
     {
       "disease": "Colorectal_Cancer",
       "hub": "SMAD4",
       "satellite": "TGFb1",
-      "z_score": 4.7427,
+      "z_score": 2.5372,
       "expected_anomaly": "HUB_COLLAPSE"
-    },
-    {
-      "disease": "Melanoma_BRAF_V600E",
-      "hub": "PTEN",
-      "satellite": "AKT1",
-      "z_score": 3.6144,
-      "expected_anomaly": "HUB_COLLAPSE"
-    },
-    {
-      "disease": "Glioblastoma_GBM",
-      "hub": "EGFR",
-      "satellite": "PIK3CA",
-      "z_score": 27.3934,
-      "expected_anomaly": "SATELLITE_CAPTURE"
-    },
-    {
-      "disease": "Renal_Cell_Carcinoma",
-      "hub": "PTEN",
-      "satellite": "AKT1",
-      "z_score": 3.6144,
-      "expected_anomaly": "LEAPFROG"
     },
     {
       "disease": "Li_Fraumeni_Syndrome",
       "hub": "TP53",
       "satellite": "BAX",
-      "z_score": 7.5157,
+      "z_score": 3.7791,
       "expected_anomaly": "HUB_COLLAPSE"
     },
     {
       "disease": "Li_Fraumeni_Syndrome",
       "hub": "TP53",
       "satellite": "PUMA",
-      "z_score": 10.5119,
-      "expected_anomaly": "HUB_COLLAPSE"
-    },
-    {
-      "disease": "HBOC_BRCA1_Syndrome",
-      "hub": "BRCA1",
-      "satellite": "FANCD2",
-      "z_score": 3.9163,
+      "z_score": 3.2796,
       "expected_anomaly": "HUB_COLLAPSE"
     },
     {
       "disease": "HBOC_BRCA1_Syndrome",
       "hub": "BRCA1",
       "satellite": "RAD51",
-      "z_score": 5.6386,
+      "z_score": 3.3294,
       "expected_anomaly": "HUB_COLLAPSE"
     }
   ],
   "level2_orphan_anomalies": [
     {
-      "chromosome": "chr1",
-      "hub": "NRAS",
-      "satellite": "PI3K",
-      "z_score": -5.5833,
-      "type": "SATELLITE_CAPTURE"
-    },
-    {
-      "chromosome": "chr13",
-      "hub": "RB1",
-      "satellite": "E2F1",
-      "z_score": 3.3807,
-      "type": "LEAPFROG"
-    },
-    {
-      "chromosome": "chr17",
-      "hub": "TP53",
-      "satellite": "DDB2",
-      "z_score": 2.6489,
-      "type": "LEAPFROG"
-    },
-    {
-      "chromosome": "chr3",
-      "hub": "PIK3CA",
-      "satellite": "AKT1",
-      "z_score": 2.5033,
-      "type": "LEAPFROG"
-    },
-    {
-      "chromosome": "chr3",
-      "hub": "PIK3CA",
-      "satellite": "S6K1",
-      "z_score": 3.1995,
-      "type": "LEAPFROG"
-    },
-    {
       "chromosome": "chr7",
       "hub": "EGFR",
       "satellite": "GRB2",
-      "z_score": 67.3279,
+      "z_score": 8.7027,
       "type": "LEAPFROG"
     },
     {
       "chromosome": "chr7",
       "hub": "EGFR",
       "satellite": "SOS1",
-      "z_score": 19.0305,
+      "z_score": 7.0162,
+      "type": "LEAPFROG"
+    },
+    {
+      "chromosome": "chr7",
+      "hub": "EGFR",
+      "satellite": "PIK3CA",
+      "z_score": 7.8549,
       "type": "LEAPFROG"
     },
     {
       "chromosome": "chr7",
       "hub": "EGFR",
       "satellite": "AKT1",
-      "z_score": 56.6532,
+      "z_score": 6.9762,
       "type": "LEAPFROG"
     },
     {
       "chromosome": "chr7",
       "hub": "EGFR",
       "satellite": "ERK2",
-      "z_score": 26.6997,
-      "type": "LEAPFROG"
-    },
-    {
-      "chromosome": "chr8",
-      "hub": "MYC",
-      "satellite": "E2F1",
-      "z_score": 4.5237,
-      "type": "LEAPFROG"
-    },
-    {
-      "chromosome": "chr8",
-      "hub": "MYC",
-      "satellite": "TOP2A",
-      "z_score": 2.9392,
-      "type": "LEAPFROG"
-    },
-    {
-      "chromosome": "chr8",
-      "hub": "MYC",
-      "satellite": "AURKB",
-      "z_score": 3.7767,
+      "z_score": 8.2703,
       "type": "LEAPFROG"
     },
     {
       "chromosome": "chr8",
       "hub": "MYC",
       "satellite": "BUB1",
-      "z_score": 5.7098,
+      "z_score": 2.5338,
       "type": "LEAPFROG"
     },
     {
       "chromosome": "chr8",
       "hub": "MYC",
       "satellite": "PLK1",
-      "z_score": 7.302,
+      "z_score": 2.6232,
       "type": "LEAPFROG"
     }
   ],
   "aco_a_results": [
     {
       "hub": "SMAD4",
-      "collapse_mode": "Floor_Arrested",
-      "friction_index": 0.11179539999999999,
-      "delta": null,
-      "absorber_gene": "unknown"
-    },
-    {
-      "hub": "PTEN",
       "collapse_mode": "Cracquelure_Decay",
       "friction_index": 0.11179539999999999,
       "delta": null,
@@ -194,20 +103,13 @@
     },
     {
       "hub": "TP53",
-      "collapse_mode": "Floor_Arrested",
+      "collapse_mode": "Cracquelure_Decay",
       "friction_index": 0.11179539999999999,
       "delta": null,
       "absorber_gene": "unknown"
     },
     {
       "hub": "TP53",
-      "collapse_mode": "Floor_Arrested",
-      "friction_index": 0.11179539999999999,
-      "delta": null,
-      "absorber_gene": "unknown"
-    },
-    {
-      "hub": "BRCA1",
       "collapse_mode": "Cracquelure_Decay",
       "friction_index": 0.11179539999999999,
       "delta": null,
@@ -215,7 +117,7 @@
     },
     {
       "hub": "BRCA1",
-      "collapse_mode": "Catastrophic_Cliff",
+      "collapse_mode": "Cracquelure_Decay",
       "friction_index": 0.11179539999999999,
       "delta": null,
       "absorber_gene": "unknown"

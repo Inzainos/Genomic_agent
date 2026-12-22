@@ -1,0 +1,38 @@
+# Corre la suite en cada PR y en cada push a main, con el mismo entorno que
+# REPRODUCE.md manda instalar (Python 3.10, numpy 1.26.4, scipy 1.13.1).
+# Las pruebas no usan red, credenciales ni las cachés de ~/.cache.
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: |
+            requirements-analysis.txt
+            requirements-dev.txt
+            agent_core/requirements.txt
+            mock_services/requirements.txt
+            genomic_database/requirements.txt
+      - name: Instalar
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-analysis.txt -r requirements-dev.txt \
+            -r agent_core/requirements.txt -r mock_services/requirements.txt -r genomic_database/requirements.txt
+      - name: Compilar
+        run: python -m compileall -q agent_core analysis genomic_database mock_services tests paper
+      - name: Pruebas
+        run: python -m pytest tests -q -rs

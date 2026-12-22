@@ -7,14 +7,21 @@ import json
 import gzip
 import csv
 import logging
+import os
 import time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import urllib.request
 import urllib.error
 
+# Rutas: ver .env.example. Por defecto, relativas al repo.
+REPO     = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(os.getenv('TCGA_DATA_DIR') or REPO / 'tcga_data')
+LOG_DIR  = Path(os.getenv('SNT_LOG_DIR') or REPO / 'logs')
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+
 logging.basicConfig(
-    filename='/home/user/workspace/tcga_download_compress.log',
+    filename=LOG_DIR / 'tcga_download_compress.log',
     level=logging.INFO,
     format='%(asctime)s %(levelname)s %(message)s'
 )
@@ -32,7 +39,7 @@ SNT_GENES = {
 }
 
 GDC_BASE = 'https://api.gdc.cancer.gov/data/'
-COMP_DIR = Path('/home/user/workspace/tcga_data/compressed/BRCA')
+COMP_DIR = DATA_DIR / 'compressed' / 'BRCA'
 COMP_DIR.mkdir(parents=True, exist_ok=True)
 
 def download_and_compress(entry: dict) -> tuple[str, bool, str]:
@@ -93,7 +100,7 @@ def download_and_compress(entry: dict) -> tuple[str, bool, str]:
 
 
 def main():
-    missing = json.loads(open('/home/user/workspace/tcga_data/brca_missing.json').read())
+    missing = json.loads((DATA_DIR / 'brca_missing.json').read_text())
     print(f"Descargando {len(missing)} BRCA faltantes...")
     log.info(f"Iniciando descarga de {len(missing)} BRCA")
 
@@ -122,11 +129,11 @@ def main():
 
     if errors:
         print(f"Errores: {errors[:10]}")
-        with open('/home/user/workspace/tcga_data/brca_download_errors.json', 'w') as f:
+        with open(DATA_DIR / 'brca_download_errors.json', 'w') as f:
             json.dump(errors, f)
 
     # Verificar total final
-    total_comp = sum(len(list((Path('/home/user/workspace/tcga_data/compressed') / c).glob('*.csv.gz')))
+    total_comp = sum(len(list((DATA_DIR / 'compressed' / c).glob('*.csv.gz')))
                      for c in ['BRCA','LUAD','GBM','COAD'])
     print(f"Total CSV.gz en compressed: {total_comp}")
 

@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Source
 COPY db_builder.py .
 COPY hpa_db_builder.py .
+COPY tissue_references.json .
 
 # Non-root user for security
 RUN useradd -m -u 1000 sntuser && chown -R sntuser:sntuser /app

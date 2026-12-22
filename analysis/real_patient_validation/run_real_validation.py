@@ -6,7 +6,7 @@ clinical triage, Level 2 deep block scanner, ACO-A orbital collapse
 analysis) against a genuine TCGA-BRCA patient case, instead of the
 synthetic DEMO-PX-001 sample shipped with the agent.
 
-Patient case : TCGA-BH-A18H (TCGA-BRCA cohort)
+Patient case : pseudo-b83d7c602ac9b7c5 (TCGA-BRCA cohort)
 Source       : NIH GDC public API (open-access, de-identified),
                gene-expression quantification (STAR-Counts, tpm_unstranded)
 File ID      : 744a6d3d-b666-49aa-8d26-47f34e3d1eb5
@@ -36,8 +36,8 @@ sys.path.insert(0, str(GENOMIC_AGENT_DIR / "genomic_database"))
 sys.path.insert(0, str(GENOMIC_AGENT_DIR / "agent_core"))
 
 DB_PATH = Path(os.environ.get("SNT_DB_PATH", "/tmp/snt_real_validation.db"))
-REAL_CSV = HERE / "tcga_BH_A18H_snt_panel_tpm.csv"
-PATIENT_ID = "TCGA-BH-A18H"
+REAL_CSV = HERE / "pseudo-b83d7c602ac9b7c5_snt_panel_tpm.csv"
+PATIENT_ID = "pseudo-b83d7c602ac9b7c5"
 
 if DB_PATH.exists():
     DB_PATH.unlink()
@@ -47,6 +47,7 @@ import db_builder  # noqa: E402
 conn = sqlite3.connect(str(DB_PATH))
 db_builder.create_schema(conn)
 db_builder.seed_baseline(conn)
+db_builder.seed_tissue_references(conn)    # media de cada hub para ACO-A
 db_builder.seed_disease_signatures(conn)
 db_builder.seed_healing_patterns(conn)
 # Intentionally NOT calling seed_demo_patient / seed_timeseries —
@@ -77,11 +78,12 @@ print(f"Loaded expression profile: {len(expression)} genes for {PATIENT_ID}")
 triage_matches = agent_logic.run_level1_triage(expression)
 confirmed = [m for m in triage_matches if m.confirmed]
 
-already = {(m.hub_gene, m.satellite_gene) for m in triage_matches}
+already = {(m.hub_gene, m.satellite_gene) for m in confirmed}
 orphans = agent_logic.run_level2_block_scanner(expression, already)
 
 collapsed_hubs = [m for m in triage_matches if m.confirmed and m.expected_anomaly == "HUB_COLLAPSE"]
-aco_results = agent_logic.run_aco_analysis(PATIENT_ID, collapsed_hubs, expression)
+aco_results = agent_logic.run_aco_analysis(
+    PATIENT_ID, collapsed_hubs, expression, agent_logic.load_reference("TCGA-BRCA").pairs["SNT"])
 
 summary = {
     "patient_id": PATIENT_ID,

@@ -1,0 +1,308 @@
+{
+ "n": {
+  "BRCA": {
+   "side": "discovery",
+   "wild_type": 119,
+   "mutated": 67,
+   "missense_only": 39,
+   "unknown": 14,
+   "used": true
+  },
+  "KIRC": {
+   "side": "discovery",
+   "wild_type": 125,
+   "mutated": 3,
+   "missense_only": 2,
+   "unknown": 72,
+   "used": false
+  },
+  "LUAD": {
+   "side": "discovery",
+   "wild_type": 88,
+   "mutated": 106,
+   "missense_only": 62,
+   "unknown": 6,
+   "used": true
+  },
+  "THCA": {
+   "side": "discovery",
+   "wild_type": 192,
+   "mutated": 2,
+   "missense_only": 0,
+   "unknown": 6,
+   "used": false
+  },
+  "PRAD": {
+   "side": "discovery",
+   "wild_type": 179,
+   "mutated": 21,
+   "missense_only": 13,
+   "unknown": 0,
+   "used": true
+  },
+  "LUSC": {
+   "side": "discovery",
+   "wild_type": 42,
+   "mutated": 156,
+   "missense_only": 93,
+   "unknown": 2,
+   "used": true
+  },
+  "LIHC": {
+   "side": "discovery",
+   "wild_type": 134,
+   "mutated": 62,
+   "missense_only": 35,
+   "unknown": 4,
+   "used": true
+  },
+  "HNSC": {
+   "side": "discovery",
+   "wild_type": 60,
+   "mutated": 134,
+   "missense_only": 64,
+   "unknown": 6,
+   "used": true
+  },
+  "COAD": {
+   "side": "discovery",
+   "wild_type": 91,
+   "mutated": 95,
+   "missense_only": 64,
+   "unknown": 14,
+   "used": true
+  },
+  "STAD": {
+   "side": "discovery",
+   "wild_type": 109,
+   "mutated": 87,
+   "missense_only": 49,
+   "unknown": 4,
+   "used": true
+  },
+  "UCEC": {
+   "side": "discovery",
+   "wild_type": 116,
+   "mutated": 69,
+   "missense_only": 41,
+   "unknown": 15,
+   "used": true
+  },
+  "KIRP": {
+   "side": "discovery",
+   "wild_type": 185,
+   "mutated": 5,
+   "missense_only": 3,
+   "unknown": 10,
+   "used": false
+  },
+  "LUNG_ADENO": {
+   "side": "confirmation",
+   "wild_type": 51,
+   "mutated": 49,
+   "missense_only": 31,
+   "unknown": 0,
+   "used": true
+  },
+  "LUNG_SQUAMOUS": {
+   "side": "confirmation",
+   "wild_type": 4,
+   "mutated": 47,
+   "missense_only": 23,
+   "unknown": 0,
+   "used": false
+  },
+  "KIDNEY": {
+   "side": "confirmation",
+   "wild_type": 95,
+   "mutated": 5,
+   "missense_only": 3,
+   "unknown": 0,
+   "used": false
+  },
+  "ENDOMETRIUM": {
+   "side": "confirmation",
+   "wild_type": 72,
+   "mutated": 28,
+   "missense_only": 20,
+   "unknown": 0,
+   "used": true
+  },
+  "HEAD_NECK": {
+   "side": "confirmation",
+   "wild_type": 9,
+   "mutated": 39,
+   "missense_only": 20,
+   "unknown": 0,
+   "used": false
+  },
+  "STOMACH": {
+   "side": "confirmation",
+   "wild_type": 53,
+   "mutated": 46,
+   "missense_only": 28,
+   "unknown": 1,
+   "used": true
+  },
+  "THYROID": {
+   "side": "confirmation",
+   "wild_type": 0,
+   "mutated": 0,
+   "missense_only": 0,
+   "unknown": 100,
+   "used": false
+  },
+  "PANCREAS": {
+   "side": "confirmation",
+   "wild_type": 23,
+   "mutated": 40,
+   "missense_only": 23,
+   "unknown": 0,
+   "used": true
+  },
+  "MELANOMA": {
+   "side": "confirmation",
+   "wild_type": 72,
+   "mutated": 11,
+   "missense_only": 10,
+   "unknown": 0,
+   "used": false
+  }
+ },
+ "M1": {
+  "discovery": {
+   "cancers": 9,
+   "D": 0.0911,
+   "random_mean": 0.0751,
+   "random_min": -0.0111,
+   "random_max": 0.1528,
+   "random_p95": 0.1168,
+   "p": 0.2767,
+   "passes": false
+  },
+  "confirmation": {
+   "cancers": 4,
+   "D": 0.1135,
+   "random_mean": 0.1078,
+   "random_min": -0.0093,
+   "random_max": 0.2409,
+   "random_p95": 0.1683,
+   "p": 0.4346,
+   "passes": false
+  }
+ },
+ "missense_only": {
+  "discovery": {
+   "cancers": 8,
+   "D": 0.1119,
+   "random_mean": 0.0147,
+   "random_min": -0.0775,
+   "random_max": 0.1139,
+   "random_p95": 0.0664,
+   "p": 0.002,
+   "passes": true
+  },
+  "confirmation": {
+   "cancers": 4,
+   "D": 0.0872,
+   "random_mean": 0.0458,
+   "random_min": -0.1187,
+   "random_max": 0.228,
+   "random_p95": 0.1299,
+   "p": 0.1948,
+   "passes": false
+  }
+ },
+ "pairs": {
+  "TP53→CDKN1A": {
+   "D_discovery": -0.025,
+   "q_discovery": 0.6523,
+   "D_confirmation": 0.006,
+   "p_confirmation": 0.5202,
+   "M2": false,
+   "log2_shift_discovery": -0.463,
+   "log2_shift_confirmation": -0.331,
+   "M3": true
+  },
+  "TP53→MDM2": {
+   "D_discovery": 0.217,
+   "q_discovery": 0.0008,
+   "D_confirmation": 0.175,
+   "p_confirmation": 0.0671,
+   "M2": false,
+   "log2_shift_discovery": -0.484,
+   "log2_shift_confirmation": -0.554,
+   "M3": true
+  },
+  "TP53→BAX": {
+   "D_discovery": 0.094,
+   "q_discovery": 0.1152,
+   "D_confirmation": 0.027,
+   "p_confirmation": 0.4069,
+   "M2": false,
+   "log2_shift_discovery": -0.137,
+   "log2_shift_confirmation": -0.076,
+   "M3": false
+  },
+  "TP53→PUMA": {
+   "D_discovery": 0.129,
+   "q_discovery": 0.0665,
+   "D_confirmation": 0.226,
+   "p_confirmation": 0.0265,
+   "M2": false,
+   "log2_shift_discovery": -0.282,
+   "log2_shift_confirmation": -0.193,
+   "M3": true
+  },
+  "TP53→GADD45A": {
+   "D_discovery": 0.11,
+   "q_discovery": 0.0837,
+   "D_confirmation": -0.069,
+   "p_confirmation": 0.7222,
+   "M2": false,
+   "log2_shift_discovery": -0.087,
+   "log2_shift_confirmation": -0.169,
+   "M3": true
+  },
+  "TP53→TIGAR": {
+   "D_discovery": 0.113,
+   "q_discovery": 0.0837,
+   "D_confirmation": 0.243,
+   "p_confirmation": 0.0187,
+   "M2": false,
+   "log2_shift_discovery": -0.177,
+   "log2_shift_confirmation": -0.096,
+   "M3": false
+  },
+  "TP53→DDB2": {
+   "D_discovery": 0.126,
+   "q_discovery": 0.0665,
+   "D_confirmation": 0.167,
+   "p_confirmation": 0.0764,
+   "M2": false,
+   "log2_shift_discovery": -0.458,
+   "log2_shift_confirmation": -0.254,
+   "M3": true
+  },
+  "TP53→SESN1": {
+   "D_discovery": 0.098,
+   "q_discovery": 0.1146,
+   "D_confirmation": 0.167,
+   "p_confirmation": 0.0766,
+   "M2": false,
+   "log2_shift_discovery": -0.262,
+   "log2_shift_confirmation": -0.285,
+   "M3": true
+  },
+  "TP53→PPARGC1A": {
+   "D_discovery": -0.041,
+   "q_discovery": 0.5138,
+   "D_confirmation": 0.081,
+   "p_confirmation": 0.7556,
+   "M2": false,
+   "log2_shift_discovery": -0.115,
+   "log2_shift_confirmation": 0.361,
+   "M3": false
+  }
+ }
+}

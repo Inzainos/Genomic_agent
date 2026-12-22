@@ -1,0 +1,17 @@
+# Entorno para armar el artículo (paper/build_paper.py) y la figura de bandas
+# (analysis/pan_cancer/plot_bands.py). Va aparte del de los análisis: pide numpy 2,
+# que no es compatible con el scipy fijado en requirements-analysis.txt.
+#
+#   python3.12 -m venv .venv-paper
+#   .venv-paper/bin/pip install -r requirements-paper.txt
+#   cd paper && ../.venv-paper/bin/python build_paper.py
+#
+# Las versiones son las que armaron el PDF publicado (Python 3.12.16).
+numpy==2.5.5
+matplotlib==3.11.2
+
+# pypandoc_binary trae pandoc empacado (3.9): no hace falta instalarlo aparte.
+pypandoc_binary==1.17
+
+# Además, fuera de pip: chromium en el PATH, que es quien imprime el PDF
+# (verificado con Chromium 156). Sin él salen el .md, el .docx y el .html, no el .pdf.

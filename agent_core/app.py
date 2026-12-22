@@ -6,7 +6,8 @@ Multimodal UI accepting:
   - File : RNA-seq CSV (gene_id, tpm_value) — runs through DataSanitizer ETL
 
 Full pipeline:
-  Input → Guardrails → DataSanitizer ETL → Level 1 Triage →
+  Input + healthy reference (tissue and laboratory) → Guardrails → DataSanitizer ETL →
+  Deviating pairs vs the healthy cut-off → Level 1 Triage →
   Level 2 Deep Scan → LLM Diagnosis → Notifications → Report
 
 Author  : SNT Genomic Analyzer Team
@@ -16,14 +17,26 @@ License : MIT
 import logging
 import os
 import sys
-import time
+from typing import Any
 
 import pandas as pd
 import streamlit as st
 
 from agent_logic import (
-    run_full_analysis,
+    _DATA_DIR,
+    DB_PATH,
+    DEMO_PATIENT,
+    DEMO_REFERENCE,
+    LLM_MODEL,
+    PANELS,
+    Z_THRESHOLD,
+    analyze_sample,
+    list_references,
+    llm_status,
+    load_performance,
+    load_samples,
     verify_guardrails,
+    write_report_and_notify,
     AnalysisReport,
     ACOAResult,
 )
@@ -35,10 +48,23 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler("/data/streamlit_ui.log", mode="a"),
+        logging.FileHandler(str(_DATA_DIR / "streamlit_ui.log"), mode="a"),
     ],
 )
 logger = logging.getLogger("SNT.UI")
+
+
+def _wall_rows(cohort: Any) -> list[tuple[list[str], int, float]]:
+    """
+    Normaliza una cohorte del 5-Event Wall a [(combo, n_pacientes, pct), …].
+    Formatos: lista [combo, n, pct] (snt_pipeline.py) o v2 {top_combos: [[combo, n]]},
+    que no trae pct por combo: se deriva del tamaño de cohorte implícito
+    (n_multi / pct_multi).
+    """
+    if isinstance(cohort, list):
+        return [(combo, n, pct) for combo, n, pct in cohort]
+    per_patient = cohort["pct_multi"] / cohort["n_multi"] if cohort["n_multi"] else 0.0
+    return [(combo, n, round(n * per_patient, 1)) for combo, n in cohort["top_combos"]]
 
 
 # ── Singletons ────────────────────────────────────────────────────────────────
@@ -72,7 +98,8 @@ st.markdown("""
 
 
 # ── Session state ─────────────────────────────────────────────────────────────
-for key in ("last_report", "last_san_report", "last_clean_df"):
+for key in ("last_report", "last_threshold", "last_san_report", "last_clean_df",
+            "pending_notes", "etl_note"):
     if key not in st.session_state:
         st.session_state[key] = None
 
@@ -91,17 +118,27 @@ with st.sidebar:
     st.markdown("### 🔬 Analysis Thresholds")
     z_threshold = st.slider(
         "Z-Score Anomaly Threshold",
-        min_value=1.5, max_value=4.0, value=2.5, step=0.1,
+        min_value=1.5, max_value=4.0, step=0.1,
+        value=min(4.0, max(1.5, Z_THRESHOLD)),
+        help="Applies to Levels 1 and 2. The main result always uses 2.5, the value its cut-offs "
+             "were measured with.",
     )
-    os.environ["SNT_Z_THRESHOLD"] = str(z_threshold)
 
     st.markdown("---")
     st.markdown("### 📊 System Status")
-    db_path = os.getenv("SNT_DB_PATH", "/data/snt_genomic.db")
-    db_ok   = os.path.exists(db_path)
+    db_ok   = DB_PATH.exists()
     st.markdown(f"Database:  {'✅ Ready'  if db_ok                            else '❌ Missing'}")
-    st.markdown(f"LLM Key:   {'✅ Set'    if os.getenv('OPENROUTER_API_KEY')  else '⚠️  Not set'}")
+    llm_ready, llm_label = llm_status()
+    st.markdown(f"AI: {'✅' if llm_ready else '⚠️ Not set —'} {llm_label}")
     st.markdown(f"Telegram:  {'✅ Set'    if os.getenv('TELEGRAM_BOT_TOKEN')  else '⚠️  Not set'}")
+
+    try:
+        references = list_references()
+        st.markdown(f"References: ✅ {len(references)}")
+    except Exception as exc:
+        logger.error("[UI] Healthy references unavailable: %s", exc)
+        references = []
+        st.markdown("References: ❌ Missing — run db_builder")
 
     try:
         san   = get_sanitizer()
@@ -111,7 +148,7 @@ with st.sidebar:
         st.markdown("ETL Rules: ⚠️  Error")
 
     st.markdown("---")
-    st.caption("SNT Genomic Analyzer v2.5.0 · Corpus v5 · MIT License")
+    st.caption("SNT Genomic Analyzer · theory SNT v2.7.1 · MIT License")
 
 
 # ── Header ────────────────────────────────────────────────────────────────────
@@ -119,7 +156,7 @@ st.markdown("""
 <div class="snt-header">
     <h1 style="margin:0; font-size:2rem;">🧬 SNT Genomic Topologic Analyzer</h1>
     <p style="margin:0.4rem 0 0; opacity:0.8; font-size:1rem;">
-        Satellite-Node Topology · Two-Level Scanning · ETL Auto-Healing · SNT v2.5.0
+        Shadow Node Theory · Two-Level Scanning · ETL Auto-Healing · SNT v2.7.1
     </p>
 </div>
 """, unsafe_allow_html=True)
@@ -133,6 +170,74 @@ tab_analysis, tab_etl, tab_wall, tab_about, tab_logs = st.tabs(
         "📋 Logs",
     ]
 )
+
+
+def run_analysis() -> None:
+    """Valida, analiza y guarda el reporte. Si algo falla avisa y no deja reporte."""
+    st.session_state.last_report = st.session_state.pending_notes = st.session_state.etl_note = None
+    # ── Validation ────────────────────────────────────────────────────
+    if not clinical_notes.strip():
+        st.error("Please enter clinical notes before running the analysis.")
+        return
+
+    is_safe, reason = verify_guardrails(clinical_notes)
+    if not is_safe:
+        st.error(f"🛡️ Security Guard: {reason}")
+        logger.warning("[UI] Guardrails rejected: %s", reason)
+        return
+
+    active_patient = "DEMO-PX-001" if use_demo else patient_id.strip()
+    csv_content    = None
+    if not active_patient or (uploaded_file and active_patient == "DEMO-PX-001"):
+        st.error("Write this patient's ID in the sidebar: DEMO-PX-001 is reserved for the demo.")
+        return
+    if reference_id is None:
+        st.error("Choose the tissue of the sample and the laboratory that measured it.")
+        return
+
+    # ── ETL Sanitization ──────────────────────────────────────────────
+    if uploaded_file:
+        raw_csv = uploaded_file.read().decode("utf-8")
+        logger.info("[UI] Running DataSanitizer on uploaded file...")
+
+        sanitizer = get_sanitizer()
+        with st.spinner("🧹 Running ETL Auto-Healing..."):
+            clean_df, san_report = sanitizer.sanitize(raw_csv, active_patient)
+
+        st.session_state.last_san_report = san_report
+        st.session_state.last_clean_df   = clean_df
+
+        if clean_df.empty:
+            st.error("ETL produced an empty dataset. Check your CSV format.")
+            return
+
+        csv_content = DataSanitizer.to_csv_string(clean_df)
+        logger.info("[UI] Sanitized CSV: %d genes ready.", len(clean_df))
+
+        if san_report.repairs_made or san_report.rows_dropped:
+            st.session_state.etl_note = (
+                f"🧹 ETL repaired **{san_report.repairs_made}** cells, "
+                f"dropped **{san_report.rows_dropped}** rows. "
+                "See **ETL Sanitizer** tab for details."
+            )
+
+    # ── Run pipeline ──────────────────────────────────────────────────
+    with st.spinner("Running SNT Two-Level Analysis..."):
+        report: AnalysisReport = analyze_sample(
+            patient_id=active_patient,
+            clinical_notes=clinical_notes,
+            csv_content=csv_content,
+            z_threshold=z_threshold,
+            reference_id=reference_id,
+            sample_day=sample_day,
+        )
+
+    if report.error:
+        st.error(f"Analysis error: {report.error}")
+        return
+    st.session_state.last_report = report
+    st.session_state.last_threshold = z_threshold
+    st.session_state.pending_notes = clinical_notes   # el reporte de IA se escribe al final de la página
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -151,6 +256,8 @@ with tab_analysis:
             ),
             height=160,
         )
+        st.caption("🔒 The patient ID, these notes and the results are sent to the AI provider "
+                   "to write the report. Do not enter data that identifies a person.")
 
         st.markdown("#### 📁 RNA-seq Upload *(optional)*")
         uploaded_file = st.file_uploader(
@@ -167,11 +274,53 @@ with tab_analysis:
             except Exception as exc:
                 st.error(f"Preview error: {exc}")
 
+        sample_day = st.number_input(
+            "Day of this sample (optional)", min_value=0, value=None, step=1,
+            placeholder="Days since the first sample; 0 = the first",
+            help="Keeps the sample and compares it with the same patient's other days. "
+                 "All of them must use the same healthy reference.",
+            key=f"day_{uploaded_file.file_id}",   # otro archivo, otro día: no heredar el anterior
+        ) if uploaded_file else None
+        if sample_day is not None and sample_day in {d for d, _ in load_samples(patient_id.strip())}:
+            st.warning(f"This patient already has a sample on day {sample_day:g}. Running the analysis "
+                       "replaces it.")
+
+        # Con un CSV cargado se analiza el CSV: nunca el paciente demo en su lugar.
         use_demo = st.checkbox(
             "Use demo patient (DEMO-PX-001)",
             value=True,
-            help="Loads pre-seeded TNBC synthetic data. No CSV needed.",
-        )
+            disabled=uploaded_file is not None,
+            help="Loads pre-seeded TNBC synthetic data. Ignored when a CSV is uploaded.",
+        ) and uploaded_file is None
+
+        # ── Healthy reference ─────────────────────────────────────────────────
+        # Sin valor por defecto: suponer un tejido marca muestras sanas de otro.
+        st.markdown("#### 🧪 Healthy Reference")
+        # Al cambiar de archivo estos campos desaparecen un momento y Streamlit los borraría.
+        for key in [k for k in st.session_state if k == "tissue" or str(k).startswith("laboratory_")]:
+            st.session_state[key] = st.session_state[key]
+        if use_demo:
+            reference_id = DEMO_REFERENCE
+            st.caption(f"The demo is a breast sample: it uses {DEMO_REFERENCE}.")
+        else:
+            tissue = st.selectbox(
+                "Tissue of the sample", sorted({r["tissue"] for r in references}),
+                index=None, placeholder="Choose the tissue", key="tissue",
+            )
+            options = {r["reference_id"]: r for r in references if r["tissue"] == tissue}
+            reference_id = st.selectbox(
+                "Laboratory that measured it", list(options), index=None,
+                placeholder="Choose the laboratory", disabled=not options, key=f"laboratory_{tissue}",
+                format_func=lambda i: f"{i} · {options[i]['n_healthy']} healthy",
+            )
+            if reference_id:
+                chosen = options[reference_id]
+                st.caption(f"{chosen['control']} · {chosen['processing']}")
+            st.info(
+                "Both must match your sample. If your laboratory is not listed, no reference here is "
+                "valid for it: healthy samples from another laboratory come out flagged. "
+                "You would need healthy controls measured by your own laboratory."
+            )
         st.markdown("---")
         run_button = st.button(
             "🚀 Run SNT Analysis", type="primary", use_container_width=True
@@ -181,94 +330,106 @@ with tab_analysis:
         st.markdown("### 📊 Analysis Results")
 
         if run_button:
-            # ── Validation ────────────────────────────────────────────────────
-            if not clinical_notes.strip():
-                st.error("Please enter clinical notes before running the analysis.")
-                st.stop()
+            run_analysis()
+        report: AnalysisReport | None = st.session_state.last_report
 
-            is_safe, reason = verify_guardrails(clinical_notes)
-            if not is_safe:
-                st.error(f"🛡️ Security Guard: {reason}")
-                logger.warning("[UI] Guardrails rejected: %s", reason)
-                st.stop()
+        if report:
+            if st.session_state.etl_note:
+                st.warning(st.session_state.etl_note)
+            st.caption(
+                f"Patient **{report.patient_id}** · |Z| > {st.session_state.last_threshold:g}"
+            )
+            ref = report.reference
+            st.info(
+                f"Compared with **{ref.reference_id}**: {ref.n_healthy} {ref.tissue} controls from "
+                f"{ref.source} ({ref.control.lower()}). Only valid for samples of that tissue measured "
+                "by that laboratory. Research use, not a diagnosis."
+            )
 
-            active_patient = "DEMO-PX-001" if use_demo else patient_id.strip()
-            csv_content    = None
+            # ── Main result ───────────────────────────────────────────────────
+            st.markdown("#### Deviating pairs vs the healthy cut-off")
+            for col, s in zip(st.columns(2), report.panel_scores):
+                with col:
+                    if s.missing == s.evaluable:
+                        st.metric(PANELS[s.panel], "Not evaluated")
+                        st.caption("The sample does not include the genes of this list.")
+                        continue
+                    st.metric(PANELS[s.panel], f"{s.deviated} of {s.evaluable}")
+                    # Sin verde: quedar debajo del corte no significa estar sano.
+                    show = {True: st.error, False: st.info, None: st.warning}[s.above_cut]
+                    show(s.verdict[0].upper() + s.verdict[1:] + f" ({s.cut_pairs} pairs)")
+                    if s.missing:
+                        st.caption(f"{s.missing} pairs are missing from the sample.")
+                    for p in s.performance:
+                        st.caption(f"Here this list detects {p['detected_pct']:g}% of {p['disease']} "
+                                   f"cases and misses {100 - p['detected_pct']:.3g}%.")
+            st.dataframe(pd.DataFrame([
+                {"List": PANELS[s.panel], "Group": group, "Above cut-off": f"{pct:g}%", "n": n,
+                 "Pairs: mean (min–max)": f"{mean:g} ({low:g}–{high:g})"}
+                for s in report.panel_scores
+                for group, n, mean, low, high, pct in [
+                    ("Healthy", ref.n_healthy, s.healthy_mean, s.healthy_min, s.healthy_max,
+                     s.healthy_above_cut_pct),
+                    *((p["disease"], p["n_cases"], p["cases_mean"], p["cases_min"], p["cases_max"],
+                       p["detected_pct"]) for p in s.performance)]
+            ]), use_container_width=True, hide_index=True)
+            st.caption(
+                "Pairs deviating in people of this same reference. Above the cut-off: more altered than "
+                "95% of its healthy controls, without saying which disease. Below it does not rule out "
+                "disease: the third column shows how many cases are detected."
+                + ("" if report.panel_scores[1].performance else
+                   " The data-selected list was chosen using these same tumours, so it has no unbiased "
+                   "detection rate here.")
+            )
 
-            # ── ETL Sanitization ──────────────────────────────────────────────
-            if uploaded_file and not use_demo:
-                raw_csv = uploaded_file.read().decode("utf-8")
-                logger.info("[UI] Running DataSanitizer on uploaded file...")
-
-                sanitizer = get_sanitizer()
-                with st.spinner("🧹 Running ETL Auto-Healing..."):
-                    clean_df, san_report = sanitizer.sanitize(raw_csv, active_patient)
-
-                st.session_state.last_san_report = san_report
-                st.session_state.last_clean_df   = clean_df
-
-                if clean_df.empty:
-                    st.error("ETL produced an empty dataset. Check your CSV format.")
-                    st.stop()
-
-                csv_content = DataSanitizer.to_csv_string(clean_df)
-                logger.info("[UI] Sanitized CSV: %d genes ready.", len(clean_df))
-
-                if san_report.repairs_made or san_report.rows_dropped:
-                    st.warning(
-                        f"🧹 ETL repaired **{san_report.repairs_made}** cells, "
-                        f"dropped **{san_report.rows_dropped}** rows. "
-                        "See **ETL Sanitizer** tab for details."
-                    )
-
-            # ── Run pipeline ──────────────────────────────────────────────────
-            with st.spinner("Running SNT Two-Level Analysis..."):
-                progress = st.progress(0, text="Initialising pipeline...")
-                time.sleep(0.2)
-                progress.progress(15, text="⚡ Level 1 — Clinical Triage...")
-
-                report: AnalysisReport = run_full_analysis(
-                    patient_id=active_patient,
-                    clinical_notes=clinical_notes,
-                    csv_content=csv_content,
-                )
-
-                progress.progress(65, text="🔬 Level 2 — Deep Block Scanner...")
-                time.sleep(0.3)
-                progress.progress(88, text="🤖 LLM Diagnosis generation...")
-                time.sleep(0.3)
-                progress.progress(100, text="✅ Complete!")
-
-            st.session_state.last_report = report
-
-            if report.error:
-                st.error(f"Analysis error: {report.error}")
-                st.stop()
+            # ── Follow-up ─────────────────────────────────────────────────────
+            if report.samples:
+                st.markdown("#### Samples over time")
+                st.dataframe(pd.DataFrame([
+                    {"Day": f"{s.day:g}", **{
+                        PANELS[p.panel]: "not evaluated" if p.missing == p.evaluable else
+                        f"{p.deviated} of {p.evaluable}" + (f" ({p.missing} missing)" if p.missing else "")
+                        + f" · {p.verdict}" for p in s.scores}}
+                    for s in report.samples
+                ]), use_container_width=True, hide_index=True)
+                st.caption("Same person and same reference. How much the count varies between two samples of "
+                           "one healthy person has not been measured: a change is not proof of improvement, "
+                           "worsening or response to treatment.")
+            elif report.sample_day is not None:
+                st.caption(f"Saved as day {report.sample_day:g}. Upload another day of this same patient to "
+                           "compare them.")
 
             # ── Metrics ───────────────────────────────────────────────────────
             confirmed = [m for m in report.triage_matches if m.confirmed]
             tentative = [m for m in report.triage_matches if not m.confirmed]
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("✅ Confirmed Diseases", len(confirmed))
-            m2.metric("🔎 Tentative Matches",  len(tentative))
+            (m1, m2), (m3, m4) = st.columns(2), st.columns(2)
+            m1.metric("⚠️ Signature Pairs Matched", len(confirmed))
+            m2.metric("⚪ Not Matched", len(tentative))
             m3.metric("🧬 Orphan Anomalies",   len(report.orphan_anomalies))
-            m4.metric("📨 Notifications Sent", len(report.notification_ids))
+            sent = [i for i in report.notification_ids.values() if not i.startswith("MOCK_ERROR")]
+            pending = st.session_state.pending_notes is not None
+            m4.metric("📨 Notifications Sent",
+                      "Pending" if pending else f"{len(sent)}/{len(report.notification_ids)}")
             st.markdown("---")
 
             # ── Level 1 ───────────────────────────────────────────────────────
-            with st.expander("⚡ Level 1 — Clinical Triage Results", expanded=True):
+            with st.expander("⚡ Level 1 — Literature Signatures", expanded=True):
+                st.caption(
+                    "Matched = that pair deviates in the direction the literature describes. It does "
+                    "**not** identify the disease: other tumours and some healthy samples match too."
+                )
                 if not report.triage_matches:
                     st.info("No triage matches found.")
                 else:
                     rows = [
                         {
-                            "Disease":    m.disease_name.replace("_", " "),
+                            "Signature":  m.disease_name.replace("_", " "),
                             "Hub":        m.hub_gene,
                             "Satellite":  m.satellite_gene,
                             "Chr":        m.chromosome,
                             "Z-Score":    f"{m.detected_z_score:+.3f}",
                             "Type":       m.expected_anomaly,
-                            "Status":     "✅ CONFIRMED" if m.confirmed else "⚪ Tentative",
+                            "Status":     "⚠️ Matched" if m.confirmed else "⚪ Not matched",
                             "Evidence":   m.evidence_tier,
                         }
                         for m in sorted(
@@ -280,11 +441,10 @@ with tab_analysis:
                     st.dataframe(pd.DataFrame(rows), use_container_width=True, height=280)
 
             # ── Level 2 ───────────────────────────────────────────────────────
-            with st.expander("🔬 Level 2 — Orphan Anomalies (Novel Discoveries)", expanded=True):
+            with st.expander("🔬 Level 2 — Other Deviating Pairs (orphan anomalies)", expanded=True):
                 if not report.orphan_anomalies:
                     st.success(
-                        "No orphan anomalies detected. "
-                        "Patient profile aligns with known disease patterns only."
+                        "No other SNT pair deviates."
                     )
                 else:
                     rows = [
@@ -306,57 +466,63 @@ with tab_analysis:
                     st.dataframe(pd.DataFrame(rows), use_container_width=True, height=280)
                     st.info(
                         f"💡 **{len(report.orphan_anomalies)}** orphan anomalies detected — "
-                        "patterns NOT in the disease oracle. Possible novel biomarkers."
+                        "deviating pairs outside the matched signatures. They are not validated biomarkers."
                     )
 
             # ── ACO-A Frame ───────────────────────────────────────────────────
-            with st.expander("🌀 ACO-A — Orbital Collapse Analysis (b⊥Δ)", expanded=True):
+            with st.expander("🌀 ACO-A model — exploratory, not calibrated", expanded=False):
                 if not report.aco_results:
-                    st.info("No HUB_COLLAPSE events confirmed — ACO-A analysis not triggered.")
+                    st.info("Not applied: no matched signature of the HUB_COLLAPSE type.")
                 else:
-                    st.markdown(
-                        "**Marco ortogonal (b, Δ):** cada hub colapsado se ubica en el "
-                        "espacio de satelización × absorción de la ACO-A. "
-                        "La fricción biológica determina el modo de colapso."
+                    st.caption(
+                        "Theoretical model, not a finding: its thresholds were set by design and have not been "
+                        "calibrated or tested with patients. It does not count in the main result. "
+                        "Without at least three time points, neither a trajectory nor its speed can be measured, "
+                        "and the label comes only from those thresholds."
+                        + (" The demo's time series is synthetic." if report.patient_id == DEMO_PATIENT else "")
                     )
-                    MODE_ICONS = {
-                        "Regulated_Orbital_Decay": "🟢",
-                        "Cracquelure_Decay":        "🟡",
-                        "Floor_Arrested":           "🟠",
-                        "Catastrophic_Cliff":       "🔴",
-                        "Logistic_Sweep":           "🔵",
-                    }
                     aco_rows = []
                     for a in report.aco_results:
-                        icon = MODE_ICONS.get(a.collapse_mode, "⚪")
-                        delta_str = f"{a.delta:.3f} (R²={a.delta_r2:.2f})" if a.delta == a.delta else "N/A"
-                        aco_rows.append({
-                            "Hub":           a.hub_gene,
-                            "Modo":          f"{icon} {a.collapse_mode.replace('_',' ')}",
-                            "Δ (absorción)": delta_str,
-                            "F (fricción, proxy)":  f"{a.friction_index:.2f}",
-                            "Trigger":       a.trigger,
-                            "Piso":          "✅" if a.has_floor else "❌",
-                            "Absorbedor":    a.absorber_gene,
-                            "ΔTPM abs":      f"+{a.absorber_delta_tpm:.1f}",
-                        })
-                    st.dataframe(pd.DataFrame(aco_rows), use_container_width=True)
-                    f_val   = report.aco_results[0].friction_index
-                    f_label = "🟢 Alta — Decaimiento Regulado probable" if f_val > 0.5                               else "🔴 Baja — Acantilado Catastrófico en riesgo"
-                    st.metric("Índice de Fricción Biológica (F)", f"{f_val:.3f}", f_label)
-                    st.caption(
-                        "Ref: SNT v2.5.0 · ACO-A · ssrn.com/abstract=6418778"
-                    )
+                        if a.delta != a.delta:
+                            delta_str = "not measurable"
+                        elif a.fit_is_informative:
+                            delta_str = f"{a.delta:.3f} (R²={a.delta_r2:.2f}, {a.n_fit_points} points)"
+                        else:
+                            delta_str = f"{a.delta:.3f} ({a.n_fit_points} points: fit not informative)"
+                        row = {
+                            "Hub":                a.hub_gene,
+                            "Model label":        a.collapse_mode.replace("_", " "),
+                            "Time points":        len(a.tau_points),
+                            "Δ":                  delta_str,
+                            "F (proxy)":          f"{a.friction_index:.2f}",
+                            "Trigger":            a.trigger,
+                            "Residual floor":     "yes" if a.has_floor else "no",
+                            "Absorber":           "none identified" if a.absorber_gene == "unknown"
+                                                  else f"{a.absorber_gene} (+{a.absorber_delta_tpm:.1f} TPM)",
+                        }
+                        if row not in aco_rows:   # un hub puede venir de varias firmas
+                            aco_rows.append(row)
+                    st.dataframe(pd.DataFrame(aco_rows), use_container_width=True, hide_index=True)
+                    st.caption("F = mean TPM of 10 guardian genes / 100; design threshold 0.5. "
+                               "Theory: [SSRN 6418778](https://ssrn.com/abstract=6418778)")
 
             # ── LLM ──────────────────────────────────────────────────────────
-            with st.expander("🤖 AI Medical Diagnosis (Claude 3.5 Sonnet)", expanded=True):
-                if report.llm_diagnosis.startswith("⚠️"):
+            with st.expander(f"🤖 AI Report ({LLM_MODEL})", expanded=True):
+                ai_slot = st.empty()
+                if pending:
+                    ai_slot.info("The tables above are complete. The AI report is being written.")
+                elif not report.llm_diagnosis:
+                    st.warning("The AI report was not completed. The tables are still valid; run the "
+                               "analysis again to get it.")
+                elif report.llm_diagnosis.startswith("⚠️"):
                     st.warning(report.llm_diagnosis)
                 else:
                     st.markdown(report.llm_diagnosis)
 
             # ── Notifications ─────────────────────────────────────────────────
             with st.expander("📨 Notification Log"):
+                if pending:
+                    st.caption("They are sent when the AI report is ready.")
                 icons = {"jira": "🎫", "slack": "💬", "email": "📧"}
                 for svc, nid in report.notification_ids.items():
                     st.markdown(f"{icons.get(svc, '📌')} **{svc.upper()}** — `{nid}`")
@@ -455,11 +621,15 @@ with tab_etl:
 # TAB 3 — 5-EVENT WALL
 # ─────────────────────────────────────────────────────────────────────────────
 with tab_wall:
-    st.subheader("🧬 5-Event Wall — TCGA Corpus (n=2,746)")
+    st.subheader("🧬 5-Event Wall — TCGA Corpus (2,746 muestras)")
     st.markdown(
         "Combinaciones de **≥5 anomalías hub simultáneas** (|Z|>2.5 vs baseline de cohorte) "
-        "encontradas empíricamente en el corpus TCGA. El muro emerge de los datos — "
-        "no está definido a priori."
+        "encontradas en el corpus TCGA."
+    )
+    st.warning(
+        "**Exploratorio.** Cada combinación aparece en 2 a 9 muestras y no se ha validado en otros "
+        "pacientes. Aquí solo se describe qué genes suben juntos: no es una prueba de detección ni "
+        "de mecanismo, y no entra en el resultado de la pestaña Analysis."
     )
 
     import json as _json
@@ -467,7 +637,7 @@ with tab_wall:
 
     # Intentar cargar resultados TCGA
     _wall_paths = [
-        _Path("/data/five_event_wall_v2.json"),
+        _DATA_DIR / "five_event_wall_v2.json",
         _Path(__file__).parent.parent / "analysis" / "results" / "five_event_wall_v2.json",
         _Path(__file__).parent.parent.parent / "tcga_results" / "five_event_wall_v2.json",
     ]
@@ -482,41 +652,30 @@ with tab_wall:
 
     # Métricas globales
     col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Total Pacientes", "2,746")
+    col1.metric("Muestras (≈2,364 pacientes)", "2,746")
     col2.metric("% con ≥1 Anomalía", "~31%")
     col3.metric("% con ≥5 Eventos", "2–5%")
     col4.metric("Cohortes", "BRCA · LUAD · GBM · COAD")
 
     st.divider()
 
+    # Solo lo que muestran los datos: en las cuatro cohortes los genes están AL ALZA (*_UP).
     _COHORT_INTERP = {
-        "BRCA": (
-            "**Checkpoint mitótico co-activado** (BUB1, PLK1, AURKB). "
-            "Reparación DNA compensatoria (BRCA2, FANCD2, RAD51). "
-            "Patrón: estrés de replicación + override mitótico."
-        ),
-        "LUAD": (
-            "**ATM como hub universal saturado.** Co-activación oncogénica (BRAF, PIK3CA) "
-            "+ pérdida de supresores (PTEN, SMAD4). "
-            "Perfil de colapso multi-dominio — señal pre-invasiva candidata."
-        ),
-        "GBM": (
-            "**Colapso de checkpoints DNA** (BRCA1, CHEK2) + replicación descontrolada "
-            "(E2F1, TOP2A, BUB1). Posible perfil de catástrofe replicativa."
-        ),
-        "COAD": (
-            "**APC como guardián WNT central.** Convergencia RAS-MAPK (KRAS) + "
-            "PI3K (PIK3CA, PTEN) + sensor DNA (ATM). "
-            "Oncogénesis colorrectal clásica + capa de inestabilidad DNA."
-        ),
+        "BRCA": "Suben juntos genes de mitosis (BUB1, PLK1, AURKB) y de reparación del ADN "
+                "(BRCA2, FANCD2, RAD51).",
+        "LUAD": "Suben juntos ATM, BRAF, BRCA2 y PIK3CA con los supresores PTEN y SMAD4. "
+                "Los supresores están al alza, no perdidos.",
+        "GBM": "Suben juntos genes de control del ADN (BRCA1, CHEK2) y de replicación y división "
+               "(E2F1, TOP2A, BUB1). Los de control están al alza, no colapsados.",
+        "COAD": "Suben juntos APC, ATM, PTEN, KRAS, BRAF y PIK3CA.",
     }
 
     if _wall_data:
         _cohort = st.selectbox("Cohorte", ["LUAD", "COAD", "BRCA", "GBM"])
-        _candidates = _wall_data.get(_cohort, [])
+        _candidates = _wall_rows(_wall_data.get(_cohort, []))
 
         if _candidates:
-            st.markdown(f"**Interpretación SNT — {_cohort}:** {_COHORT_INTERP.get(_cohort, '')}")
+            st.markdown(f"**Qué se observa — {_cohort}:** {_COHORT_INTERP.get(_cohort, '')}")
             st.markdown(f"**{len(_candidates)} combinaciones de 5 eventos encontradas:**")
 
             import pandas as _pd
@@ -546,7 +705,7 @@ with tab_wall:
             "`five_event_wall_v2.json` y colócalo en `genomic_agent/analysis/results/`."
         )
         # Mostrar los hallazgos hardcodeados como fallback
-        st.subheader("Hallazgos TCGA (hardcoded, corpus n=2,746)")
+        st.subheader("Hallazgos TCGA (hardcoded, 2,746 muestras)")
         _static = {
             "LUAD": [
                 (["ATM_UP","BRAF_UP","BRCA2_UP","PIK3CA_UP","SMAD4_UP"], 9, 1.5),
@@ -576,49 +735,73 @@ with tab_about:
     st.markdown("""
 ## 🧬 SNT — Shadow Node Theory (Genomic Module)
 
-This application is the genomic implementation of the **Shadow Node Theory (SNT) v2.5.0**,
-a universal framework for detecting structural collapse in complex systems through
-hub-satellite topological analysis.
+This application tests the **Shadow Node Theory (SNT)** on gene expression: it measures pairs
+formed by a regulator (hub) and one of its target genes (satellite), and counts how many deviate
+from healthy tissue.
 
-### Published Research
+### Hypothesis
+
+> When a master regulator (hub) loses control of its downstream genes (satellites), that loss of
+> control leaves a signal in their expression ratio.
+
+### What the data show so far
+
+| Question | Answer |
+|---|---|
+| Does counting deviating pairs separate diseased from healthy tissue? | In many tissues, yes. It is weak in prostate, pancreas, heart, joints, lung fibrosis and most intestine studies |
+| Does it say **which** disease? | No. The literature signatures also match other tumours and healthy samples |
+| Is the hub → satellite **link** what detects? | **Not shown.** Random pairs built from the same genes detect about as well |
+| Does one healthy reference work for every laboratory? | No. Each one needs its own healthy controls |
+| Does it detect before mutations, or before symptoms? | Not studied |
+
+The detection rate of every tissue and laboratory is in the table at the end. Research use only,
+not a diagnosis.
+
+### Anomaly Types
+
+Names describe the direction of the deviation; the biological reading is part of the hypothesis.
+
+**🟡 LEAPFROG** — The satellite is high relative to its hub (Z > +2.5).
+
+**🔵 SATELLITE CAPTURE** — The satellite is low relative to its hub (Z < -2.5).
+
+**🔴 HUB COLLAPSE** — Signature where the hub is expected to lose control; accepts both directions.
+
+### Z-Score Formula
+```
+Z = (L_patient - μ_healthy) / σ_healthy
+L = log2((TPM(satellite) + 0.01) / (TPM(hub) + 0.01))    |    Pair deviates: |Z| > 2.5
+μ and σ: healthy controls of the same tissue and the same laboratory
+```
+
+### Earlier work on the theory
 
 - **Preprint (SSRN):** [Shadow Node Theory — SSRN 6418778](https://ssrn.com/abstract=6418778)
 - **Repository:** [github.com/Inzainos/The-shadow-Node-Theory](https://github.com/Inzainos/The-shadow-Node-Theory)
 - **Zenodo:** [10.5281/zenodo.19446521](https://doi.org/10.5281/zenodo.19446521)
-- **Corpus:** v5 · n=721 real cases · 89.3% statistically significant (p=2.5×10⁻⁹⁷)
 
-### SNT Core Hypothesis
-
-> When a master regulator (hub) loses control of its downstream genes (satellites),
-> that loss of control **is** the collapse signal — detectable before structural mutations.
-
-| Approach | Traditional Genomics | SNT Topology |
-|---|---|---|
-| Unit of analysis | Individual mutations | Hub-satellite relationships |
-| What it detects | "Wrong letter in code" | "Who stopped controlling whom" |
-| Corpus validated | N/A | n=721, ρ=−0.68, p=2.5×10⁻⁹⁷ |
-| Novel discovery | Limited to known variants | Orphan anomaly detection |
-
-### Anomaly Types
-
-**🟡 LEAPFROG** — Satellite decouples upward from hub. Z >> +2.5. Oncogene candidate.
-
-**🔵 SATELLITE CAPTURE** — Free gene drawn into hub dependency. Z << -2.5. Tumour suppressor reprogramming.
-
-**🔴 HUB COLLAPSE** — Master regulator loses global control of its regulon. TP53 / BRCA1 / RB1 inactivation.
-
-### Z-Score Formula
-```
-Z = (R_patient - μ_healthy) / σ_healthy
-R = TPM(satellite) / TPM(hub)    |    Threshold: |Z| > 2.5
-Corpus: n=721 · n_sig=644 (89.3%) · Spearman ρ=−0.678 · p=2.50×10⁻⁹⁷
-```
+That preprint reports its own corpus (v5, n=721, ρ=−0.678). Those figures are not a validation of
+this genomic module.
 
 ### ETL Auto-Healing Pipeline
 ```
 Raw CSV → Parse → Regex Rules (DB) → Uppercase → TPM Clip → Drop Invalid → Deduplicate → Clean DF
 ```
     """)
+    if references:
+        st.markdown("### Measured performance, by reference")
+        st.caption(
+            "Share of cases above the cut-off that leaves at most 5% of healthy controls above, and "
+            "number of deviating pairs (mean, minimum and maximum) in each group."
+        )
+        st.dataframe(pd.DataFrame([
+            {"List": PANELS[r["panel"]], "Tissue": r["tissue"], "Disease": r["disease"],
+             "Reference": r["reference_id"], "Detected %": r["detected_pct"], "AUC": r["auc"],
+             "Cases n": r["n_cases"], "Cases mean": r["cases_mean"], "Cases min": r["cases_min"],
+             "Cases max": r["cases_max"], "Healthy n": r["n_healthy"], "Healthy mean": r["healthy_mean"],
+             "Healthy min": r["healthy_min"], "Healthy max": r["healthy_max"]}
+            for r in load_performance()
+        ]), use_container_width=True, hide_index=True)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -626,7 +809,7 @@ Raw CSV → Parse → Regex Rules (DB) → Uppercase → TPM Clip → Drop Inval
 # ─────────────────────────────────────────────────────────────────────────────
 with tab_logs:
     st.markdown("### 📋 Live System Logs")
-    log_file = "/data/agent_core.log"
+    log_file = str(_DATA_DIR / "agent_core.log")
     if os.path.exists(log_file):
         with open(log_file, "r") as f:
             lines = f.readlines()
@@ -641,3 +824,16 @@ with tab_logs:
             st.rerun()
     else:
         st.info("No log file yet. Run an analysis to populate logs.")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# AI REPORT — al final, con todas las tablas y pestañas ya en pantalla
+# ─────────────────────────────────────────────────────────────────────────────
+if st.session_state.pending_notes is not None:
+    with ai_slot.container():
+        st.info("The tables above are complete. The AI report is being written: it can take a few minutes.")
+        with st.spinner("🤖 Writing the AI report..."):
+            # Se quita de pendientes justo antes: si algo falla, los avisos no salen dos veces.
+            notes, st.session_state.pending_notes = st.session_state.pending_notes, None
+            write_report_and_notify(report, notes, st.session_state.last_threshold)
+    st.rerun()

@@ -1,0 +1,3530 @@
+{
+  "n": {
+    "BRCA": {
+      "normal": 113,
+      "tumor": 100
+    },
+    "KIRC": {
+      "normal": 72,
+      "tumor": 100
+    },
+    "LUAD": {
+      "normal": 59,
+      "tumor": 100
+    },
+    "THCA": {
+      "normal": 59,
+      "tumor": 100
+    },
+    "PRAD": {
+      "normal": 52,
+      "tumor": 100
+    },
+    "LUSC": {
+      "normal": 51,
+      "tumor": 100
+    },
+    "LIHC": {
+      "normal": 50,
+      "tumor": 100
+    },
+    "HNSC": {
+      "normal": 44,
+      "tumor": 100
+    },
+    "COAD": {
+      "normal": 41,
+      "tumor": 100
+    },
+    "STAD": {
+      "normal": 36,
+      "tumor": 100
+    },
+    "UCEC": {
+      "normal": 35,
+      "tumor": 100
+    },
+    "KIRP": {
+      "normal": 32,
+      "tumor": 100
+    }
+  },
+  "pairs": 50,
+  "H1_H4_by_tissue": {
+    "BRCA": {
+      "auc": 0.994,
+      "ci95": [
+        0.987,
+        0.999
+      ],
+      "healthy_with_any_pair_pct": 34.5,
+      "healthy_mean_pairs": 1.14,
+      "tumor_mean_pairs": 19.73,
+      "auc_PLK1": 0.952,
+      "auc_TOP2A": 0.903,
+      "auc_MKI67": 0.897
+    },
+    "KIRC": {
+      "auc": 0.985,
+      "ci95": [
+        0.96,
+        1.0
+      ],
+      "healthy_with_any_pair_pct": 37.5,
+      "healthy_mean_pairs": 1.1,
+      "tumor_mean_pairs": 13.91,
+      "auc_PLK1": 0.921,
+      "auc_TOP2A": 0.89,
+      "auc_MKI67": 0.886,
+      "p_holm": 0.0055
+    },
+    "LUAD": {
+      "auc": 0.995,
+      "ci95": [
+        0.988,
+        0.999
+      ],
+      "healthy_with_any_pair_pct": 28.8,
+      "healthy_mean_pairs": 0.75,
+      "tumor_mean_pairs": 17.01,
+      "auc_PLK1": 0.974,
+      "auc_TOP2A": 0.975,
+      "auc_MKI67": 0.928,
+      "p_holm": 0.0055
+    },
+    "THCA": {
+      "auc": 0.896,
+      "ci95": [
+        0.83,
+        0.949
+      ],
+      "healthy_with_any_pair_pct": 28.8,
+      "healthy_mean_pairs": 1.61,
+      "tumor_mean_pairs": 6.78,
+      "auc_PLK1": 0.411,
+      "auc_TOP2A": 0.537,
+      "auc_MKI67": 0.392,
+      "p_holm": 0.0055
+    },
+    "PRAD": {
+      "auc": 0.747,
+      "ci95": [
+        0.672,
+        0.817
+      ],
+      "healthy_with_any_pair_pct": 42.3,
+      "healthy_mean_pairs": 1.25,
+      "tumor_mean_pairs": 4.46,
+      "auc_PLK1": 0.721,
+      "auc_TOP2A": 0.578,
+      "auc_MKI67": 0.657,
+      "p_holm": 0.0055
+    },
+    "LUSC": {
+      "auc": 0.989,
+      "ci95": [
+        0.971,
+        0.999
+      ],
+      "healthy_with_any_pair_pct": 39.2,
+      "healthy_mean_pairs": 0.94,
+      "tumor_mean_pairs": 17.94,
+      "auc_PLK1": 0.997,
+      "auc_TOP2A": 0.994,
+      "auc_MKI67": 0.98,
+      "p_holm": 0.0055
+    },
+    "LIHC": {
+      "auc": 0.974,
+      "ci95": [
+        0.949,
+        0.993
+      ],
+      "healthy_with_any_pair_pct": 38.0,
+      "healthy_mean_pairs": 0.98,
+      "tumor_mean_pairs": 13.9,
+      "auc_PLK1": 0.952,
+      "auc_TOP2A": 0.947,
+      "auc_MKI67": 0.93,
+      "p_holm": 0.0055
+    },
+    "HNSC": {
+      "auc": 0.926,
+      "ci95": [
+        0.865,
+        0.974
+      ],
+      "healthy_with_any_pair_pct": 25.0,
+      "healthy_mean_pairs": 1.36,
+      "tumor_mean_pairs": 9.02,
+      "auc_PLK1": 0.85,
+      "auc_TOP2A": 0.731,
+      "auc_MKI67": 0.679,
+      "p_holm": 0.0055
+    },
+    "COAD": {
+      "auc": 0.986,
+      "ci95": [
+        0.968,
+        0.998
+      ],
+      "healthy_with_any_pair_pct": 41.5,
+      "healthy_mean_pairs": 1.73,
+      "tumor_mean_pairs": 14.69,
+      "auc_PLK1": 0.935,
+      "auc_TOP2A": 0.873,
+      "auc_MKI67": 0.726,
+      "p_holm": 0.0055
+    },
+    "STAD": {
+      "auc": 0.913,
+      "ci95": [
+        0.865,
+        0.955
+      ],
+      "healthy_with_any_pair_pct": 44.4,
+      "healthy_mean_pairs": 1.03,
+      "tumor_mean_pairs": 6.47,
+      "auc_PLK1": 0.832,
+      "auc_TOP2A": 0.908,
+      "auc_MKI67": 0.825,
+      "p_holm": 0.0055
+    },
+    "UCEC": {
+      "auc": 0.999,
+      "ci95": [
+        0.997,
+        1.0
+      ],
+      "healthy_with_any_pair_pct": 34.3,
+      "healthy_mean_pairs": 0.86,
+      "tumor_mean_pairs": 18.22,
+      "auc_PLK1": 0.963,
+      "auc_TOP2A": 0.934,
+      "auc_MKI67": 0.931,
+      "p_holm": 0.0055
+    },
+    "KIRP": {
+      "auc": 0.998,
+      "ci95": [
+        0.993,
+        1.0
+      ],
+      "healthy_with_any_pair_pct": 37.5,
+      "healthy_mean_pairs": 1.38,
+      "tumor_mean_pairs": 15.67,
+      "auc_PLK1": 0.818,
+      "auc_TOP2A": 0.854,
+      "auc_MKI67": 0.783,
+      "p_holm": 0.0055
+    }
+  },
+  "H3_mean_auc_difference": {
+    "PLK1": [
+      0.094,
+      0.074,
+      0.113
+    ],
+    "TOP2A": [
+      0.108,
+      0.089,
+      0.126
+    ],
+    "MKI67": [
+      0.154,
+      0.131,
+      0.175
+    ]
+  },
+  "H2_random_networks": {
+    "snt_mean_auc": 0.946,
+    "random_mean": 0.939,
+    "random_p95": 0.952,
+    "random_max": 0.96,
+    "p_value": 0.2008
+  },
+  "E1_cancer_type": {
+    "accuracy_pct": 79.8,
+    "chance_pct": 8.3,
+    "recall_pct": {
+      "BRCA": 78,
+      "KIRC": 94,
+      "LUAD": 57,
+      "THCA": 84,
+      "PRAD": 91,
+      "LUSC": 74,
+      "LIHC": 81,
+      "HNSC": 76,
+      "COAD": 79,
+      "STAD": 76,
+      "UCEC": 86,
+      "KIRP": 81
+    }
+  },
+  "E2_pct_tumors_with_pair": {
+    "MYC→CDK4": {
+      "BRCA": 38,
+      "KIRC": 6,
+      "LUAD": 9,
+      "THCA": 3,
+      "PRAD": 2,
+      "LUSC": 4,
+      "LIHC": 35,
+      "HNSC": 12,
+      "COAD": 11,
+      "STAD": 2,
+      "UCEC": 23,
+      "KIRP": 5
+    },
+    "MYC→E2F1": {
+      "BRCA": 84,
+      "KIRC": 4,
+      "LUAD": 18,
+      "THCA": 49,
+      "PRAD": 1,
+      "LUSC": 3,
+      "LIHC": 52,
+      "HNSC": 48,
+      "COAD": 7,
+      "STAD": 5,
+      "UCEC": 85,
+      "KIRP": 15
+    },
+    "MYC→CCND1": {
+      "BRCA": 39,
+      "KIRC": 1,
+      "LUAD": 4,
+      "THCA": 16,
+      "PRAD": 9,
+      "LUSC": 17,
+      "LIHC": 7,
+      "HNSC": 13,
+      "COAD": 17,
+      "STAD": 2,
+      "UCEC": 22,
+      "KIRP": 20
+    },
+    "MYC→MCM2": {
+      "BRCA": 60,
+      "KIRC": 4,
+      "LUAD": 18,
+      "THCA": 2,
+      "PRAD": 2,
+      "LUSC": 27,
+      "LIHC": 28,
+      "HNSC": 27,
+      "COAD": 18,
+      "STAD": 6,
+      "UCEC": 70,
+      "KIRP": 6
+    },
+    "MYC→MCM7": {
+      "BRCA": 41,
+      "KIRC": 0,
+      "LUAD": 8,
+      "THCA": 7,
+      "PRAD": 1,
+      "LUSC": 5,
+      "LIHC": 47,
+      "HNSC": 33,
+      "COAD": 18,
+      "STAD": 5,
+      "UCEC": 59,
+      "KIRP": 3
+    },
+    "MYC→PCNA": {
+      "BRCA": 63,
+      "KIRC": 4,
+      "LUAD": 12,
+      "THCA": 9,
+      "PRAD": 2,
+      "LUSC": 4,
+      "LIHC": 38,
+      "HNSC": 22,
+      "COAD": 29,
+      "STAD": 3,
+      "UCEC": 63,
+      "KIRP": 5
+    },
+    "MYC→TOP2A": {
+      "BRCA": 79,
+      "KIRC": 2,
+      "LUAD": 65,
+      "THCA": 4,
+      "PRAD": 1,
+      "LUSC": 28,
+      "LIHC": 66,
+      "HNSC": 11,
+      "COAD": 20,
+      "STAD": 6,
+      "UCEC": 75,
+      "KIRP": 23
+    },
+    "MYC→AURKB": {
+      "BRCA": 86,
+      "KIRC": 11,
+      "LUAD": 43,
+      "THCA": 2,
+      "PRAD": 1,
+      "LUSC": 39,
+      "LIHC": 64,
+      "HNSC": 23,
+      "COAD": 21,
+      "STAD": 1,
+      "UCEC": 78,
+      "KIRP": 24
+    },
+    "MYC→BUB1": {
+      "BRCA": 87,
+      "KIRC": 5,
+      "LUAD": 32,
+      "THCA": 1,
+      "PRAD": 2,
+      "LUSC": 18,
+      "LIHC": 62,
+      "HNSC": 11,
+      "COAD": 11,
+      "STAD": 2,
+      "UCEC": 93,
+      "KIRP": 18
+    },
+    "MYC→PLK1": {
+      "BRCA": 90,
+      "KIRC": 4,
+      "LUAD": 46,
+      "THCA": 2,
+      "PRAD": 3,
+      "LUSC": 43,
+      "LIHC": 64,
+      "HNSC": 13,
+      "COAD": 8,
+      "STAD": 1,
+      "UCEC": 95,
+      "KIRP": 9
+    },
+    "TP53→CDKN1A": {
+      "BRCA": 0,
+      "KIRC": 0,
+      "LUAD": 13,
+      "THCA": 0,
+      "PRAD": 5,
+      "LUSC": 11,
+      "LIHC": 8,
+      "HNSC": 12,
+      "COAD": 53,
+      "STAD": 17,
+      "UCEC": 4,
+      "KIRP": 2
+    },
+    "TP53→MDM2": {
+      "BRCA": 14,
+      "KIRC": 2,
+      "LUAD": 42,
+      "THCA": 22,
+      "PRAD": 8,
+      "LUSC": 49,
+      "LIHC": 28,
+      "HNSC": 27,
+      "COAD": 56,
+      "STAD": 36,
+      "UCEC": 32,
+      "KIRP": 9
+    },
+    "TP53→BAX": {
+      "BRCA": 41,
+      "KIRC": 15,
+      "LUAD": 34,
+      "THCA": 14,
+      "PRAD": 22,
+      "LUSC": 27,
+      "LIHC": 34,
+      "HNSC": 34,
+      "COAD": 24,
+      "STAD": 8,
+      "UCEC": 13,
+      "KIRP": 48
+    },
+    "TP53→PUMA": {
+      "BRCA": 26,
+      "KIRC": 31,
+      "LUAD": 30,
+      "THCA": 38,
+      "PRAD": 1,
+      "LUSC": 11,
+      "LIHC": 26,
+      "HNSC": 12,
+      "COAD": 15,
+      "STAD": 6,
+      "UCEC": 8,
+      "KIRP": 56
+    },
+    "TP53→GADD45A": {
+      "BRCA": 6,
+      "KIRC": 11,
+      "LUAD": 9,
+      "THCA": 0,
+      "PRAD": 1,
+      "LUSC": 6,
+      "LIHC": 33,
+      "HNSC": 3,
+      "COAD": 21,
+      "STAD": 15,
+      "UCEC": 5,
+      "KIRP": 18
+    },
+    "TP53→TIGAR": {
+      "BRCA": 6,
+      "KIRC": 8,
+      "LUAD": 43,
+      "THCA": 0,
+      "PRAD": 5,
+      "LUSC": 60,
+      "LIHC": 16,
+      "HNSC": 16,
+      "COAD": 30,
+      "STAD": 5,
+      "UCEC": 3,
+      "KIRP": 17
+    },
+    "TP53→DDB2": {
+      "BRCA": 31,
+      "KIRC": 81,
+      "LUAD": 52,
+      "THCA": 35,
+      "PRAD": 3,
+      "LUSC": 45,
+      "LIHC": 31,
+      "HNSC": 25,
+      "COAD": 33,
+      "STAD": 25,
+      "UCEC": 22,
+      "KIRP": 64
+    },
+    "TP53→SESN1": {
+      "BRCA": 12,
+      "KIRC": 8,
+      "LUAD": 83,
+      "THCA": 4,
+      "PRAD": 5,
+      "LUSC": 60,
+      "LIHC": 21,
+      "HNSC": 3,
+      "COAD": 46,
+      "STAD": 14,
+      "UCEC": 19,
+      "KIRP": 23
+    },
+    "BRCA1→RAD51": {
+      "BRCA": 47,
+      "KIRC": 18,
+      "LUAD": 14,
+      "THCA": 0,
+      "PRAD": 16,
+      "LUSC": 41,
+      "LIHC": 8,
+      "HNSC": 6,
+      "COAD": 16,
+      "STAD": 1,
+      "UCEC": 24,
+      "KIRP": 21
+    },
+    "BRCA1→FANCD2": {
+      "BRCA": 3,
+      "KIRC": 13,
+      "LUAD": 15,
+      "THCA": 0,
+      "PRAD": 8,
+      "LUSC": 6,
+      "LIHC": 3,
+      "HNSC": 2,
+      "COAD": 5,
+      "STAD": 2,
+      "UCEC": 8,
+      "KIRP": 9
+    },
+    "BRCA1→RPA1": {
+      "BRCA": 51,
+      "KIRC": 14,
+      "LUAD": 62,
+      "THCA": 1,
+      "PRAD": 13,
+      "LUSC": 57,
+      "LIHC": 2,
+      "HNSC": 24,
+      "COAD": 51,
+      "STAD": 58,
+      "UCEC": 55,
+      "KIRP": 61
+    },
+    "BRCA1→RFC1": {
+      "BRCA": 68,
+      "KIRC": 24,
+      "LUAD": 71,
+      "THCA": 1,
+      "PRAD": 6,
+      "LUSC": 91,
+      "LIHC": 1,
+      "HNSC": 14,
+      "COAD": 45,
+      "STAD": 54,
+      "UCEC": 68,
+      "KIRP": 79
+    },
+    "EGFR→GRB2": {
+      "BRCA": 85,
+      "KIRC": 47,
+      "LUAD": 21,
+      "THCA": 2,
+      "PRAD": 11,
+      "LUSC": 45,
+      "LIHC": 38,
+      "HNSC": 18,
+      "COAD": 23,
+      "STAD": 6,
+      "UCEC": 42,
+      "KIRP": 39
+    },
+    "EGFR→SOS1": {
+      "BRCA": 84,
+      "KIRC": 35,
+      "LUAD": 53,
+      "THCA": 49,
+      "PRAD": 1,
+      "LUSC": 38,
+      "LIHC": 32,
+      "HNSC": 20,
+      "COAD": 20,
+      "STAD": 10,
+      "UCEC": 31,
+      "KIRP": 29
+    },
+    "EGFR→PIK3CA": {
+      "BRCA": 84,
+      "KIRC": 71,
+      "LUAD": 42,
+      "THCA": 17,
+      "PRAD": 2,
+      "LUSC": 36,
+      "LIHC": 43,
+      "HNSC": 18,
+      "COAD": 11,
+      "STAD": 14,
+      "UCEC": 18,
+      "KIRP": 27
+    },
+    "EGFR→AKT1": {
+      "BRCA": 83,
+      "KIRC": 45,
+      "LUAD": 39,
+      "THCA": 11,
+      "PRAD": 25,
+      "LUSC": 42,
+      "LIHC": 21,
+      "HNSC": 17,
+      "COAD": 28,
+      "STAD": 5,
+      "UCEC": 54,
+      "KIRP": 35
+    },
+    "EGFR→STAT3": {
+      "BRCA": 83,
+      "KIRC": 72,
+      "LUAD": 44,
+      "THCA": 6,
+      "PRAD": 8,
+      "LUSC": 58,
+      "LIHC": 18,
+      "HNSC": 13,
+      "COAD": 19,
+      "STAD": 9,
+      "UCEC": 24,
+      "KIRP": 26
+    },
+    "EGFR→ERK2": {
+      "BRCA": 81,
+      "KIRC": 54,
+      "LUAD": 42,
+      "THCA": 11,
+      "PRAD": 3,
+      "LUSC": 46,
+      "LIHC": 41,
+      "HNSC": 25,
+      "COAD": 28,
+      "STAD": 11,
+      "UCEC": 31,
+      "KIRP": 45
+    },
+    "PIK3CA→MTOR": {
+      "BRCA": 9,
+      "KIRC": 11,
+      "LUAD": 53,
+      "THCA": 2,
+      "PRAD": 19,
+      "LUSC": 44,
+      "LIHC": 12,
+      "HNSC": 38,
+      "COAD": 22,
+      "STAD": 11,
+      "UCEC": 35,
+      "KIRP": 10
+    },
+    "PIK3CA→AKT1": {
+      "BRCA": 26,
+      "KIRC": 8,
+      "LUAD": 24,
+      "THCA": 1,
+      "PRAD": 10,
+      "LUSC": 28,
+      "LIHC": 9,
+      "HNSC": 9,
+      "COAD": 35,
+      "STAD": 9,
+      "UCEC": 33,
+      "KIRP": 12
+    },
+    "PIK3CA→S6K1": {
+      "BRCA": 36,
+      "KIRC": 41,
+      "LUAD": 66,
+      "THCA": 7,
+      "PRAD": 21,
+      "LUSC": 35,
+      "LIHC": 26,
+      "HNSC": 35,
+      "COAD": 26,
+      "STAD": 15,
+      "UCEC": 13,
+      "KIRP": 53
+    },
+    "PIK3CA→4EBP1": {
+      "BRCA": 36,
+      "KIRC": 62,
+      "LUAD": 41,
+      "THCA": 4,
+      "PRAD": 15,
+      "LUSC": 44,
+      "LIHC": 13,
+      "HNSC": 4,
+      "COAD": 64,
+      "STAD": 1,
+      "UCEC": 48,
+      "KIRP": 54
+    },
+    "KRAS→RAF1": {
+      "BRCA": 43,
+      "KIRC": 21,
+      "LUAD": 53,
+      "THCA": 7,
+      "PRAD": 7,
+      "LUSC": 62,
+      "LIHC": 19,
+      "HNSC": 10,
+      "COAD": 32,
+      "STAD": 57,
+      "UCEC": 21,
+      "KIRP": 41
+    },
+    "KRAS→MEK1": {
+      "BRCA": 7,
+      "KIRC": 13,
+      "LUAD": 28,
+      "THCA": 8,
+      "PRAD": 17,
+      "LUSC": 34,
+      "LIHC": 6,
+      "HNSC": 11,
+      "COAD": 56,
+      "STAD": 39,
+      "UCEC": 20,
+      "KIRP": 35
+    },
+    "KRAS→ERK1": {
+      "BRCA": 19,
+      "KIRC": 23,
+      "LUAD": 38,
+      "THCA": 5,
+      "PRAD": 15,
+      "LUSC": 64,
+      "LIHC": 23,
+      "HNSC": 15,
+      "COAD": 37,
+      "STAD": 29,
+      "UCEC": 41,
+      "KIRP": 19
+    },
+    "NRAS→RAF1": {
+      "BRCA": 24,
+      "KIRC": 38,
+      "LUAD": 20,
+      "THCA": 4,
+      "PRAD": 14,
+      "LUSC": 56,
+      "LIHC": 20,
+      "HNSC": 20,
+      "COAD": 11,
+      "STAD": 11,
+      "UCEC": 32,
+      "KIRP": 30
+    },
+    "BRAF→MEK1": {
+      "BRCA": 0,
+      "KIRC": 7,
+      "LUAD": 13,
+      "THCA": 13,
+      "PRAD": 9,
+      "LUSC": 29,
+      "LIHC": 15,
+      "HNSC": 11,
+      "COAD": 21,
+      "STAD": 1,
+      "UCEC": 39,
+      "KIRP": 51
+    },
+    "BRAF→MEK2": {
+      "BRCA": 14,
+      "KIRC": 17,
+      "LUAD": 7,
+      "THCA": 7,
+      "PRAD": 18,
+      "LUSC": 21,
+      "LIHC": 22,
+      "HNSC": 9,
+      "COAD": 24,
+      "STAD": 2,
+      "UCEC": 23,
+      "KIRP": 31
+    },
+    "PTEN→AKT1": {
+      "BRCA": 24,
+      "KIRC": 7,
+      "LUAD": 29,
+      "THCA": 2,
+      "PRAD": 11,
+      "LUSC": 25,
+      "LIHC": 20,
+      "HNSC": 7,
+      "COAD": 31,
+      "STAD": 6,
+      "UCEC": 65,
+      "KIRP": 11
+    },
+    "PTEN→MTOR": {
+      "BRCA": 8,
+      "KIRC": 19,
+      "LUAD": 34,
+      "THCA": 5,
+      "PRAD": 12,
+      "LUSC": 51,
+      "LIHC": 21,
+      "HNSC": 8,
+      "COAD": 28,
+      "STAD": 13,
+      "UCEC": 67,
+      "KIRP": 9
+    },
+    "RB1→E2F1": {
+      "BRCA": 56,
+      "KIRC": 39,
+      "LUAD": 59,
+      "THCA": 28,
+      "PRAD": 29,
+      "LUSC": 54,
+      "LIHC": 62,
+      "HNSC": 37,
+      "COAD": 52,
+      "STAD": 15,
+      "UCEC": 47,
+      "KIRP": 77
+    },
+    "RB1→CCND1": {
+      "BRCA": 24,
+      "KIRC": 75,
+      "LUAD": 16,
+      "THCA": 63,
+      "PRAD": 1,
+      "LUSC": 36,
+      "LIHC": 22,
+      "HNSC": 16,
+      "COAD": 53,
+      "STAD": 2,
+      "UCEC": 5,
+      "KIRP": 31
+    },
+    "VHL→HIF1A": {
+      "BRCA": 37,
+      "KIRC": 4,
+      "LUAD": 6,
+      "THCA": 9,
+      "PRAD": 11,
+      "LUSC": 8,
+      "LIHC": 16,
+      "HNSC": 23,
+      "COAD": 36,
+      "STAD": 5,
+      "UCEC": 8,
+      "KIRP": 13
+    },
+    "VHL→VEGFA": {
+      "BRCA": 8,
+      "KIRC": 93,
+      "LUAD": 24,
+      "THCA": 11,
+      "PRAD": 1,
+      "LUSC": 12,
+      "LIHC": 20,
+      "HNSC": 13,
+      "COAD": 34,
+      "STAD": 10,
+      "UCEC": 0,
+      "KIRP": 59
+    },
+    "CDKN2A→CDK4": {
+      "BRCA": 23,
+      "KIRC": 92,
+      "LUAD": 48,
+      "THCA": 26,
+      "PRAD": 6,
+      "LUSC": 78,
+      "LIHC": 49,
+      "HNSC": 32,
+      "COAD": 28,
+      "STAD": 30,
+      "UCEC": 54,
+      "KIRP": 76
+    },
+    "CDKN2A→CDK6": {
+      "BRCA": 43,
+      "KIRC": 90,
+      "LUAD": 68,
+      "THCA": 52,
+      "PRAD": 12,
+      "LUSC": 70,
+      "LIHC": 59,
+      "HNSC": 35,
+      "COAD": 43,
+      "STAD": 24,
+      "UCEC": 73,
+      "KIRP": 73
+    },
+    "APC→CTNNB1": {
+      "BRCA": 3,
+      "KIRC": 12,
+      "LUAD": 29,
+      "THCA": 66,
+      "PRAD": 13,
+      "LUSC": 11,
+      "LIHC": 21,
+      "HNSC": 13,
+      "COAD": 77,
+      "STAD": 14,
+      "UCEC": 10,
+      "KIRP": 20
+    },
+    "APC→TCF4": {
+      "BRCA": 11,
+      "KIRC": 50,
+      "LUAD": 19,
+      "THCA": 11,
+      "PRAD": 9,
+      "LUSC": 15,
+      "LIHC": 15,
+      "HNSC": 7,
+      "COAD": 15,
+      "STAD": 2,
+      "UCEC": 42,
+      "KIRP": 56
+    },
+    "SMAD4→TGFb1": {
+      "BRCA": 25,
+      "KIRC": 57,
+      "LUAD": 15,
+      "THCA": 16,
+      "PRAD": 0,
+      "LUSC": 20,
+      "LIHC": 23,
+      "HNSC": 35,
+      "COAD": 41,
+      "STAD": 5,
+      "UCEC": 10,
+      "KIRP": 20
+    },
+    "SMAD4→TGFb2": {
+      "BRCA": 23,
+      "KIRC": 9,
+      "LUAD": 46,
+      "THCA": 14,
+      "PRAD": 6,
+      "LUSC": 58,
+      "LIHC": 17,
+      "HNSC": 2,
+      "COAD": 9,
+      "STAD": 16,
+      "UCEC": 15,
+      "KIRP": 40
+    }
+  },
+  "E3_healthy_with_breast_reference": {
+    "KIRC": {
+      "mean_pairs": 10.07,
+      "with_any_pair_pct": 100.0
+    },
+    "LUAD": {
+      "mean_pairs": 5.92,
+      "with_any_pair_pct": 100.0
+    },
+    "THCA": {
+      "mean_pairs": 10.05,
+      "with_any_pair_pct": 100.0
+    },
+    "PRAD": {
+      "mean_pairs": 6.56,
+      "with_any_pair_pct": 98.1
+    },
+    "LUSC": {
+      "mean_pairs": 5.41,
+      "with_any_pair_pct": 100.0
+    },
+    "LIHC": {
+      "mean_pairs": 11.3,
+      "with_any_pair_pct": 100.0
+    },
+    "HNSC": {
+      "mean_pairs": 7.91,
+      "with_any_pair_pct": 97.7
+    },
+    "COAD": {
+      "mean_pairs": 14.66,
+      "with_any_pair_pct": 100.0
+    },
+    "STAD": {
+      "mean_pairs": 11.17,
+      "with_any_pair_pct": 100.0
+    },
+    "UCEC": {
+      "mean_pairs": 5.31,
+      "with_any_pair_pct": 91.4
+    },
+    "KIRP": {
+      "mean_pairs": 9.81,
+      "with_any_pair_pct": 100.0
+    }
+  },
+  "E4_variation_between_patients": {
+    "BRCA": {
+      "cut_pairs": 8,
+      "healthy_above_cut_pct": 4.4,
+      "tumor_detected_pct": 96.0,
+      "tumor": {
+        "mean": 19.7,
+        "min": 2.2,
+        "q1": 16.8,
+        "median": 20.0,
+        "q3": 23.0,
+        "max": 35.4
+      },
+      "healthy": {
+        "mean": 1.1,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 19.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 16,
+            "median_pairs": 20.700000000000003,
+            "detected_pct": 94
+          },
+          "II": {
+            "n": 61,
+            "median_pairs": 20.0,
+            "detected_pct": 95
+          },
+          "III": {
+            "n": 20,
+            "median_pairs": 18.8,
+            "detected_pct": 100
+          },
+          "IV": {
+            "n": 1,
+            "median_pairs": 35.4,
+            "detected_pct": 100
+          },
+          "None": {
+            "n": 2,
+            "median_pairs": 19.7,
+            "detected_pct": 100
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 98,
+            "median_pairs": 19.9,
+            "detected_pct": 96
+          },
+          "male": {
+            "n": 2,
+            "median_pairs": 30.2,
+            "detected_pct": 100
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 45,
+            "median_pairs": 20.6,
+            "detected_pct": 96
+          },
+          "65+": {
+            "n": 31,
+            "median_pairs": 19.4,
+            "detected_pct": 97
+          },
+          "<50": {
+            "n": 24,
+            "median_pairs": 19.1,
+            "detected_pct": 96
+          }
+        },
+        "race": {
+          "None": {
+            "n": 9,
+            "median_pairs": 19.0,
+            "detected_pct": 100
+          },
+          "asian": {
+            "n": 7,
+            "median_pairs": 22.6,
+            "detected_pct": 100
+          },
+          "black or african american": {
+            "n": 20,
+            "median_pairs": 23.1,
+            "detected_pct": 90
+          },
+          "white": {
+            "n": 64,
+            "median_pairs": 19.4,
+            "detected_pct": 97
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 18,
+            "median_pairs": 21.3,
+            "detected_pct": 94
+          },
+          "hispanic or latino": {
+            "n": 3,
+            "median_pairs": 21.6,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 79,
+            "median_pairs": 19.8,
+            "detected_pct": 96
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 20,
+            "median_pairs": 0.0,
+            "detected_pct": 10
+          },
+          "II": {
+            "n": 65,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          },
+          "III": {
+            "n": 25,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          },
+          "IV": {
+            "n": 2,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 1,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 112,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          },
+          "male": {
+            "n": 1,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 43,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          },
+          "65+": {
+            "n": 31,
+            "median_pairs": 0.0,
+            "detected_pct": 10
+          },
+          "<50": {
+            "n": 39,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "None": {
+            "n": 1,
+            "median_pairs": 11.0,
+            "detected_pct": 100
+          },
+          "asian": {
+            "n": 1,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 6,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 105,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 26,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          },
+          "not hispanic or latino": {
+            "n": 87,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          }
+        }
+      }
+    },
+    "KIRC": {
+      "cut_pairs": 5,
+      "healthy_above_cut_pct": 4.2,
+      "tumor_detected_pct": 99.0,
+      "tumor": {
+        "mean": 13.9,
+        "min": 4.2,
+        "q1": 11.0,
+        "median": 13.7,
+        "q3": 17.0,
+        "max": 25.2
+      },
+      "healthy": {
+        "mean": 1.1,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 19.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 54,
+            "median_pairs": 12.8,
+            "detected_pct": 98
+          },
+          "II": {
+            "n": 7,
+            "median_pairs": 12.4,
+            "detected_pct": 100
+          },
+          "III": {
+            "n": 21,
+            "median_pairs": 14.8,
+            "detected_pct": 100
+          },
+          "IV": {
+            "n": 18,
+            "median_pairs": 16.4,
+            "detected_pct": 100
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 33,
+            "median_pairs": 11.8,
+            "detected_pct": 97
+          },
+          "male": {
+            "n": 67,
+            "median_pairs": 14.0,
+            "detected_pct": 100
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 41,
+            "median_pairs": 13.6,
+            "detected_pct": 100
+          },
+          "65+": {
+            "n": 32,
+            "median_pairs": 14.1,
+            "detected_pct": 97
+          },
+          "<50": {
+            "n": 27,
+            "median_pairs": 13.2,
+            "detected_pct": 100
+          }
+        },
+        "race": {
+          "asian": {
+            "n": 3,
+            "median_pairs": 13.2,
+            "detected_pct": 100
+          },
+          "black or african american": {
+            "n": 10,
+            "median_pairs": 12.2,
+            "detected_pct": 90
+          },
+          "white": {
+            "n": 87,
+            "median_pairs": 13.8,
+            "detected_pct": 100
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 29,
+            "median_pairs": 12.4,
+            "detected_pct": 100
+          },
+          "hispanic or latino": {
+            "n": 2,
+            "median_pairs": 7.5,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 69,
+            "median_pairs": 14.2,
+            "detected_pct": 99
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 25,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          },
+          "II": {
+            "n": 11,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "III": {
+            "n": 16,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 20,
+            "median_pairs": 1.0,
+            "detected_pct": 10
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 20,
+            "median_pairs": 0.5,
+            "detected_pct": 10
+          },
+          "male": {
+            "n": 52,
+            "median_pairs": 0.0,
+            "detected_pct": 2
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 32,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          },
+          "65+": {
+            "n": 31,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "<50": {
+            "n": 9,
+            "median_pairs": 0.0,
+            "detected_pct": 22
+          }
+        },
+        "race": {
+          "None": {
+            "n": 3,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 2,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 67,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 14,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "hispanic or latino": {
+            "n": 3,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 55,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          }
+        }
+      }
+    },
+    "LUAD": {
+      "cut_pairs": 5,
+      "healthy_above_cut_pct": 3.4,
+      "tumor_detected_pct": 97.0,
+      "tumor": {
+        "mean": 17.0,
+        "min": 1.8,
+        "q1": 12.8,
+        "median": 17.3,
+        "q3": 20.9,
+        "max": 38.2
+      },
+      "healthy": {
+        "mean": 0.7,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 8.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 49,
+            "median_pairs": 16.0,
+            "detected_pct": 96
+          },
+          "II": {
+            "n": 23,
+            "median_pairs": 19.0,
+            "detected_pct": 96
+          },
+          "III": {
+            "n": 23,
+            "median_pairs": 16.2,
+            "detected_pct": 100
+          },
+          "IV": {
+            "n": 4,
+            "median_pairs": 18.9,
+            "detected_pct": 100
+          },
+          "None": {
+            "n": 1,
+            "median_pairs": 11.8,
+            "detected_pct": 100
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 50,
+            "median_pairs": 15.0,
+            "detected_pct": 100
+          },
+          "male": {
+            "n": 50,
+            "median_pairs": 17.700000000000003,
+            "detected_pct": 94
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 43,
+            "median_pairs": 19.0,
+            "detected_pct": 100
+          },
+          "65+": {
+            "n": 49,
+            "median_pairs": 16.0,
+            "detected_pct": 96
+          },
+          "<50": {
+            "n": 3,
+            "median_pairs": 24.0,
+            "detected_pct": 100
+          },
+          "None": {
+            "n": 5,
+            "median_pairs": 14.2,
+            "detected_pct": 80
+          }
+        },
+        "race": {
+          "None": {
+            "n": 13,
+            "median_pairs": 16.2,
+            "detected_pct": 92
+          },
+          "american indian or alaska native": {
+            "n": 1,
+            "median_pairs": 16.4,
+            "detected_pct": 100
+          },
+          "black or african american": {
+            "n": 10,
+            "median_pairs": 18.9,
+            "detected_pct": 90
+          },
+          "white": {
+            "n": 76,
+            "median_pairs": 17.6,
+            "detected_pct": 99
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 26,
+            "median_pairs": 18.4,
+            "detected_pct": 96
+          },
+          "hispanic or latino": {
+            "n": 2,
+            "median_pairs": 16.2,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 72,
+            "median_pairs": 16.4,
+            "detected_pct": 97
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 31,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          },
+          "II": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          },
+          "III": {
+            "n": 13,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 2,
+            "median_pairs": 2.0,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 1,
+            "median_pairs": 3.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 34,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          },
+          "male": {
+            "n": 25,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 23,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          },
+          "65+": {
+            "n": 32,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          },
+          "<50": {
+            "n": 4,
+            "median_pairs": 1.5,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "black or african american": {
+            "n": 4,
+            "median_pairs": 0.5,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 55,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 14,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 45,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        }
+      }
+    },
+    "THCA": {
+      "cut_pairs": 14,
+      "healthy_above_cut_pct": 3.4,
+      "tumor_detected_pct": 4.0,
+      "tumor": {
+        "mean": 6.8,
+        "min": 0.4,
+        "q1": 4.0,
+        "median": 6.6,
+        "q3": 9.2,
+        "max": 23.2
+      },
+      "healthy": {
+        "mean": 1.6,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 21.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 57,
+            "median_pairs": 6.6,
+            "detected_pct": 4
+          },
+          "II": {
+            "n": 12,
+            "median_pairs": 7.6,
+            "detected_pct": 8
+          },
+          "III": {
+            "n": 22,
+            "median_pairs": 6.8,
+            "detected_pct": 5
+          },
+          "IV": {
+            "n": 9,
+            "median_pairs": 5.8,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 72,
+            "median_pairs": 6.6,
+            "detected_pct": 3
+          },
+          "male": {
+            "n": 28,
+            "median_pairs": 6.699999999999999,
+            "detected_pct": 7
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 39,
+            "median_pairs": 6.2,
+            "detected_pct": 5
+          },
+          "65+": {
+            "n": 12,
+            "median_pairs": 6.2,
+            "detected_pct": 0
+          },
+          "<50": {
+            "n": 49,
+            "median_pairs": 6.8,
+            "detected_pct": 4
+          }
+        },
+        "race": {
+          "None": {
+            "n": 23,
+            "median_pairs": 5.2,
+            "detected_pct": 0
+          },
+          "asian": {
+            "n": 12,
+            "median_pairs": 7.4,
+            "detected_pct": 8
+          },
+          "black or african american": {
+            "n": 2,
+            "median_pairs": 4.2,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 63,
+            "median_pairs": 6.8,
+            "detected_pct": 5
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 25,
+            "median_pairs": 5.6,
+            "detected_pct": 4
+          },
+          "hispanic or latino": {
+            "n": 8,
+            "median_pairs": 7.1,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 67,
+            "median_pairs": 6.8,
+            "detected_pct": 4
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 36,
+            "median_pairs": 0.0,
+            "detected_pct": 6
+          },
+          "II": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "III": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 4,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 42,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          },
+          "male": {
+            "n": 17,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 11,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "65+": {
+            "n": 10,
+            "median_pairs": 0.0,
+            "detected_pct": 10
+          },
+          "<50": {
+            "n": 38,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          }
+        },
+        "race": {
+          "None": {
+            "n": 8,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "asian": {
+            "n": 3,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 5,
+            "median_pairs": 2.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 43,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 11,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "hispanic or latino": {
+            "n": 4,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 44,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          }
+        }
+      }
+    },
+    "PRAD": {
+      "cut_pairs": 8,
+      "healthy_above_cut_pct": 3.8,
+      "tumor_detected_pct": 18.0,
+      "tumor": {
+        "mean": 4.5,
+        "min": 0.0,
+        "q1": 0.8,
+        "median": 3.2,
+        "q3": 6.8,
+        "max": 19.8
+      },
+      "healthy": {
+        "mean": 1.2,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.2,
+        "max": 11.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 1,
+            "median_pairs": 2.6,
+            "detected_pct": 0
+          },
+          "III": {
+            "n": 1,
+            "median_pairs": 1.2,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 98,
+            "median_pairs": 3.2,
+            "detected_pct": 18
+          }
+        },
+        "sex": {
+          "male": {
+            "n": 100,
+            "median_pairs": 3.2,
+            "detected_pct": 18
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 63,
+            "median_pairs": 3.2,
+            "detected_pct": 17
+          },
+          "65+": {
+            "n": 30,
+            "median_pairs": 4.0,
+            "detected_pct": 20
+          },
+          "<50": {
+            "n": 7,
+            "median_pairs": 1.2,
+            "detected_pct": 14
+          }
+        },
+        "race": {
+          "None": {
+            "n": 2,
+            "median_pairs": 9.9,
+            "detected_pct": 50
+          },
+          "asian": {
+            "n": 3,
+            "median_pairs": 11.6,
+            "detected_pct": 67
+          },
+          "black or african american": {
+            "n": 15,
+            "median_pairs": 3.0,
+            "detected_pct": 7
+          },
+          "white": {
+            "n": 80,
+            "median_pairs": 3.2,
+            "detected_pct": 18
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 20,
+            "median_pairs": 5.6,
+            "detected_pct": 20
+          },
+          "hispanic or latino": {
+            "n": 1,
+            "median_pairs": 19.8,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 79,
+            "median_pairs": 2.6,
+            "detected_pct": 16
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "None": {
+            "n": 52,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "sex": {
+          "male": {
+            "n": 52,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 30,
+            "median_pairs": 0.0,
+            "detected_pct": 3
+          },
+          "65+": {
+            "n": 18,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "<50": {
+            "n": 4,
+            "median_pairs": 2.0,
+            "detected_pct": 25
+          }
+        },
+        "race": {
+          "None": {
+            "n": 1,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 44,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 2,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 50,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        }
+      }
+    },
+    "LUSC": {
+      "cut_pairs": 8,
+      "healthy_above_cut_pct": 2.0,
+      "tumor_detected_pct": 93.0,
+      "tumor": {
+        "mean": 17.9,
+        "min": 0.0,
+        "q1": 14.1,
+        "median": 18.4,
+        "q3": 22.3,
+        "max": 35.0
+      },
+      "healthy": {
+        "mean": 0.9,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 8.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 49,
+            "median_pairs": 18.8,
+            "detected_pct": 90
+          },
+          "II": {
+            "n": 28,
+            "median_pairs": 19.3,
+            "detected_pct": 96
+          },
+          "III": {
+            "n": 21,
+            "median_pairs": 17.6,
+            "detected_pct": 95
+          },
+          "None": {
+            "n": 2,
+            "median_pairs": 19.6,
+            "detected_pct": 100
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 30,
+            "median_pairs": 17.4,
+            "detected_pct": 93
+          },
+          "male": {
+            "n": 70,
+            "median_pairs": 18.8,
+            "detected_pct": 93
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 29,
+            "median_pairs": 17.8,
+            "detected_pct": 93
+          },
+          "65+": {
+            "n": 64,
+            "median_pairs": 18.8,
+            "detected_pct": 95
+          },
+          "<50": {
+            "n": 4,
+            "median_pairs": 15.2,
+            "detected_pct": 75
+          },
+          "None": {
+            "n": 3,
+            "median_pairs": 19.0,
+            "detected_pct": 67
+          }
+        },
+        "race": {
+          "None": {
+            "n": 25,
+            "median_pairs": 19.0,
+            "detected_pct": 92
+          },
+          "black or african american": {
+            "n": 6,
+            "median_pairs": 21.3,
+            "detected_pct": 100
+          },
+          "white": {
+            "n": 69,
+            "median_pairs": 17.8,
+            "detected_pct": 93
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 40,
+            "median_pairs": 18.9,
+            "detected_pct": 92
+          },
+          "hispanic or latino": {
+            "n": 1,
+            "median_pairs": 12.2,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 59,
+            "median_pairs": 18.2,
+            "detected_pct": 93
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 27,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "II": {
+            "n": 17,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "III": {
+            "n": 6,
+            "median_pairs": 0.5,
+            "detected_pct": 17
+          },
+          "IV": {
+            "n": 1,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 14,
+            "median_pairs": 0.0,
+            "detected_pct": 7
+          },
+          "male": {
+            "n": 37,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 16,
+            "median_pairs": 0.5,
+            "detected_pct": 6
+          },
+          "65+": {
+            "n": 34,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "<50": {
+            "n": 1,
+            "median_pairs": 2.0,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "None": {
+            "n": 5,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 4,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 42,
+            "median_pairs": 0.0,
+            "detected_pct": 2
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 21,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          },
+          "not hispanic or latino": {
+            "n": 30,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        }
+      }
+    },
+    "LIHC": {
+      "cut_pairs": 7,
+      "healthy_above_cut_pct": 4.0,
+      "tumor_detected_pct": 78.0,
+      "tumor": {
+        "mean": 13.9,
+        "min": 0.6,
+        "q1": 7.4,
+        "median": 15.0,
+        "q3": 19.0,
+        "max": 29.8
+      },
+      "healthy": {
+        "mean": 1.0,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 10.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 45,
+            "median_pairs": 13.6,
+            "detected_pct": 76
+          },
+          "II": {
+            "n": 23,
+            "median_pairs": 17.0,
+            "detected_pct": 87
+          },
+          "III": {
+            "n": 22,
+            "median_pairs": 16.4,
+            "detected_pct": 77
+          },
+          "IV": {
+            "n": 3,
+            "median_pairs": 17.8,
+            "detected_pct": 67
+          },
+          "None": {
+            "n": 7,
+            "median_pairs": 12.2,
+            "detected_pct": 71
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 33,
+            "median_pairs": 17.0,
+            "detected_pct": 85
+          },
+          "male": {
+            "n": 67,
+            "median_pairs": 13.6,
+            "detected_pct": 75
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 42,
+            "median_pairs": 14.399999999999999,
+            "detected_pct": 79
+          },
+          "65+": {
+            "n": 35,
+            "median_pairs": 12.6,
+            "detected_pct": 77
+          },
+          "<50": {
+            "n": 23,
+            "median_pairs": 17.6,
+            "detected_pct": 78
+          }
+        },
+        "race": {
+          "None": {
+            "n": 1,
+            "median_pairs": 12.2,
+            "detected_pct": 100
+          },
+          "american indian or alaska native": {
+            "n": 1,
+            "median_pairs": 14.6,
+            "detected_pct": 100
+          },
+          "asian": {
+            "n": 45,
+            "median_pairs": 14.6,
+            "detected_pct": 78
+          },
+          "black or african american": {
+            "n": 5,
+            "median_pairs": 16.6,
+            "detected_pct": 100
+          },
+          "white": {
+            "n": 48,
+            "median_pairs": 15.7,
+            "detected_pct": 75
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 5,
+            "median_pairs": 14.6,
+            "detected_pct": 80
+          },
+          "hispanic or latino": {
+            "n": 4,
+            "median_pairs": 20.0,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 91,
+            "median_pairs": 14.6,
+            "detected_pct": 77
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 18,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "II": {
+            "n": 11,
+            "median_pairs": 0.0,
+            "detected_pct": 18
+          },
+          "III": {
+            "n": 12,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 1,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 8,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 22,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          },
+          "male": {
+            "n": 28,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 10,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "65+": {
+            "n": 30,
+            "median_pairs": 0.0,
+            "detected_pct": 7
+          },
+          "<50": {
+            "n": 10,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "None": {
+            "n": 3,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "asian": {
+            "n": 6,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 34,
+            "median_pairs": 0.0,
+            "detected_pct": 6
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 5,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 45,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        }
+      }
+    },
+    "HNSC": {
+      "cut_pairs": 12,
+      "healthy_above_cut_pct": 4.5,
+      "tumor_detected_pct": 27.0,
+      "tumor": {
+        "mean": 9.0,
+        "min": 0.0,
+        "q1": 5.0,
+        "median": 8.1,
+        "q3": 12.8,
+        "max": 24.8
+      },
+      "healthy": {
+        "mean": 1.4,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 0.2,
+        "max": 13.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 4,
+            "median_pairs": 5.9,
+            "detected_pct": 25
+          },
+          "II": {
+            "n": 10,
+            "median_pairs": 4.9,
+            "detected_pct": 20
+          },
+          "III": {
+            "n": 15,
+            "median_pairs": 7.6,
+            "detected_pct": 20
+          },
+          "IV": {
+            "n": 54,
+            "median_pairs": 7.300000000000001,
+            "detected_pct": 22
+          },
+          "None": {
+            "n": 17,
+            "median_pairs": 12.0,
+            "detected_pct": 53
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 21,
+            "median_pairs": 7.2,
+            "detected_pct": 10
+          },
+          "male": {
+            "n": 79,
+            "median_pairs": 8.2,
+            "detected_pct": 32
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 48,
+            "median_pairs": 10.1,
+            "detected_pct": 40
+          },
+          "65+": {
+            "n": 35,
+            "median_pairs": 7.6,
+            "detected_pct": 17
+          },
+          "<50": {
+            "n": 17,
+            "median_pairs": 5.0,
+            "detected_pct": 12
+          }
+        },
+        "race": {
+          "None": {
+            "n": 3,
+            "median_pairs": 5.6,
+            "detected_pct": 0
+          },
+          "asian": {
+            "n": 3,
+            "median_pairs": 4.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 15,
+            "median_pairs": 10.0,
+            "detected_pct": 27
+          },
+          "white": {
+            "n": 79,
+            "median_pairs": 8.4,
+            "detected_pct": 29
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 7,
+            "median_pairs": 8.4,
+            "detected_pct": 29
+          },
+          "hispanic or latino": {
+            "n": 5,
+            "median_pairs": 4.6,
+            "detected_pct": 20
+          },
+          "not hispanic or latino": {
+            "n": 88,
+            "median_pairs": 8.1,
+            "detected_pct": 27
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 2,
+            "median_pairs": 6.5,
+            "detected_pct": 50
+          },
+          "II": {
+            "n": 16,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "III": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 17,
+            "median_pairs": 0.0,
+            "detected_pct": 6
+          },
+          "None": {
+            "n": 2,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 14,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "male": {
+            "n": 30,
+            "median_pairs": 0.0,
+            "detected_pct": 7
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 16,
+            "median_pairs": 0.0,
+            "detected_pct": 12
+          },
+          "65+": {
+            "n": 20,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "<50": {
+            "n": 8,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "None": {
+            "n": 1,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "asian": {
+            "n": 1,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 2,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 40,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 3,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "hispanic or latino": {
+            "n": 3,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 38,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          }
+        }
+      }
+    },
+    "COAD": {
+      "cut_pairs": 10,
+      "healthy_above_cut_pct": 4.9,
+      "tumor_detected_pct": 81.0,
+      "tumor": {
+        "mean": 14.7,
+        "min": 2.8,
+        "q1": 10.8,
+        "median": 13.2,
+        "q3": 18.0,
+        "max": 33.2
+      },
+      "healthy": {
+        "mean": 1.7,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 2.0,
+        "max": 11.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 14,
+            "median_pairs": 11.5,
+            "detected_pct": 64
+          },
+          "II": {
+            "n": 48,
+            "median_pairs": 13.899999999999999,
+            "detected_pct": 83
+          },
+          "III": {
+            "n": 20,
+            "median_pairs": 13.3,
+            "detected_pct": 85
+          },
+          "IV": {
+            "n": 13,
+            "median_pairs": 13.6,
+            "detected_pct": 92
+          },
+          "None": {
+            "n": 5,
+            "median_pairs": 11.0,
+            "detected_pct": 60
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 51,
+            "median_pairs": 13.2,
+            "detected_pct": 78
+          },
+          "male": {
+            "n": 49,
+            "median_pairs": 13.6,
+            "detected_pct": 84
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 25,
+            "median_pairs": 12.6,
+            "detected_pct": 68
+          },
+          "65+": {
+            "n": 61,
+            "median_pairs": 14.4,
+            "detected_pct": 87
+          },
+          "<50": {
+            "n": 14,
+            "median_pairs": 12.5,
+            "detected_pct": 79
+          }
+        },
+        "race": {
+          "None": {
+            "n": 40,
+            "median_pairs": 15.3,
+            "detected_pct": 85
+          },
+          "asian": {
+            "n": 1,
+            "median_pairs": 6.4,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 13,
+            "median_pairs": 13.2,
+            "detected_pct": 69
+          },
+          "white": {
+            "n": 46,
+            "median_pairs": 12.7,
+            "detected_pct": 83
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 43,
+            "median_pairs": 14.8,
+            "detected_pct": 81
+          },
+          "not hispanic or latino": {
+            "n": 57,
+            "median_pairs": 13.0,
+            "detected_pct": 81
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 4,
+            "median_pairs": 1.5,
+            "detected_pct": 0
+          },
+          "II": {
+            "n": 23,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          },
+          "III": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 14
+          },
+          "IV": {
+            "n": 6,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 1,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 21,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          },
+          "male": {
+            "n": 20,
+            "median_pairs": 0.0,
+            "detected_pct": 5
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 6,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "65+": {
+            "n": 30,
+            "median_pairs": 0.0,
+            "detected_pct": 7
+          },
+          "<50": {
+            "n": 5,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "None": {
+            "n": 20,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "american indian or alaska native": {
+            "n": 1,
+            "median_pairs": 4.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 3,
+            "median_pairs": 2.0,
+            "detected_pct": 33
+          },
+          "white": {
+            "n": 17,
+            "median_pairs": 0.0,
+            "detected_pct": 6
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 20,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 21,
+            "median_pairs": 0.0,
+            "detected_pct": 10
+          }
+        }
+      }
+    },
+    "STAD": {
+      "cut_pairs": 5,
+      "healthy_above_cut_pct": 2.8,
+      "tumor_detected_pct": 63.0,
+      "tumor": {
+        "mean": 6.5,
+        "min": 0.2,
+        "q1": 3.2,
+        "median": 6.4,
+        "q3": 8.6,
+        "max": 20.6
+      },
+      "healthy": {
+        "mean": 1.0,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.2,
+        "max": 7.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 18,
+            "median_pairs": 6.5,
+            "detected_pct": 61
+          },
+          "II": {
+            "n": 20,
+            "median_pairs": 6.300000000000001,
+            "detected_pct": 70
+          },
+          "III": {
+            "n": 41,
+            "median_pairs": 6.4,
+            "detected_pct": 61
+          },
+          "IV": {
+            "n": 13,
+            "median_pairs": 6.8,
+            "detected_pct": 69
+          },
+          "None": {
+            "n": 8,
+            "median_pairs": 4.9,
+            "detected_pct": 50
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 36,
+            "median_pairs": 6.2,
+            "detected_pct": 67
+          },
+          "male": {
+            "n": 64,
+            "median_pairs": 6.8,
+            "detected_pct": 61
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 33,
+            "median_pairs": 6.4,
+            "detected_pct": 58
+          },
+          "65+": {
+            "n": 57,
+            "median_pairs": 6.8,
+            "detected_pct": 68
+          },
+          "<50": {
+            "n": 8,
+            "median_pairs": 2.8,
+            "detected_pct": 38
+          },
+          "None": {
+            "n": 2,
+            "median_pairs": 9.399999999999999,
+            "detected_pct": 100
+          }
+        },
+        "race": {
+          "None": {
+            "n": 17,
+            "median_pairs": 7.4,
+            "detected_pct": 82
+          },
+          "asian": {
+            "n": 16,
+            "median_pairs": 6.4,
+            "detected_pct": 69
+          },
+          "black or african american": {
+            "n": 5,
+            "median_pairs": 7.4,
+            "detected_pct": 60
+          },
+          "white": {
+            "n": 62,
+            "median_pairs": 5.699999999999999,
+            "detected_pct": 56
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 33,
+            "median_pairs": 6.6,
+            "detected_pct": 70
+          },
+          "hispanic or latino": {
+            "n": 2,
+            "median_pairs": 10.6,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 65,
+            "median_pairs": 6.2,
+            "detected_pct": 58
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 6,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "II": {
+            "n": 18,
+            "median_pairs": 0.5,
+            "detected_pct": 6
+          },
+          "III": {
+            "n": 7,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 4,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 1,
+            "median_pairs": 4.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 13,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "male": {
+            "n": 23,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          },
+          "65+": {
+            "n": 23,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "<50": {
+            "n": 1,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "None": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "asian": {
+            "n": 7,
+            "median_pairs": 2.0,
+            "detected_pct": 14
+          },
+          "black or african american": {
+            "n": 1,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 21,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 29,
+            "median_pairs": 1.0,
+            "detected_pct": 3
+          }
+        }
+      }
+    },
+    "UCEC": {
+      "cut_pairs": 6,
+      "healthy_above_cut_pct": 2.9,
+      "tumor_detected_pct": 99.0,
+      "tumor": {
+        "mean": 18.2,
+        "min": 5.0,
+        "q1": 15.1,
+        "median": 18.8,
+        "q3": 21.6,
+        "max": 31.4
+      },
+      "healthy": {
+        "mean": 0.9,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 1.0,
+        "max": 10.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 60,
+            "median_pairs": 17.2,
+            "detected_pct": 98
+          },
+          "II": {
+            "n": 13,
+            "median_pairs": 20.2,
+            "detected_pct": 100
+          },
+          "III": {
+            "n": 23,
+            "median_pairs": 19.2,
+            "detected_pct": 100
+          },
+          "IV": {
+            "n": 4,
+            "median_pairs": 20.9,
+            "detected_pct": 100
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 100,
+            "median_pairs": 18.8,
+            "detected_pct": 99
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 52,
+            "median_pairs": 18.2,
+            "detected_pct": 98
+          },
+          "65+": {
+            "n": 44,
+            "median_pairs": 19.4,
+            "detected_pct": 100
+          },
+          "<50": {
+            "n": 3,
+            "median_pairs": 16.4,
+            "detected_pct": 100
+          },
+          "None": {
+            "n": 1,
+            "median_pairs": 8.6,
+            "detected_pct": 100
+          }
+        },
+        "race": {
+          "None": {
+            "n": 9,
+            "median_pairs": 22.8,
+            "detected_pct": 100
+          },
+          "american indian or alaska native": {
+            "n": 1,
+            "median_pairs": 10.6,
+            "detected_pct": 100
+          },
+          "asian": {
+            "n": 2,
+            "median_pairs": 18.9,
+            "detected_pct": 100
+          },
+          "black or african american": {
+            "n": 14,
+            "median_pairs": 18.9,
+            "detected_pct": 100
+          },
+          "native hawaiian or other pacific islander": {
+            "n": 1,
+            "median_pairs": 16.4,
+            "detected_pct": 100
+          },
+          "white": {
+            "n": 73,
+            "median_pairs": 18.6,
+            "detected_pct": 99
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 35,
+            "median_pairs": 19.0,
+            "detected_pct": 97
+          },
+          "hispanic or latino": {
+            "n": 4,
+            "median_pairs": 20.4,
+            "detected_pct": 100
+          },
+          "not hispanic or latino": {
+            "n": 61,
+            "median_pairs": 18.6,
+            "detected_pct": 100
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "II": {
+            "n": 2,
+            "median_pairs": 2.0,
+            "detected_pct": 0
+          },
+          "III": {
+            "n": 7,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 2,
+            "median_pairs": 0.5,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          }
+        },
+        "sex": {
+          "None": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          },
+          "female": {
+            "n": 23,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 13,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "65+": {
+            "n": 5,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "<50": {
+            "n": 5,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "None": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          }
+        },
+        "race": {
+          "None": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          },
+          "black or african american": {
+            "n": 3,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 20,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 14,
+            "median_pairs": 0.0,
+            "detected_pct": 7
+          },
+          "not hispanic or latino": {
+            "n": 21,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        }
+      }
+    },
+    "KIRP": {
+      "cut_pairs": 7,
+      "healthy_above_cut_pct": 3.1,
+      "tumor_detected_pct": 97.0,
+      "tumor": {
+        "mean": 15.7,
+        "min": 5.8,
+        "q1": 12.1,
+        "median": 15.4,
+        "q3": 18.8,
+        "max": 26.2
+      },
+      "healthy": {
+        "mean": 1.4,
+        "min": 0.0,
+        "q1": 0.0,
+        "median": 0.0,
+        "q3": 2.0,
+        "max": 8.0
+      },
+      "tumor_by_group": {
+        "stage": {
+          "I": {
+            "n": 60,
+            "median_pairs": 14.8,
+            "detected_pct": 95
+          },
+          "II": {
+            "n": 7,
+            "median_pairs": 16.2,
+            "detected_pct": 100
+          },
+          "III": {
+            "n": 15,
+            "median_pairs": 18.4,
+            "detected_pct": 100
+          },
+          "IV": {
+            "n": 5,
+            "median_pairs": 15.8,
+            "detected_pct": 100
+          },
+          "None": {
+            "n": 13,
+            "median_pairs": 14.8,
+            "detected_pct": 100
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 33,
+            "median_pairs": 16.4,
+            "detected_pct": 100
+          },
+          "male": {
+            "n": 67,
+            "median_pairs": 15.2,
+            "detected_pct": 96
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 41,
+            "median_pairs": 15.0,
+            "detected_pct": 98
+          },
+          "65+": {
+            "n": 40,
+            "median_pairs": 17.0,
+            "detected_pct": 95
+          },
+          "<50": {
+            "n": 18,
+            "median_pairs": 15.7,
+            "detected_pct": 100
+          },
+          "None": {
+            "n": 1,
+            "median_pairs": 9.8,
+            "detected_pct": 100
+          }
+        },
+        "race": {
+          "None": {
+            "n": 4,
+            "median_pairs": 13.5,
+            "detected_pct": 100
+          },
+          "american indian or alaska native": {
+            "n": 1,
+            "median_pairs": 15.4,
+            "detected_pct": 100
+          },
+          "asian": {
+            "n": 3,
+            "median_pairs": 21.0,
+            "detected_pct": 100
+          },
+          "black or african american": {
+            "n": 18,
+            "median_pairs": 13.3,
+            "detected_pct": 94
+          },
+          "white": {
+            "n": 74,
+            "median_pairs": 15.4,
+            "detected_pct": 97
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 6,
+            "median_pairs": 13.1,
+            "detected_pct": 100
+          },
+          "hispanic or latino": {
+            "n": 5,
+            "median_pairs": 15.0,
+            "detected_pct": 80
+          },
+          "not hispanic or latino": {
+            "n": 89,
+            "median_pairs": 15.8,
+            "detected_pct": 98
+          }
+        }
+      },
+      "normal_by_group": {
+        "stage": {
+          "I": {
+            "n": 15,
+            "median_pairs": 0.0,
+            "detected_pct": 7
+          },
+          "II": {
+            "n": 1,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "III": {
+            "n": 12,
+            "median_pairs": 1.5,
+            "detected_pct": 0
+          },
+          "IV": {
+            "n": 4,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          }
+        },
+        "sex": {
+          "female": {
+            "n": 10,
+            "median_pairs": 0.0,
+            "detected_pct": 10
+          },
+          "male": {
+            "n": 22,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          }
+        },
+        "age": {
+          "50-64": {
+            "n": 12,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "65+": {
+            "n": 16,
+            "median_pairs": 0.0,
+            "detected_pct": 6
+          },
+          "<50": {
+            "n": 4,
+            "median_pairs": 2.0,
+            "detected_pct": 0
+          }
+        },
+        "race": {
+          "None": {
+            "n": 3,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "black or african american": {
+            "n": 5,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "white": {
+            "n": 24,
+            "median_pairs": 0.0,
+            "detected_pct": 4
+          }
+        },
+        "ethnicity": {
+          "None": {
+            "n": 17,
+            "median_pairs": 0.0,
+            "detected_pct": 0
+          },
+          "hispanic or latino": {
+            "n": 2,
+            "median_pairs": 1.0,
+            "detected_pct": 0
+          },
+          "not hispanic or latino": {
+            "n": 13,
+            "median_pairs": 0.0,
+            "detected_pct": 8
+          }
+        }
+      }
+    }
+  },
+  "E5_band_shift_pairs": {
+    "tumor": {
+      "n": 899,
+      "n_by_race": {
+        "black or african american": 111,
+        "asian": 92
+      },
+      "age_per_decade": [
+        0.26,
+        -0.05,
+        0.55
+      ],
+      "male": [
+        0.51,
+        -0.32,
+        1.33
+      ],
+      "race_black or african american": [
+        0.7,
+        -0.47,
+        1.88
+      ],
+      "race_asian": [
+        0.97,
+        -0.45,
+        2.43
+      ],
+      "stage_step": [
+        0.63,
+        0.26,
+        1.0
+      ]
+    },
+    "healthy": {
+      "n": 579,
+      "n_by_race": {
+        "black or african american": 49,
+        "asian": 18
+      },
+      "age_per_decade": [
+        -0.07,
+        -0.27,
+        0.13
+      ],
+      "male": [
+        -0.64,
+        -1.24,
+        -0.08
+      ],
+      "race_black or african american": [
+        -0.5,
+        -1.0,
+        0.08
+      ],
+      "race_asian": [
+        0.58,
+        -0.33,
+        1.64
+      ]
+    }
+  }
+}

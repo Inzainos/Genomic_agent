@@ -1,3 +1,2 @@
-# genomic_database/requirements.txt
-# Minimal — only stdlib sqlite3 is used; no extra packages needed.
-# Kept as placeholder to satisfy Docker COPY convention.
+# db_builder.py solo usa la biblioteca estándar; requests es para hpa_db_builder.py
+requests==2.33.0

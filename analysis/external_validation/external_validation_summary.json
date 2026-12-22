@@ -1,0 +1,715 @@
+{
+  "n": {
+    "LUNG_ADENO": {
+      "healthy": 121,
+      "test": 100
+    },
+    "LUNG_SQUAMOUS": {
+      "healthy": 52,
+      "test": 51
+    },
+    "KIDNEY": {
+      "healthy": 148,
+      "test": 100
+    },
+    "ENDOMETRIUM": {
+      "healthy": 45,
+      "test": 100
+    },
+    "HEAD_NECK": {
+      "healthy": 48,
+      "test": 48
+    },
+    "STOMACH": {
+      "healthy": 27,
+      "test": 100
+    },
+    "THYROID": {
+      "healthy": 150,
+      "test": 100
+    },
+    "PANCREAS": {
+      "healthy": 52,
+      "test": 63
+    },
+    "MELANOMA": {
+      "healthy": 64,
+      "test": 83
+    }
+  },
+  "V1_mean_auc": {
+    "snt": 0.9227,
+    "new": 0.9593
+  },
+  "V1_by_tissue": {
+    "LUNG_ADENO": {
+      "snt": {
+        "auc": 0.988,
+        "ci95": [
+          0.977,
+          0.996
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 7,
+        "healthy_above_cut_pct": 5.0,
+        "tumor_detected_pct": 91.0,
+        "tumor": {
+          "mean": 16.2,
+          "min": 1.0,
+          "q1": 10.8,
+          "median": 15.8,
+          "q3": 21.4,
+          "max": 31.6
+        },
+        "healthy": {
+          "mean": 0.8,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 0.0,
+          "max": 13.0
+        }
+      },
+      "new": {
+        "auc": 0.995,
+        "ci95": [
+          0.988,
+          1.0
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 4,
+        "healthy_above_cut_pct": 4.1,
+        "tumor_detected_pct": 100.0,
+        "tumor": {
+          "mean": 34.9,
+          "min": 8.8,
+          "q1": 30.2,
+          "median": 38.6,
+          "q3": 42.0,
+          "max": 49.0
+        },
+        "healthy": {
+          "mean": 1.1,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 32.0
+        }
+      }
+    },
+    "LUNG_SQUAMOUS": {
+      "snt": {
+        "auc": 0.987,
+        "ci95": [
+          0.961,
+          1.0
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 4,
+        "healthy_above_cut_pct": 1.9,
+        "tumor_detected_pct": 98.0,
+        "tumor": {
+          "mean": 16.3,
+          "min": 3.4,
+          "q1": 13.0,
+          "median": 15.6,
+          "q3": 20.3,
+          "max": 28.8
+        },
+        "healthy": {
+          "mean": 0.9,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 20.0
+        }
+      },
+      "new": {
+        "auc": 0.985,
+        "ci95": [
+          0.954,
+          1.0
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 3,
+        "healthy_above_cut_pct": 3.8,
+        "tumor_detected_pct": 100.0,
+        "tumor": {
+          "mean": 39.3,
+          "min": 16.0,
+          "q1": 36.2,
+          "median": 41.4,
+          "q3": 43.3,
+          "max": 47.2
+        },
+        "healthy": {
+          "mean": 1.1,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 0.0,
+          "max": 46.0
+        }
+      }
+    },
+    "KIDNEY": {
+      "snt": {
+        "auc": 0.983,
+        "ci95": [
+          0.963,
+          0.998
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 5,
+        "healthy_above_cut_pct": 4.7,
+        "tumor_detected_pct": 99.0,
+        "tumor": {
+          "mean": 17.1,
+          "min": 3.0,
+          "q1": 15.2,
+          "median": 17.4,
+          "q3": 19.5,
+          "max": 26.6
+        },
+        "healthy": {
+          "mean": 1.1,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 26.0
+        }
+      },
+      "new": {
+        "auc": 0.991,
+        "ci95": [
+          0.981,
+          0.999
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 6,
+        "healthy_above_cut_pct": 4.1,
+        "tumor_detected_pct": 99.0,
+        "tumor": {
+          "mean": 27.3,
+          "min": 2.6,
+          "q1": 24.6,
+          "median": 27.3,
+          "q3": 31.1,
+          "max": 38.4
+        },
+        "healthy": {
+          "mean": 1.2,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 27.0
+        }
+      }
+    },
+    "ENDOMETRIUM": {
+      "snt": {
+        "auc": 0.943,
+        "ci95": [
+          0.892,
+          0.985
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 13,
+        "healthy_above_cut_pct": 4.4,
+        "tumor_detected_pct": 53.0,
+        "tumor": {
+          "mean": 13.7,
+          "min": 0.0,
+          "q1": 9.6,
+          "median": 14.0,
+          "q3": 18.2,
+          "max": 25.6
+        },
+        "healthy": {
+          "mean": 1.9,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 2.0,
+          "max": 21.0
+        }
+      },
+      "new": {
+        "auc": 0.96,
+        "ci95": [
+          0.911,
+          0.997
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 5,
+        "healthy_above_cut_pct": 4.4,
+        "tumor_detected_pct": 98.0,
+        "tumor": {
+          "mean": 23.7,
+          "min": 0.0,
+          "q1": 18.4,
+          "median": 24.6,
+          "q3": 31.1,
+          "max": 40.6
+        },
+        "healthy": {
+          "mean": 1.8,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 0.0,
+          "max": 34.0
+        }
+      }
+    },
+    "HEAD_NECK": {
+      "snt": {
+        "auc": 0.957,
+        "ci95": [
+          0.915,
+          0.995
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 11,
+        "healthy_above_cut_pct": 4.2,
+        "tumor_detected_pct": 60.4,
+        "tumor": {
+          "mean": 14.7,
+          "min": 0.0,
+          "q1": 8.8,
+          "median": 13.5,
+          "q3": 20.2,
+          "max": 34.2
+        },
+        "healthy": {
+          "mean": 1.4,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 18.0
+        }
+      },
+      "new": {
+        "auc": 0.966,
+        "ci95": [
+          0.932,
+          0.995
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 14,
+        "healthy_above_cut_pct": 4.2,
+        "tumor_detected_pct": 85.4,
+        "tumor": {
+          "mean": 21.1,
+          "min": 0.0,
+          "q1": 17.6,
+          "median": 20.9,
+          "q3": 26.1,
+          "max": 33.8
+        },
+        "healthy": {
+          "mean": 1.8,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 0.2,
+          "max": 22.0
+        }
+      }
+    },
+    "STOMACH": {
+      "snt": {
+        "auc": 0.822,
+        "ci95": [
+          0.728,
+          0.907
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 9,
+        "healthy_above_cut_pct": 0.0,
+        "tumor_detected_pct": 23.0,
+        "tumor": {
+          "mean": 5.7,
+          "min": 0.0,
+          "q1": 1.8,
+          "median": 4.1,
+          "q3": 7.8,
+          "max": 28.6
+        },
+        "healthy": {
+          "mean": 1.5,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.5,
+          "max": 8.0
+        }
+      },
+      "new": {
+        "auc": 0.914,
+        "ci95": [
+          0.856,
+          0.965
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 14,
+        "healthy_above_cut_pct": 3.7,
+        "tumor_detected_pct": 48.0,
+        "tumor": {
+          "mean": 14.3,
+          "min": 0.2,
+          "q1": 4.8,
+          "median": 13.2,
+          "q3": 21.8,
+          "max": 39.0
+        },
+        "healthy": {
+          "mean": 2.0,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.5,
+          "max": 16.0
+        }
+      }
+    },
+    "THYROID": {
+      "snt": {
+        "auc": 0.966,
+        "ci95": [
+          0.94,
+          0.987
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 6,
+        "healthy_above_cut_pct": 4.7,
+        "tumor_detected_pct": 79.0,
+        "tumor": {
+          "mean": 9.4,
+          "min": 1.4,
+          "q1": 6.6,
+          "median": 8.9,
+          "q3": 10.8,
+          "max": 26.4
+        },
+        "healthy": {
+          "mean": 0.9,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 0.0,
+          "max": 28.0
+        }
+      },
+      "new": {
+        "auc": 0.975,
+        "ci95": [
+          0.951,
+          0.993
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 7,
+        "healthy_above_cut_pct": 4.7,
+        "tumor_detected_pct": 97.0,
+        "tumor": {
+          "mean": 16.6,
+          "min": 4.2,
+          "q1": 12.6,
+          "median": 17.0,
+          "q3": 19.8,
+          "max": 32.4
+        },
+        "healthy": {
+          "mean": 1.4,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 31.0
+        }
+      }
+    },
+    "PANCREAS": {
+      "snt": {
+        "auc": 0.676,
+        "ci95": [
+          0.584,
+          0.763
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 9,
+        "healthy_above_cut_pct": 3.8,
+        "tumor_detected_pct": 3.2,
+        "tumor": {
+          "mean": 2.1,
+          "min": 0.0,
+          "q1": 0.3,
+          "median": 1.0,
+          "q3": 3.0,
+          "max": 11.8
+        },
+        "healthy": {
+          "mean": 1.3,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 18.0
+        }
+      },
+      "new": {
+        "auc": 0.859,
+        "ci95": [
+          0.789,
+          0.921
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 9,
+        "healthy_above_cut_pct": 1.9,
+        "tumor_detected_pct": 31.7,
+        "tumor": {
+          "mean": 7.2,
+          "min": 0.0,
+          "q1": 2.6,
+          "median": 5.2,
+          "q3": 10.3,
+          "max": 25.6
+        },
+        "healthy": {
+          "mean": 1.1,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 10.0
+        }
+      }
+    },
+    "MELANOMA": {
+      "snt": {
+        "auc": 0.981,
+        "ci95": [
+          0.953,
+          0.998
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 7,
+        "healthy_above_cut_pct": 4.7,
+        "tumor_detected_pct": 90.4,
+        "tumor": {
+          "mean": 16.5,
+          "min": 1.4,
+          "q1": 12.7,
+          "median": 16.6,
+          "q3": 20.2,
+          "max": 30.6
+        },
+        "healthy": {
+          "mean": 1.3,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 1.0,
+          "max": 26.0
+        }
+      },
+      "new": {
+        "auc": 0.987,
+        "ci95": [
+          0.961,
+          1.0
+        ],
+        "p_holm": 0.0045,
+        "cut_pairs": 8,
+        "healthy_above_cut_pct": 4.7,
+        "tumor_detected_pct": 97.6,
+        "tumor": {
+          "mean": 23.4,
+          "min": 3.0,
+          "q1": 19.4,
+          "median": 24.0,
+          "q3": 28.5,
+          "max": 37.0
+        },
+        "healthy": {
+          "mean": 1.2,
+          "min": 0.0,
+          "q1": 0.0,
+          "median": 0.0,
+          "q3": 0.0,
+          "max": 31.0
+        }
+      }
+    }
+  },
+  "V2_new_minus_snt": {
+    "difference": 0.0366,
+    "ci95": [
+      0.0262,
+      0.0481
+    ],
+    "p_value": 0.0005
+  },
+  "V3_link": {
+    "real": 0.9593,
+    "null_mean": 0.9515,
+    "null_p95": 0.958,
+    "p_value": 0.021
+  },
+  "V4_snt_link": {
+    "real": 0.9227,
+    "null_mean": 0.9254,
+    "null_p95": 0.9337,
+    "p_value": 0.7063
+  },
+  "p_holm": {
+    "V2_new_minus_snt": 0.0015,
+    "V3_link": 0.042,
+    "V4_snt_link": 0.7063
+  },
+  "V5_tcga_reference_unchanged": {
+    "LUNG_ADENO": {
+      "snt": {
+        "cut_pairs": 7,
+        "tumor_flagged_pct": 100.0,
+        "healthy_flagged_pct": 100.0,
+        "healthy_mean_pairs": 14.2,
+        "tumor_mean_pairs": 17.3,
+        "auc": 0.725
+      },
+      "new": {
+        "cut_pairs": 8,
+        "tumor_flagged_pct": 100.0,
+        "healthy_flagged_pct": 85.1,
+        "healthy_mean_pairs": 10.0,
+        "tumor_mean_pairs": 28.8,
+        "auc": 0.975
+      }
+    },
+    "LUNG_SQUAMOUS": {
+      "snt": {
+        "cut_pairs": 7,
+        "tumor_flagged_pct": 100.0,
+        "healthy_flagged_pct": 98.1,
+        "healthy_mean_pairs": 11.4,
+        "tumor_mean_pairs": 19.2,
+        "auc": 0.931
+      },
+      "new": {
+        "cut_pairs": 8,
+        "tumor_flagged_pct": 100.0,
+        "healthy_flagged_pct": 30.8,
+        "healthy_mean_pairs": 7.0,
+        "tumor_mean_pairs": 37.0,
+        "auc": 0.985
+      }
+    },
+    "KIDNEY": {
+      "snt": {
+        "cut_pairs": 8,
+        "tumor_flagged_pct": 100.0,
+        "healthy_flagged_pct": 84.5,
+        "healthy_mean_pairs": 9.7,
+        "tumor_mean_pairs": 17.8,
+        "auc": 0.959
+      },
+      "new": {
+        "cut_pairs": 11,
+        "tumor_flagged_pct": 99.0,
+        "healthy_flagged_pct": 2.7,
+        "healthy_mean_pairs": 5.8,
+        "tumor_mean_pairs": 24.2,
+        "auc": 0.992
+      }
+    },
+    "ENDOMETRIUM": {
+      "snt": {
+        "cut_pairs": 6,
+        "tumor_flagged_pct": 100.0,
+        "healthy_flagged_pct": 97.8,
+        "healthy_mean_pairs": 11.6,
+        "tumor_mean_pairs": 18.1,
+        "auc": 0.922
+      },
+      "new": {
+        "cut_pairs": 6,
+        "tumor_flagged_pct": 99.0,
+        "healthy_flagged_pct": 24.4,
+        "healthy_mean_pairs": 4.7,
+        "tumor_mean_pairs": 20.4,
+        "auc": 0.97
+      }
+    },
+    "HEAD_NECK": {
+      "snt": {
+        "cut_pairs": 13,
+        "tumor_flagged_pct": 64.6,
+        "healthy_flagged_pct": 6.2,
+        "healthy_mean_pairs": 7.9,
+        "tumor_mean_pairs": 15.5,
+        "auc": 0.919
+      },
+      "new": {
+        "cut_pairs": 6,
+        "tumor_flagged_pct": 91.7,
+        "healthy_flagged_pct": 6.2,
+        "healthy_mean_pairs": 2.4,
+        "tumor_mean_pairs": 10.1,
+        "auc": 0.959
+      }
+    },
+    "STOMACH": {
+      "snt": {
+        "cut_pairs": 5,
+        "tumor_flagged_pct": 98.0,
+        "healthy_flagged_pct": 88.9,
+        "healthy_mean_pairs": 8.4,
+        "tumor_mean_pairs": 9.4,
+        "auc": 0.587
+      },
+      "new": {
+        "cut_pairs": 6,
+        "tumor_flagged_pct": 80.0,
+        "healthy_flagged_pct": 14.8,
+        "healthy_mean_pairs": 3.4,
+        "tumor_mean_pairs": 10.5,
+        "auc": 0.904
+      }
+    },
+    "THYROID": {
+      "snt": {
+        "cut_pairs": 13,
+        "tumor_flagged_pct": 31.0,
+        "healthy_flagged_pct": 14.0,
+        "healthy_mean_pairs": 10.0,
+        "tumor_mean_pairs": 11.0,
+        "auc": 0.604
+      },
+      "new": {
+        "cut_pairs": 9,
+        "tumor_flagged_pct": 94.0,
+        "healthy_flagged_pct": 12.0,
+        "healthy_mean_pairs": 5.8,
+        "tumor_mean_pairs": 15.4,
+        "auc": 0.953
+      }
+    }
+  },
+  "V6_snt_coupling": {
+    "healthy": {
+      "real": 0.3616,
+      "null_mean": 0.3585,
+      "p_two_sided": 0.8092
+    },
+    "loss_in_tumor": {
+      "real": 0.084,
+      "null_mean": 0.1117,
+      "p_two_sided": 0.02
+    }
+  }
+}

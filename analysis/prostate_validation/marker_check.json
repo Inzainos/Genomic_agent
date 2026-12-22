@@ -1,0 +1,32 @@
+{
+  "GSE201284": {
+    "AMACR": {
+      "auc": 0.916,
+      "higher_in_own_tumor": "112/123"
+    },
+    "HPN": {
+      "auc": 0.888,
+      "higher_in_own_tumor": "111/123"
+    }
+  },
+  "GSE183019": {
+    "AMACR": {
+      "auc": 0.816,
+      "higher_in_own_tumor": "70/84"
+    },
+    "HPN": {
+      "auc": 0.784,
+      "higher_in_own_tumor": "70/84"
+    }
+  },
+  "GSE237995": {
+    "AMACR": {
+      "auc": 0.857,
+      "higher_in_own_tumor": "49/58"
+    },
+    "HPN": {
+      "auc": 0.834,
+      "higher_in_own_tumor": "48/58"
+    }
+  }
+}

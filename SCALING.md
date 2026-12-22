@@ -2,9 +2,9 @@
 
 ## Current Architecture Limits
 
-The current stack is designed for hackathon demonstration and single-institution clinical use. At this scale:
+The current stack is a research demonstration for one institution, not for clinical use. At this scale:
 
-- SQLite handles concurrent reads well, but write contention begins above ~50 concurrent patients
+- SQLite handles concurrent reads well, but writes wait for each other; the limit has not been measured here
 - The Streamlit server handles one analysis thread at a time per worker process
 - Mock services have no persistence — all notification history is in-memory logs
 - The LLM call is synchronous and blocks the request thread
@@ -15,7 +15,7 @@ This document describes the evolution path from the current Docker Compose deplo
 
 ## Phase 1 — Multi-Patient Concurrency (10 → 100 patients/day)
 
-**Problem**: SQLite serialises writes. Multiple simultaneous uploads corrupt `patient_expression`.
+**Problem**: SQLite serialises writes. Each upload is one transaction, so data is not corrupted, but simultaneous uploads wait.
 
 **Solution**: Replace SQLite with PostgreSQL.
 
@@ -31,9 +31,10 @@ This document describes the evolution path from the current Docker Compose deplo
       - pg_data:/var/lib/postgresql/data
 ```
 
-The `db_builder.py` schema is already parameterised — switching the connection string in `agent_logic.py` from `sqlite3` to `psycopg2` requires changing two lines.
+The schema and queries use SQLite syntax (triggers, `INSERT OR IGNORE`, `?` parameters): they have to be
+ported and tested against PostgreSQL. Not done yet.
 
-**Problem**: Streamlit blocks on the LLM call (up to 30s per patient).
+**Problem**: Streamlit blocks on the LLM call (22–192 s per report, measured).
 
 **Solution**: Introduce a task queue. Replace the synchronous `run_full_analysis()` call with a Celery task dispatched to a Redis broker.
 
@@ -49,7 +50,7 @@ User submits → FastAPI endpoint → Celery.delay(run_full_analysis) → Return
 
 ## Phase 2 — High-Throughput Research (100 → 10,000 patients/day)
 
-**Problem**: Level 2 Block Scanner is sequential per patient. At 10,000 patients × 10 chromosomes = 100,000 scan jobs/day.
+**Problem**: Level 2 Block Scanner is sequential per patient. At 10,000 patients × 11 chromosomes = 110,000 scan jobs/day. The whole scan takes milliseconds per patient, so measure before distributing it.
 
 **Solution**: Replace the for-loop with a distributed chromosome job queue.
 
@@ -64,14 +65,16 @@ Each Kafka partition maps to one chromosome. The 22 autosomes + sex chromosomes 
 
 **Problem**: 10,000 × LLM calls/day = significant cost and latency.
 
-**Solution**: Two-tier LLM strategy.
+**Solution (implemented)**: two modes of the same model, chosen in `agent_logic.py::_write_report()`.
 
-| Tier | Condition | Model |
+| Mode | Condition | Time measured |
 |---|---|---|
-| Fast Triage | Level 1 returns ≥1 confirmed match | `claude-haiku-3-5` (fast, cheap) |
-| Deep Diagnosis | Novel orphan anomalies OR complex presentation | `claude-3.5-sonnet` (full capability) |
+| Fast (no reasoning) | No orphan anomalies and no follow-up | 22–33 s |
+| Full (with reasoning) | Everything else | 100–192 s |
 
-The routing logic lives in `agent_logic.py::call_llm_for_diagnosis()`. A simple conditional on `len(orphan_anomalies) > 0 or len(confirmed) == 0` selects the model.
+Every report is checked: no characters of another script, and no decimal figure that is missing from the
+results. A fast report that fails is written again in full mode; a full one is shown with a note. The
+check does not verify the meaning of the text. With OpenRouter there is a single mode.
 
 ---
 
@@ -118,9 +121,9 @@ The log format used in the current stack (`%(asctime)s | %(levelname)-8s | %(nam
 
 ## SNT-Specific Scaling Property
 
-Unlike conventional diagnostic pipelines that scale linearly with genome size, the SNT Two-Level Architecture has a key **sub-linear scaling property**:
+Unlike pipelines that scale linearly with genome size, the SNT Two-Level Architecture has a key **sub-linear scaling property**:
 
-- Level 1 complexity is **O(K)** — it does not grow with genome size, only with the number of known diseases (currently 44 signature rows across 17 disease entries, a set that grows slowly)
+- Level 1 complexity is **O(K)** — it does not grow with genome size, only with the number of known diseases (currently 25 active signatures across 9 disease entries; 19 retired, a set that grows slowly)
 - Level 2 complexity is **O(chromosomes × avg_pairs_per_chromosome)** — it is bounded and predictable; each chromosome block is processed independently and discarded
 
 This means adding 100 new patients adds 100 Level 1 queries (fast) and 100 × 24 chromosome jobs (parallelisable). The system never loads the full genome for any single patient into RAM.
@@ -142,7 +145,7 @@ This means adding 100 new patients adds 100 Level 1 queries (fast) and 100 × 24
 
 ## TCGA Corpus & 5-Event Wall (SNT v30)
 
-- **Corpus**: 2,746 pacientes TCGA (BRCA/LUAD/GBM/COAD) analizados via pipeline SNT
+- **Corpus**: 2,746 muestras TCGA, ≈2,364 pacientes (BRCA/LUAD/GBM/COAD) analizados via pipeline SNT
 - **Z-score mode**: gene-based (TPM individual vs baseline de cohorte, |Z|>2.5)
 - **5-Event Wall**: ≥5 anomalías hub simultáneas. Top candidatos:
   - LUAD: `ATM|BRAF|BRCA2|PIK3CA|SMAD4` → 9 pacientes (1.5%)

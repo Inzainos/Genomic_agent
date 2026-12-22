@@ -1,0 +1,2346 @@
+{
+  "sha256": {
+    "GSE54456/GSE54456_ncbi_counts.tsv.gz": "9a3b9fa434162867264c80913681bf20b5e1d638a477c4e2271a98e7719691ce",
+    "GSE121212/GSE121212_ncbi_counts.tsv.gz": "43b1a7391601502242445c4e616342f17a5bf40f97cf78b4c82095ca41fbfe28",
+    "GSE141910/GSE141910_ncbi_counts.tsv.gz": "59229cf227f8333e728ff3d13846ae473782697ead8330bd11cf52d6ba3e58ed",
+    "GSE89408/GSE89408_ncbi_counts.tsv.gz": "7c9ff3acf886e08744e57db60a67e2955d1918b36feb2b83c3a08ba41abf2f9a",
+    "GSE193677/GSE193677_ncbi_counts.tsv.gz": "641bbe37400643c960639e3a5938b6a804b64fbaa4c0a01b8b30212cf9cc4e1a",
+    "GSE109142/GSE109142_ncbi_counts.tsv.gz": "5c45b213bdee248f203229fc5aa0db5d7d41bad5c60a8b78fd22f57693d671d8",
+    "GSE117993/GSE117993_ncbi_counts.tsv.gz": "66d65b9d0b64140eb7d69c33004cb819be7db0230aafa51e23dc2c5ab226c68c",
+    "GSE165512/GSE165512_ncbi_counts.tsv.gz": "6e10066469b502b8f862a32c1764d1b9d9527ec80656d5db4d5da59046ed9aa0",
+    "GSE101794/GSE101794_ncbi_counts.tsv.gz": "c5193323e402c9c1469b299610f6508950d012d46a91c9946a3d348a1c200dcf",
+    "GSE137344/GSE137344_ncbi_counts.tsv.gz": "00447f5892cc192c1fb655a435dd0e167e8baf7c9b61fe3e6b847d4e45f690b2",
+    "GSE150910/GSE150910_gene-level_count_file.csv.gz": "e673f6725c06d0e71f86d0efe35b1e5301349356327b15f1e219240855bb4534",
+    "GSE183795/GSE183795_series_matrix.txt.gz": "d1bfc7aaaf0ff79a294e652b8b0351453c7d61efc0c156b287d53cf26a922314",
+    "GSE15471/GSE15471_series_matrix.txt.gz": "c0c2cc4b0f4104454e3aec7581f831f211e7e80d3a8fc8d7cd83981741bc4ca0",
+    "GSE16515/GSE16515_series_matrix.txt.gz": "9fd77e548f97cd67541a3120469bcca2e9915e62bb8900b33b80603683fa50cb",
+    "ref/GPL570.annot.gz": "d7cd44352127b1e34f3a720ebea86093ef255a38f1612a85a2962b71bde8f394",
+    "ref/GPL6244.annot.gz": "99ee70f87e02c75ff1c8dc57b6c40c0482c7ef2760e004301315ac34344ac6dc"
+  },
+  "n": {
+    "diseases": {
+      "psoriasis_GSE54456": {
+        "test": 90,
+        "healthy": 81,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          17378,
+          16074
+        ]
+      },
+      "psoriasis_GSE121212": {
+        "test": 27,
+        "healthy": 37,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16966,
+          16068
+        ]
+      },
+      "atopic_dermatitis": {
+        "test": 20,
+        "healthy": 37,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16966,
+          16068
+        ]
+      },
+      "pulmonary_fibrosis": {
+        "test": 103,
+        "healthy": 103,
+        "pairs_snt": 44,
+        "pairs_new": 44,
+        "detected_median_min": [
+          16568,
+          16114
+        ]
+      },
+      "hypersensitivity_pneumonitis": {
+        "test": 82,
+        "healthy": 103,
+        "pairs_snt": 44,
+        "pairs_new": 44,
+        "detected_median_min": [
+          16568,
+          16114
+        ]
+      },
+      "dilated_cardiomyopathy": {
+        "test": 161,
+        "healthy": 161,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16526,
+          15634
+        ]
+      },
+      "hypertrophic_cardiomyopathy": {
+        "test": 28,
+        "healthy": 161,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16526,
+          15634
+        ]
+      },
+      "rheumatoid_arthritis": {
+        "test": 150,
+        "healthy": 23,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          17379,
+          14906
+        ]
+      },
+      "osteoarthritis": {
+        "test": 18,
+        "healthy": 23,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          17379,
+          14906
+        ]
+      }
+    },
+    "pancreas": {
+      "GSE183795": {
+        "test": 139,
+        "healthy": 102,
+        "pairs_snt": 37,
+        "pairs_new": 42
+      },
+      "GSE15471": {
+        "test": 36,
+        "healthy": 36,
+        "pairs_snt": 49,
+        "pairs_new": 50
+      },
+      "GSE16515": {
+        "test": 36,
+        "healthy": 16,
+        "pairs_snt": 49,
+        "pairs_new": 50
+      }
+    },
+    "uniform_authors": {
+      "GSE193677_rectum": {
+        "healthy": 221,
+        "test": 144,
+        "pairs_snt": 50,
+        "pairs_new": 49,
+        "detected_median_min": [
+          16603,
+          15529
+        ]
+      },
+      "GSE109142_rectum": {
+        "healthy": 20,
+        "test": 206,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16776,
+          16549
+        ]
+      },
+      "GSE117993_rectum": {
+        "healthy": 55,
+        "test": 43,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16532,
+          15625
+        ]
+      },
+      "GSE165512_colon": {
+        "healthy": 31,
+        "test": 40,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          15821,
+          13049
+        ]
+      },
+      "GSE193677_ileum": {
+        "healthy": 120,
+        "test": 160,
+        "pairs_snt": 50,
+        "pairs_new": 49,
+        "detected_median_min": [
+          16609,
+          14159
+        ]
+      },
+      "GSE101794_ileum": {
+        "healthy": 50,
+        "test": 254,
+        "pairs_snt": 49,
+        "pairs_new": 41,
+        "detected_median_min": [
+          12756,
+          12701
+        ]
+      },
+      "GSE137344_ileum": {
+        "healthy": 22,
+        "test": 74,
+        "pairs_snt": 50,
+        "pairs_new": 49,
+        "detected_median_min": [
+          14080,
+          12928
+        ]
+      }
+    },
+    "uniform_ncbi": {
+      "GSE193677_rectum": {
+        "healthy": 221,
+        "test": 144,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          17161,
+          16177
+        ]
+      },
+      "GSE109142_rectum": {
+        "healthy": 20,
+        "test": 206,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16925,
+          16561
+        ]
+      },
+      "GSE117993_rectum": {
+        "healthy": 55,
+        "test": 43,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16686,
+          15850
+        ]
+      },
+      "GSE165512_colon": {
+        "healthy": 31,
+        "test": 40,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16383,
+          14020
+        ]
+      },
+      "GSE193677_ileum": {
+        "healthy": 120,
+        "test": 160,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          17158,
+          14875
+        ]
+      },
+      "GSE101794_ileum": {
+        "healthy": 50,
+        "test": 254,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          16853,
+          16009
+        ]
+      },
+      "GSE137344_ileum": {
+        "healthy": 22,
+        "test": 74,
+        "pairs_snt": 50,
+        "pairs_new": 50,
+        "detected_median_min": [
+          15058,
+          14145
+        ]
+      }
+    }
+  },
+  "U_bank": {
+    "authors": {
+      "rectum_colon": {
+        "snt": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 3.4,
+              "min": 0.0,
+              "max": 5.0
+            },
+            "sick_detected_pct": {
+              "mean": 39.3,
+              "min": 3.0,
+              "max": 81.8
+            },
+            "auc_mean": 0.763
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 79.7,
+                  "min": 55.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 75.4,
+                  "min": 38.0,
+                  "max": 100.0
+                },
+                "auc_mean": 0.509
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 43.7,
+                  "min": 1.7,
+                  "max": 98.9
+                },
+                "sick_detected_pct": {
+                  "mean": 52.6,
+                  "min": 19.4,
+                  "max": 98.3
+                },
+                "auc_mean": 0.515
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 26.3,
+                  "min": 0.0,
+                  "max": 96.8
+                },
+                "sick_detected_pct": {
+                  "mean": 27.3,
+                  "min": 0.0,
+                  "max": 97.5
+                },
+                "auc_mean": 0.559
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 6.8,
+                "sick_detected_pct": 6.9,
+                "own_reference_detected_pct": 57.6
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 81.8
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 1.8,
+                "sick_detected_pct": 4.7,
+                "own_reference_detected_pct": 14.9
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 96.8,
+                "sick_detected_pct": 97.5,
+                "own_reference_detected_pct": 3.0
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 37.3,
+                  "min": 0.7,
+                  "max": 89.6
+                },
+                "sick_detected_pct": {
+                  "mean": 55.4,
+                  "min": 33.4,
+                  "max": 95.0
+                },
+                "auc_mean": 0.68
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 22.5,
+                  "min": 0.0,
+                  "max": 75.9
+                },
+                "sick_detected_pct": {
+                  "mean": 29.7,
+                  "min": 4.5,
+                  "max": 83.1
+                },
+                "auc_mean": 0.621
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 17.8,
+                  "min": 0.0,
+                  "max": 70.4
+                },
+                "sick_detected_pct": {
+                  "mean": 20.8,
+                  "min": 0.0,
+                  "max": 79.5
+                },
+                "auc_mean": 0.581
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 0.3,
+                "sick_detected_pct": 3.1,
+                "own_reference_detected_pct": 57.6
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 81.8
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 0.6,
+                "sick_detected_pct": 0.4,
+                "own_reference_detected_pct": 14.9
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 70.4,
+                "sick_detected_pct": 79.5,
+                "own_reference_detected_pct": 3.0
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 5.6,
+              "min": 0.0,
+              "max": 22.6
+            },
+            "sick_detected_pct": {
+              "mean": 2.5,
+              "min": 0.0,
+              "max": 10.0
+            },
+            "auc_mean": 0.559
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 17.7,
+              "min": 0.0,
+              "max": 69.0
+            },
+            "sick_detected_pct": {
+              "mean": 20.2,
+              "min": 0.4,
+              "max": 78.1
+            },
+            "auc_mean": 0.669
+          }
+        },
+        "new": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 4.1,
+              "min": 3.2,
+              "max": 5.0
+            },
+            "sick_detected_pct": {
+              "mean": 42.9,
+              "min": 3.5,
+              "max": 83.2
+            },
+            "auc_mean": 0.791
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 69.6,
+                  "min": 41.7,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 72.5,
+                  "min": 49.2,
+                  "max": 100.0
+                },
+                "auc_mean": 0.557
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 37.4,
+                  "min": 0.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 46.4,
+                  "min": 14.4,
+                  "max": 99.2
+                },
+                "auc_mean": 0.563
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 25.2,
+                  "min": 0.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 28.2,
+                  "min": 0.0,
+                  "max": 97.5
+                },
+                "auc_mean": 0.544
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 0.9,
+                "sick_detected_pct": 15.3,
+                "own_reference_detected_pct": 69.0
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 83.2
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 15.8
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 100.0,
+                "sick_detected_pct": 97.5,
+                "own_reference_detected_pct": 3.5
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 31.5,
+                  "min": 2.2,
+                  "max": 93.0
+                },
+                "sick_detected_pct": {
+                  "mean": 56.6,
+                  "min": 36.3,
+                  "max": 96.1
+                },
+                "auc_mean": 0.697
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 24.0,
+                  "min": 0.0,
+                  "max": 88.2
+                },
+                "sick_detected_pct": {
+                  "mean": 41.3,
+                  "min": 21.9,
+                  "max": 94.4
+                },
+                "auc_mean": 0.629
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 21.7,
+                  "min": 0.0,
+                  "max": 86.9
+                },
+                "sick_detected_pct": {
+                  "mean": 24.7,
+                  "min": 0.1,
+                  "max": 93.1
+                },
+                "auc_mean": 0.563
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 4.7,
+                "own_reference_detected_pct": 69.0
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.1,
+                "own_reference_detected_pct": 83.2
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 1.0,
+                "own_reference_detected_pct": 15.8
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 86.9,
+                "sick_detected_pct": 93.1,
+                "own_reference_detected_pct": 3.5
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 12.9,
+              "min": 0.0,
+              "max": 51.6
+            },
+            "sick_detected_pct": {
+              "mean": 9.4,
+              "min": 0.0,
+              "max": 37.5
+            },
+            "auc_mean": 0.544
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 23.1,
+              "min": 0.0,
+              "max": 92.6
+            },
+            "sick_detected_pct": {
+              "mean": 25.2,
+              "min": 0.0,
+              "max": 97.8
+            },
+            "auc_mean": 0.664
+          }
+        }
+      },
+      "ileum": {
+        "snt": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 3.7,
+              "min": 2.5,
+              "max": 4.5
+            },
+            "sick_detected_pct": {
+              "mean": 6.5,
+              "min": 0.5,
+              "max": 13.2
+            },
+            "auc_mean": 0.604
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 92.5,
+                  "min": 77.5,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 95.4,
+                  "min": 86.2,
+                  "max": 100.0
+                },
+                "auc_mean": 0.557
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 44.3,
+                  "min": 0.8,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 55.8,
+                  "min": 1.2,
+                  "max": 100.0
+                },
+                "auc_mean": 0.584
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 0.8,
+                "sick_detected_pct": 1.2,
+                "own_reference_detected_pct": 13.2
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 32.0,
+                "sick_detected_pct": 66.1,
+                "own_reference_detected_pct": 5.6
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 100.0,
+                "sick_detected_pct": 100.0,
+                "own_reference_detected_pct": 0.5
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 34.1,
+                  "min": 1.5,
+                  "max": 87.6
+                },
+                "sick_detected_pct": {
+                  "mean": 32.4,
+                  "min": 5.3,
+                  "max": 75.9
+                },
+                "auc_mean": 0.519
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 23.8,
+                  "min": 0.3,
+                  "max": 68.8
+                },
+                "sick_detected_pct": {
+                  "mean": 20.7,
+                  "min": 1.2,
+                  "max": 54.4
+                },
+                "auc_mean": 0.508
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 0.3,
+                "sick_detected_pct": 1.2,
+                "own_reference_detected_pct": 13.2
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 2.1,
+                "sick_detected_pct": 6.5,
+                "own_reference_detected_pct": 5.6
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 68.8,
+                "sick_detected_pct": 54.4,
+                "own_reference_detected_pct": 0.5
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "sick_detected_pct": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "auc_mean": 0.584
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 27.5,
+              "min": 0.2,
+              "max": 79.3
+            },
+            "sick_detected_pct": {
+              "mean": 23.6,
+              "min": 0.8,
+              "max": 65.4
+            },
+            "auc_mean": 0.503
+          }
+        },
+        "new": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 4.2,
+              "min": 4.0,
+              "max": 4.5
+            },
+            "sick_detected_pct": {
+              "mean": 15.8,
+              "min": 1.1,
+              "max": 25.0
+            },
+            "auc_mean": 0.605
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 100.0,
+                  "min": 100.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 99.6,
+                  "min": 98.8,
+                  "max": 100.0
+                },
+                "auc_mean": 0.484
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 43.2,
+                  "min": 12.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 54.0,
+                  "min": 15.6,
+                  "max": 100.0
+                },
+                "auc_mean": 0.557
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 17.5,
+                "sick_detected_pct": 15.6,
+                "own_reference_detected_pct": 25.0
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 12.0,
+                "sick_detected_pct": 46.5,
+                "own_reference_detected_pct": 21.2
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 100.0,
+                "sick_detected_pct": 100.0,
+                "own_reference_detected_pct": 1.1
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 28.7,
+                  "min": 5.5,
+                  "max": 74.2
+                },
+                "sick_detected_pct": {
+                  "mean": 36.3,
+                  "min": 15.3,
+                  "max": 77.2
+                },
+                "auc_mean": 0.593
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 22.6,
+                  "min": 0.3,
+                  "max": 67.0
+                },
+                "sick_detected_pct": {
+                  "mean": 25.4,
+                  "min": 2.2,
+                  "max": 71.3
+                },
+                "auc_mean": 0.552
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 0.3,
+                "sick_detected_pct": 2.8,
+                "own_reference_detected_pct": 25.0
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 0.6,
+                "sick_detected_pct": 2.2,
+                "own_reference_detected_pct": 21.2
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 67.0,
+                "sick_detected_pct": 71.3,
+                "own_reference_detected_pct": 1.1
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 1.5,
+              "min": 0.0,
+              "max": 4.5
+            },
+            "sick_detected_pct": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "auc_mean": 0.557
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 20.4,
+              "min": 0.8,
+              "max": 59.0
+            },
+            "sick_detected_pct": {
+              "mean": 24.0,
+              "min": 3.7,
+              "max": 64.3
+            },
+            "auc_mean": 0.595
+          }
+        }
+      }
+    },
+    "ncbi": {
+      "rectum_colon": {
+        "snt": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 3.0,
+              "min": 0.0,
+              "max": 5.0
+            },
+            "sick_detected_pct": {
+              "mean": 35.8,
+              "min": 6.0,
+              "max": 79.7
+            },
+            "auc_mean": 0.753
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 79.5,
+                  "min": 53.3,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 75.7,
+                  "min": 38.3,
+                  "max": 99.3
+                },
+                "auc_mean": 0.482
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 41.8,
+                  "min": 0.0,
+                  "max": 98.9
+                },
+                "sick_detected_pct": {
+                  "mean": 46.6,
+                  "min": 1.3,
+                  "max": 99.2
+                },
+                "auc_mean": 0.503
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 37.9,
+                  "min": 0.0,
+                  "max": 93.5
+                },
+                "sick_detected_pct": {
+                  "mean": 38.1,
+                  "min": 0.0,
+                  "max": 97.5
+                },
+                "auc_mean": 0.458
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 57.9,
+                "sick_detected_pct": 54.9,
+                "own_reference_detected_pct": 50.8
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 79.7
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 6.0
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 93.5,
+                "sick_detected_pct": 97.5,
+                "own_reference_detected_pct": 6.5
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 36.0,
+                  "min": 0.6,
+                  "max": 87.6
+                },
+                "sick_detected_pct": {
+                  "mean": 51.1,
+                  "min": 26.1,
+                  "max": 92.5
+                },
+                "auc_mean": 0.687
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 23.6,
+                  "min": 0.0,
+                  "max": 79.7
+                },
+                "sick_detected_pct": {
+                  "mean": 30.4,
+                  "min": 2.4,
+                  "max": 87.0
+                },
+                "auc_mean": 0.603
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 19.9,
+                  "min": 0.0,
+                  "max": 77.3
+                },
+                "sick_detected_pct": {
+                  "mean": 22.3,
+                  "min": 0.0,
+                  "max": 84.8
+                },
+                "auc_mean": 0.548
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 1.7,
+                "sick_detected_pct": 4.4,
+                "own_reference_detected_pct": 50.8
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 79.7
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 0.6,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 6.0
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 77.3,
+                "sick_detected_pct": 84.8,
+                "own_reference_detected_pct": 6.5
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 11.3,
+              "min": 0.0,
+              "max": 45.2
+            },
+            "sick_detected_pct": {
+              "mean": 5.6,
+              "min": 0.0,
+              "max": 22.5
+            },
+            "auc_mean": 0.458
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 19.0,
+              "min": 0.0,
+              "max": 74.5
+            },
+            "sick_detected_pct": {
+              "mean": 21.3,
+              "min": 0.0,
+              "max": 82.2
+            },
+            "auc_mean": 0.663
+          }
+        },
+        "new": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 4.2,
+              "min": 3.2,
+              "max": 5.0
+            },
+            "sick_detected_pct": {
+              "mean": 44.9,
+              "min": 4.5,
+              "max": 87.5
+            },
+            "auc_mean": 0.807
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 64.9,
+                  "min": 26.7,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 72.2,
+                  "min": 46.1,
+                  "max": 99.2
+                },
+                "auc_mean": 0.561
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 35.5,
+                  "min": 1.7,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 44.4,
+                  "min": 10.7,
+                  "max": 99.2
+                },
+                "auc_mean": 0.567
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 25.2,
+                  "min": 0.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 27.8,
+                  "min": 0.0,
+                  "max": 100.0
+                },
+                "auc_mean": 0.531
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 0.9,
+                "sick_detected_pct": 11.1,
+                "own_reference_detected_pct": 70.0
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 87.5
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 17.7
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 100.0,
+                "sick_detected_pct": 100.0,
+                "own_reference_detected_pct": 4.5
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 33.0,
+                  "min": 2.1,
+                  "max": 93.7
+                },
+                "sick_detected_pct": {
+                  "mean": 57.5,
+                  "min": 36.9,
+                  "max": 95.6
+                },
+                "auc_mean": 0.702
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 24.0,
+                  "min": 0.0,
+                  "max": 88.3
+                },
+                "sick_detected_pct": {
+                  "mean": 37.7,
+                  "min": 14.9,
+                  "max": 92.7
+                },
+                "auc_mean": 0.635
+              },
+              "3": {
+                "healthy_flagged_pct": {
+                  "mean": 21.5,
+                  "min": 0.0,
+                  "max": 86.1
+                },
+                "sick_detected_pct": {
+                  "mean": 24.4,
+                  "min": 0.0,
+                  "max": 92.9
+                },
+                "auc_mean": 0.584
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 4.1,
+                "own_reference_detected_pct": 70.0
+              },
+              "GSE109142_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.0,
+                "own_reference_detected_pct": 87.5
+              },
+              "GSE117993_rectum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.5,
+                "own_reference_detected_pct": 17.7
+              },
+              "GSE165512_colon": {
+                "healthy_flagged_pct": 86.1,
+                "sick_detected_pct": 92.9,
+                "own_reference_detected_pct": 4.5
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 19.4,
+              "min": 0.0,
+              "max": 77.4
+            },
+            "sick_detected_pct": {
+              "mean": 15.6,
+              "min": 0.0,
+              "max": 62.5
+            },
+            "auc_mean": 0.531
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 23.1,
+              "min": 0.0,
+              "max": 92.5
+            },
+            "sick_detected_pct": {
+              "mean": 25.1,
+              "min": 0.0,
+              "max": 96.6
+            },
+            "auc_mean": 0.68
+          }
+        }
+      },
+      "ileum": {
+        "snt": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 4.2,
+              "min": 4.0,
+              "max": 4.5
+            },
+            "sick_detected_pct": {
+              "mean": 7.3,
+              "min": 1.4,
+              "max": 13.9
+            },
+            "auc_mean": 0.582
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 94.2,
+                  "min": 87.5,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 95.1,
+                  "min": 86.6,
+                  "max": 100.0
+                },
+                "auc_mean": 0.531
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 33.3,
+                  "min": 0.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 33.9,
+                  "min": 0.4,
+                  "max": 100.0
+                },
+                "auc_mean": 0.513
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 1.2,
+                "own_reference_detected_pct": 13.9
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.4,
+                "own_reference_detected_pct": 6.8
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 100.0,
+                "sick_detected_pct": 100.0,
+                "own_reference_detected_pct": 1.4
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 35.1,
+                  "min": 8.0,
+                  "max": 88.5
+                },
+                "sick_detected_pct": {
+                  "mean": 35.5,
+                  "min": 8.5,
+                  "max": 81.6
+                },
+                "auc_mean": 0.544
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 26.6,
+                  "min": 0.0,
+                  "max": 79.5
+                },
+                "sick_detected_pct": {
+                  "mean": 23.5,
+                  "min": 0.3,
+                  "max": 69.5
+                },
+                "auc_mean": 0.479
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 0.3,
+                "sick_detected_pct": 0.8,
+                "own_reference_detected_pct": 13.9
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 0.0,
+                "sick_detected_pct": 0.3,
+                "own_reference_detected_pct": 6.8
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 79.5,
+                "sick_detected_pct": 69.5,
+                "own_reference_detected_pct": 1.4
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 10.6,
+              "min": 0.0,
+              "max": 31.8
+            },
+            "sick_detected_pct": {
+              "mean": 3.2,
+              "min": 0.0,
+              "max": 9.5
+            },
+            "auc_mean": 0.513
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 27.6,
+              "min": 0.0,
+              "max": 82.7
+            },
+            "sick_detected_pct": {
+              "mean": 24.5,
+              "min": 0.4,
+              "max": 72.6
+            },
+            "auc_mean": 0.538
+          }
+        },
+        "new": {
+          "own_reference": {
+            "healthy_flagged_pct": {
+              "mean": 4.5,
+              "min": 4.0,
+              "max": 5.0
+            },
+            "sick_detected_pct": {
+              "mean": 16.9,
+              "min": 0.0,
+              "max": 26.6
+            },
+            "auc_mean": 0.625
+          },
+          "B1": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 66.5,
+                  "min": 27.0,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 72.6,
+                  "min": 52.6,
+                  "max": 100.0
+                },
+                "auc_mean": 0.55
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 34.3,
+                  "min": 0.8,
+                  "max": 100.0
+                },
+                "sick_detected_pct": {
+                  "mean": 35.3,
+                  "min": 1.2,
+                  "max": 97.3
+                },
+                "auc_mean": 0.567
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 0.8,
+                "sick_detected_pct": 1.2,
+                "own_reference_detected_pct": 26.6
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 2.0,
+                "sick_detected_pct": 7.5,
+                "own_reference_detected_pct": 23.9
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 100.0,
+                "sick_detected_pct": 97.3,
+                "own_reference_detected_pct": 0.0
+              }
+            }
+          },
+          "B2": {
+            "by_number_of_labs": {
+              "1": {
+                "healthy_flagged_pct": {
+                  "mean": 31.3,
+                  "min": 3.4,
+                  "max": 81.1
+                },
+                "sick_detected_pct": {
+                  "mean": 41.9,
+                  "min": 10.9,
+                  "max": 86.4
+                },
+                "auc_mean": 0.612
+              },
+              "2": {
+                "healthy_flagged_pct": {
+                  "mean": 24.8,
+                  "min": 0.1,
+                  "max": 73.3
+                },
+                "sick_detected_pct": {
+                  "mean": 28.2,
+                  "min": 2.7,
+                  "max": 79.0
+                },
+                "auc_mean": 0.586
+              }
+            },
+            "verdict": "mejora pero no basta",
+            "by_lab_with_full_bank": {
+              "GSE193677_ileum": {
+                "healthy_flagged_pct": 0.1,
+                "sick_detected_pct": 2.9,
+                "own_reference_detected_pct": 26.6
+              },
+              "GSE101794_ileum": {
+                "healthy_flagged_pct": 1.1,
+                "sick_detected_pct": 2.7,
+                "own_reference_detected_pct": 23.9
+              },
+              "GSE137344_ileum": {
+                "healthy_flagged_pct": 73.3,
+                "sick_detected_pct": 79.0,
+                "own_reference_detected_pct": 0.0
+              }
+            }
+          },
+          "B1_inner_cut_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 4.5,
+              "min": 0.0,
+              "max": 13.6
+            },
+            "sick_detected_pct": {
+              "mean": 4.5,
+              "min": 0.0,
+              "max": 13.5
+            },
+            "auc_mean": 0.567
+          },
+          "B2_within_only_secondary": {
+            "healthy_flagged_pct": {
+              "mean": 24.5,
+              "min": 0.3,
+              "max": 71.2
+            },
+            "sick_detected_pct": {
+              "mean": 27.9,
+              "min": 2.2,
+              "max": 77.9
+            },
+            "auc_mean": 0.599
+          }
+        }
+      }
+    }
+  },
+  "P_pancreas": {
+    "mean_auc": {
+      "snt": {
+        "auc": 0.6036,
+        "ci95": [
+          0.545,
+          0.661
+        ],
+        "significant": 1
+      },
+      "new": {
+        "auc": 0.6993,
+        "ci95": [
+          0.632,
+          0.757
+        ],
+        "significant": 2
+      }
+    },
+    "by_group": {
+      "GSE183795": {
+        "snt": {
+          "auc": 0.633,
+          "ci95": [
+            0.571,
+            0.691
+          ],
+          "p_holm": 0.001,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 4.9,
+          "tumor_detected_pct": 12.2,
+          "tumor": {
+            "mean": 2.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 1.0,
+            "q3": 2.8,
+            "max": 11.6
+          },
+          "healthy": {
+            "mean": 0.9,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 10.0
+          }
+        },
+        "new": {
+          "auc": 0.705,
+          "ci95": [
+            0.644,
+            0.762
+          ],
+          "p_holm": 0.001,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 4.9,
+          "tumor_detected_pct": 30.2,
+          "tumor": {
+            "mean": 3.6,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 2.2,
+            "q3": 5.5,
+            "max": 17.8
+          },
+          "healthy": {
+            "mean": 1.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 14.0
+          }
+        }
+      },
+      "GSE15471": {
+        "snt": {
+          "auc": 0.575,
+          "ci95": [
+            0.474,
+            0.676
+          ],
+          "p_holm": 0.0705,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 2.8,
+          "tumor_detected_pct": 5.6,
+          "tumor": {
+            "mean": 1.1,
+            "min": 0.0,
+            "q1": 0.2,
+            "median": 0.3,
+            "q3": 1.2,
+            "max": 6.6
+          },
+          "healthy": {
+            "mean": 1.3,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 0.2,
+            "max": 33.0
+          }
+        },
+        "new": {
+          "auc": 0.694,
+          "ci95": [
+            0.578,
+            0.795
+          ],
+          "p_holm": 0.001,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 2.8,
+          "tumor_detected_pct": 19.4,
+          "tumor": {
+            "mean": 2.9,
+            "min": 0.0,
+            "q1": 0.4,
+            "median": 1.5,
+            "q3": 4.6,
+            "max": 11.2
+          },
+          "healthy": {
+            "mean": 1.4,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.2,
+            "max": 22.0
+          }
+        }
+      }
+    },
+    "new_minus_snt": {
+      "difference": 0.0957,
+      "ci95": [
+        0.0375,
+        0.1501
+      ],
+      "p_value": 0.002
+    }
+  },
+  "P_small_study": {
+    "mean_auc": {
+      "snt": {
+        "auc": 0.7655,
+        "ci95": [
+          0.641,
+          0.869
+        ],
+        "significant": 1
+      },
+      "new": {
+        "auc": 0.9081,
+        "ci95": [
+          0.824,
+          0.968
+        ],
+        "significant": 1
+      }
+    },
+    "by_group": {
+      "GSE16515": {
+        "snt": {
+          "auc": 0.766,
+          "ci95": [
+            0.641,
+            0.869
+          ],
+          "p_holm": 0.0005,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 0.0,
+          "tumor_detected_pct": 22.2,
+          "tumor": {
+            "mean": 3.1,
+            "min": 0.0,
+            "q1": 1.0,
+            "median": 2.1,
+            "q3": 4.6,
+            "max": 9.0
+          },
+          "healthy": {
+            "mean": 1.1,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 1.0,
+            "q3": 1.0,
+            "max": 5.0
+          }
+        },
+        "new": {
+          "auc": 0.908,
+          "ci95": [
+            0.824,
+            0.968
+          ],
+          "p_holm": 0.0005,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 0.0,
+          "tumor_detected_pct": 72.2,
+          "tumor": {
+            "mean": 10.8,
+            "min": 0.2,
+            "q1": 5.8,
+            "median": 9.1,
+            "q3": 15.4,
+            "max": 27.2
+          },
+          "healthy": {
+            "mean": 1.8,
+            "min": 0.0,
+            "q1": 0.8,
+            "median": 1.0,
+            "q3": 3.0,
+            "max": 5.0
+          }
+        }
+      }
+    },
+    "new_minus_snt": {
+      "difference": 0.1426,
+      "ci95": [
+        0.0486,
+        0.2463
+      ],
+      "p_value": 0.004
+    }
+  },
+  "D_diseases": {
+    "mean_auc": {
+      "snt": {
+        "auc": 0.7719,
+        "ci95": [
+          0.745,
+          0.798
+        ],
+        "significant": 9
+      },
+      "new": {
+        "auc": 0.8226,
+        "ci95": [
+          0.795,
+          0.848
+        ],
+        "significant": 9
+      }
+    },
+    "by_group": {
+      "psoriasis_GSE54456": {
+        "snt": {
+          "auc": 0.99,
+          "ci95": [
+            0.978,
+            0.999
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 4,
+          "healthy_above_cut_pct": 3.7,
+          "tumor_detected_pct": 94.4,
+          "tumor": {
+            "mean": 10.1,
+            "min": 1.2,
+            "q1": 6.4,
+            "median": 8.8,
+            "q3": 11.6,
+            "max": 33.2
+          },
+          "healthy": {
+            "mean": 0.8,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 8.0
+          }
+        },
+        "new": {
+          "auc": 0.999,
+          "ci95": [
+            0.998,
+            1.0
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 2.5,
+          "tumor_detected_pct": 98.9,
+          "tumor": {
+            "mean": 21.6,
+            "min": 5.6,
+            "q1": 16.8,
+            "median": 20.7,
+            "q3": 27.2,
+            "max": 38.8
+          },
+          "healthy": {
+            "mean": 0.8,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 10.0
+          }
+        }
+      },
+      "psoriasis_GSE121212": {
+        "snt": {
+          "auc": 0.999,
+          "ci95": [
+            0.994,
+            1.0
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 2.7,
+          "tumor_detected_pct": 100.0,
+          "tumor": {
+            "mean": 18.8,
+            "min": 5.2,
+            "q1": 17.5,
+            "median": 19.2,
+            "q3": 21.8,
+            "max": 26.4
+          },
+          "healthy": {
+            "mean": 1.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 7.0
+          }
+        },
+        "new": {
+          "auc": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 2.7,
+          "tumor_detected_pct": 100.0,
+          "tumor": {
+            "mean": 22.7,
+            "min": 11.0,
+            "q1": 20.7,
+            "median": 24.0,
+            "q3": 25.0,
+            "max": 29.4
+          },
+          "healthy": {
+            "mean": 1.2,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 1.0,
+            "q3": 2.0,
+            "max": 6.0
+          }
+        }
+      },
+      "atopic_dermatitis": {
+        "snt": {
+          "auc": 0.992,
+          "ci95": [
+            0.974,
+            1.0
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 2.7,
+          "tumor_detected_pct": 90.0,
+          "tumor": {
+            "mean": 13.6,
+            "min": 2.8,
+            "q1": 9.2,
+            "median": 13.9,
+            "q3": 16.8,
+            "max": 25.4
+          },
+          "healthy": {
+            "mean": 1.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 7.0
+          }
+        },
+        "new": {
+          "auc": 0.987,
+          "ci95": [
+            0.964,
+            1.0
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 2.7,
+          "tumor_detected_pct": 90.0,
+          "tumor": {
+            "mean": 13.8,
+            "min": 3.0,
+            "q1": 11.4,
+            "median": 13.7,
+            "q3": 17.6,
+            "max": 23.4
+          },
+          "healthy": {
+            "mean": 1.2,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 1.0,
+            "q3": 2.0,
+            "max": 7.0
+          }
+        }
+      },
+      "pulmonary_fibrosis": {
+        "snt": {
+          "auc": 0.588,
+          "ci95": [
+            0.522,
+            0.66
+          ],
+          "p_holm": 0.013,
+          "cut_pairs": 7,
+          "healthy_above_cut_pct": 2.9,
+          "tumor_detected_pct": 1.9,
+          "tumor": {
+            "mean": 1.2,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.8,
+            "q3": 1.5,
+            "max": 8.6
+          },
+          "healthy": {
+            "mean": 1.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 9.0
+          }
+        },
+        "new": {
+          "auc": 0.78,
+          "ci95": [
+            0.715,
+            0.837
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 4.9,
+          "tumor_detected_pct": 18.4,
+          "tumor": {
+            "mean": 3.1,
+            "min": 0.0,
+            "q1": 1.0,
+            "median": 2.6,
+            "q3": 4.4,
+            "max": 11.4
+          },
+          "healthy": {
+            "mean": 1.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 7.0
+          }
+        }
+      },
+      "hypersensitivity_pneumonitis": {
+        "snt": {
+          "auc": 0.701,
+          "ci95": [
+            0.629,
+            0.77
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 4.9,
+          "tumor_detected_pct": 25.6,
+          "tumor": {
+            "mean": 3.6,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 2.0,
+            "q3": 5.9,
+            "max": 17.0
+          },
+          "healthy": {
+            "mean": 1.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 7.0
+          }
+        },
+        "new": {
+          "auc": 0.832,
+          "ci95": [
+            0.776,
+            0.887
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 4.9,
+          "tumor_detected_pct": 29.3,
+          "tumor": {
+            "mean": 3.9,
+            "min": 0.0,
+            "q1": 1.6,
+            "median": 3.6,
+            "q3": 5.4,
+            "max": 16.8
+          },
+          "healthy": {
+            "mean": 0.9,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 7.0
+          }
+        }
+      },
+      "dilated_cardiomyopathy": {
+        "snt": {
+          "auc": 0.667,
+          "ci95": [
+            0.616,
+            0.719
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 5.0,
+          "tumor_detected_pct": 18.0,
+          "tumor": {
+            "mean": 2.7,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 1.0,
+            "q3": 3.4,
+            "max": 19.0
+          },
+          "healthy": {
+            "mean": 0.9,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 17.0
+          }
+        },
+        "new": {
+          "auc": 0.727,
+          "ci95": [
+            0.676,
+            0.778
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 4.3,
+          "tumor_detected_pct": 7.5,
+          "tumor": {
+            "mean": 2.3,
+            "min": 0.0,
+            "q1": 0.4,
+            "median": 1.2,
+            "q3": 3.0,
+            "max": 16.6
+          },
+          "healthy": {
+            "mean": 0.9,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 16.0
+          }
+        }
+      },
+      "hypertrophic_cardiomyopathy": {
+        "snt": {
+          "auc": 0.676,
+          "ci95": [
+            0.573,
+            0.772
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 6,
+          "healthy_above_cut_pct": 4.3,
+          "tumor_detected_pct": 10.7,
+          "tumor": {
+            "mean": 2.2,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 1.4,
+            "q3": 3.4,
+            "max": 9.4
+          },
+          "healthy": {
+            "mean": 1.0,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 17.0
+          }
+        },
+        "new": {
+          "auc": 0.724,
+          "ci95": [
+            0.627,
+            0.813
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 5,
+          "healthy_above_cut_pct": 5.0,
+          "tumor_detected_pct": 7.1,
+          "tumor": {
+            "mean": 1.9,
+            "min": 0.0,
+            "q1": 0.8,
+            "median": 1.2,
+            "q3": 3.0,
+            "max": 7.6
+          },
+          "healthy": {
+            "mean": 0.9,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.0,
+            "max": 16.0
+          }
+        }
+      },
+      "rheumatoid_arthritis": {
+        "snt": {
+          "auc": 0.658,
+          "ci95": [
+            0.543,
+            0.771
+          ],
+          "p_holm": 0.0075,
+          "cut_pairs": 11,
+          "healthy_above_cut_pct": 4.3,
+          "tumor_detected_pct": 3.3,
+          "tumor": {
+            "mean": 3.5,
+            "min": 0.0,
+            "q1": 0.8,
+            "median": 2.4,
+            "q3": 6.1,
+            "max": 14.8
+          },
+          "healthy": {
+            "mean": 2.7,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 4.5,
+            "max": 14.0
+          }
+        },
+        "new": {
+          "auc": 0.696,
+          "ci95": [
+            0.571,
+            0.814
+          ],
+          "p_holm": 0.0045,
+          "cut_pairs": 9,
+          "healthy_above_cut_pct": 4.3,
+          "tumor_detected_pct": 7.3,
+          "tumor": {
+            "mean": 3.4,
+            "min": 0.0,
+            "q1": 1.4,
+            "median": 2.4,
+            "q3": 4.8,
+            "max": 15.6
+          },
+          "healthy": {
+            "mean": 2.2,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 4.0,
+            "max": 11.0
+          }
+        }
+      },
+      "osteoarthritis": {
+        "snt": {
+          "auc": 0.676,
+          "ci95": [
+            0.531,
+            0.813
+          ],
+          "p_holm": 0.013,
+          "cut_pairs": 8,
+          "healthy_above_cut_pct": 4.3,
+          "tumor_detected_pct": 5.6,
+          "tumor": {
+            "mean": 3.2,
+            "min": 0.0,
+            "q1": 0.4,
+            "median": 2.0,
+            "q3": 5.5,
+            "max": 11.0
+          },
+          "healthy": {
+            "mean": 1.6,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 2.5,
+            "max": 9.0
+          }
+        },
+        "new": {
+          "auc": 0.659,
+          "ci95": [
+            0.504,
+            0.809
+          ],
+          "p_holm": 0.022,
+          "cut_pairs": 8,
+          "healthy_above_cut_pct": 4.3,
+          "tumor_detected_pct": 11.1,
+          "tumor": {
+            "mean": 3.0,
+            "min": 0.0,
+            "q1": 0.2,
+            "median": 2.4,
+            "q3": 4.8,
+            "max": 11.6
+          },
+          "healthy": {
+            "mean": 1.4,
+            "min": 0.0,
+            "q1": 0.0,
+            "median": 0.0,
+            "q3": 1.5,
+            "max": 12.0
+          }
+        }
+      }
+    },
+    "new_minus_snt": {
+      "difference": 0.0507,
+      "ci95": [
+        0.0283,
+        0.0737
+      ],
+      "p_value": 0.001
+    }
+  },
+  "known_gene_auc": {
+    "psoriasis_GSE54456": {
+      "S100A7": 1.0
+    },
+    "psoriasis_GSE121212": {
+      "S100A7": 0.977
+    },
+    "atopic_dermatitis": {
+      "CCL18": 0.972
+    },
+    "pulmonary_fibrosis": {
+      "MMP7": 0.733
+    },
+    "hypersensitivity_pneumonitis": {
+      "MMP7": 0.54
+    },
+    "dilated_cardiomyopathy": {
+      "NPPA": 0.799
+    },
+    "hypertrophic_cardiomyopathy": {
+      "NPPA": 0.791
+    },
+    "rheumatoid_arthritis": {
+      "CXCL13": 0.832
+    },
+    "osteoarthritis": {
+      "MMP13": 0.726
+    }
+  },
+  "D3_link": {
+    "real": 0.8226,
+    "null_mean": 0.8184,
+    "null_p95": 0.8451,
+    "p_value": 0.4056
+  },
+  "D4_snt_link": {
+    "real": 0.7719,
+    "null_mean": 0.7731,
+    "null_p95": 0.7895,
+    "p_value": 0.5764
+  },
+  "D5_snt_link_without_peak": {
+    "real": 0.7684,
+    "null_mean": 0.7684,
+    "null_p95": 0.7849,
+    "p_value": 0.4865
+  },
+  "p_holm": {
+    "D2": 0.003,
+    "D3": 0.8112,
+    "D4": 0.8112
+  }
+}

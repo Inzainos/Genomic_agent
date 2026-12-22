@@ -1,0 +1,72 @@
+{
+ "networks": {
+  "SELECTED": {
+   "edges": 50,
+   "edges_by_cancer": {
+    "BRCA": 35,
+    "CCRCC": 28,
+    "COAD": 11,
+    "GBM": 27,
+    "HNSCC": 30,
+    "LSCC": 34,
+    "LUAD": 35,
+    "OV": 22,
+    "PDAC": 27,
+    "UCEC": 35
+   },
+   "hubs": 31,
+   "testable_edges": 35,
+   "testable_hubs": 23
+  },
+  "SNT": {
+   "edges": 50,
+   "edges_by_cancer": {
+    "BRCA": 40,
+    "CCRCC": 26,
+    "COAD": 30,
+    "GBM": 40,
+    "HNSCC": 38,
+    "LSCC": 40,
+    "LUAD": 40,
+    "OV": 36,
+    "PDAC": 34,
+    "UCEC": 40
+   },
+   "hubs": 14,
+   "testable_edges": 40,
+   "testable_hubs": 13
+  },
+  "TRRUST": {
+   "edges": 8403,
+   "edges_by_cancer": {
+    "BRCA": 5534,
+    "CCRCC": 4985,
+    "COAD": 3754,
+    "GBM": 5270,
+    "HNSCC": 5379,
+    "LSCC": 5587,
+    "LUAD": 5584,
+    "OV": 4315,
+    "PDAC": 5115,
+    "UCEC": 5523
+   },
+   "hubs": 794,
+   "testable_edges": 5613,
+   "testable_hubs": 442
+  }
+ },
+ "paired_patients": {
+  "confirmatory/GBM": 1,
+  "confirmatory/LUAD": 109,
+  "discovery/BRCA": 0,
+  "discovery/CCRCC": 75,
+  "discovery/COAD": 0,
+  "discovery/GBM": 0,
+  "discovery/HNSCC": 49,
+  "discovery/LSCC": 95,
+  "discovery/LUAD": 101,
+  "discovery/OV": 0,
+  "discovery/PDAC": 21,
+  "discovery/UCEC": 14
+ }
+}

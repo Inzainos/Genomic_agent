@@ -4,6 +4,11 @@
 **Date:** 2026-06-30  
 **Threshold:** |Z| > 2.5 vs cohort baseline
 
+> **Corrección 2026-12-15:** la columna *Patients* cuenta archivos de muestra. Son
+> ≈2,364 pacientes únicos, con 218 muestras de tejido sano incluidas. Resultado
+> exploratorio: sin modelo nulo ni corrección por comparaciones múltiples. Ver
+> [`VALIDITY_AUDIT.md`](validity_audit/VALIDITY_AUDIT.md).
+
 ---
 
 ## 1. Corpus Summary

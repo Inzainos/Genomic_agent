@@ -145,6 +145,19 @@ def _simulate_latency(service: str, min_ms: int = 80, max_ms: int = 400) -> None
     time.sleep(delay)
 
 
+def _wall_rows(cohort: Any) -> list[tuple[list[str], int, float]]:
+    """
+    Normaliza una cohorte del 5-Event Wall a [(combo, n_pacientes, pct), …].
+    Formatos: lista [combo, n, pct] (snt_pipeline.py) o v2 {top_combos: [[combo, n]]},
+    que no trae pct por combo: se deriva del tamaño de cohorte implícito
+    (n_multi / pct_multi).
+    """
+    if isinstance(cohort, list):
+        return [(combo, n, pct) for combo, n, pct in cohort]
+    per_patient = cohort["pct_multi"] / cohort["n_multi"] if cohort["n_multi"] else 0.0
+    return [(combo, n, round(n * per_patient, 1)) for combo, n in cohort["top_combos"]]
+
+
 # ── Middleware — Request logging ──────────────────────────────────────────────
 
 @app.middleware("http")
@@ -183,8 +196,7 @@ def create_jira_ticket(payload: JiraTicketRequest) -> JiraTicketResponse:
     issue_key = f"GENOMICS-{random.randint(1000, 9999)}"
 
     logger.info(
-        "[JIRA] ✅ Ticket created | Key=%s | Priority=%s | Summary=%s",
-        issue_key, payload.priority, payload.summary[:80],
+        "[JIRA] ✅ Ticket created | Key=%s | Priority=%s", issue_key, payload.priority,
     )
 
     return JiraTicketResponse(
@@ -208,8 +220,7 @@ def notify_slack_team(payload: SlackNotifyRequest) -> SlackNotifyResponse:
     msg_id = str(uuid.uuid4())[:8].upper()
 
     logger.info(
-        "[SLACK] ✅ Message delivered | Channel=%s | MsgID=%s | Text=%s",
-        payload.channel, msg_id, payload.text[:100],
+        "[SLACK] ✅ Message delivered | Channel=%s | MsgID=%s", payload.channel, msg_id,
     )
 
     return SlackNotifyResponse(
@@ -231,8 +242,7 @@ def notify_reporter_email(payload: EmailNotifyRequest) -> EmailNotifyResponse:
     email_id = f"MSG-{uuid.uuid4().hex[:12].upper()}"
 
     logger.info(
-        "[EMAIL] ✅ Email queued | To=%s | Subject=%s | ID=%s",
-        payload.to, payload.subject, email_id,
+        "[EMAIL] ✅ Email queued | ID=%s", email_id,
     )
 
     return EmailNotifyResponse(
@@ -248,7 +258,7 @@ def notify_reporter_email(payload: EmailNotifyRequest) -> EmailNotifyResponse:
 @app.get("/tcga/wall_summary", tags=["TCGA"])
 async def tcga_wall_summary():
     """
-    Returns top 5-Event Wall candidates per cohort from TCGA corpus (n=2,746).
+    Returns top 5-Event Wall candidates per cohort from TCGA corpus (2,746 samples).
     Source: SNT genomic pipeline, Fractal Core Research 2026.
     """
     import json as _json
@@ -267,7 +277,7 @@ async def tcga_wall_summary():
                 for cohort, candidates in data.items():
                     summary[cohort] = [
                         {"combo": c[0], "n_patients": c[1], "pct": c[2]}
-                        for c in candidates[:3]
+                        for c in _wall_rows(candidates)[:3]
                     ]
                 logger.info("[TCGA] wall_summary served from %s", _p)
                 return {"source": str(_p), "corpus_n": 2746, "cohorts": summary}
